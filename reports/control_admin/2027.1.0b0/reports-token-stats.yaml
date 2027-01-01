@@ -1,0 +1,58 @@
+---
+- model_id: gemini-2.5-flash
+  token_avg:
+    input_tokens: 128435.95
+    cached_input_tokens: 34492.2
+    output_tokens: 158.8
+    duration_ms: 2145.79
+    n_count: 7.1
+  token_sum:
+    input_tokens: 2568719
+    cached_input_tokens: 689844
+    output_tokens: 3176
+    duration_ms: 42915.861221030354
+    n_count: 142
+  token_input_cache_ratio: 0.27
+- model_id: gemini-2.5-flash-lite
+  token_avg:
+    input_tokens: 60087.25
+    cached_input_tokens: 57896.3
+    output_tokens: 69.65
+    duration_ms: 1239.48
+    n_count: 3.45
+  token_sum:
+    input_tokens: 1201745
+    cached_input_tokens: 1157926
+    output_tokens: 1393
+    duration_ms: 24789.582965895534
+    n_count: 69
+  token_input_cache_ratio: 0.96
+- model_id: gemini-3.5-flash-lite
+  token_avg:
+    input_tokens: 139460.3
+    cached_input_tokens: 34491.25
+    output_tokens: 179.55
+    duration_ms: 2176.02
+    n_count: 7.7
+  token_sum:
+    input_tokens: 2789206
+    cached_input_tokens: 689825
+    output_tokens: 3591
+    duration_ms: 43520.32366394997
+    n_count: 154
+  token_input_cache_ratio: 0.25
+- model_id: gemini-helium
+  token_avg:
+    input_tokens: 181533.85
+    cached_input_tokens: 120543.3
+    output_tokens: 373.25
+    duration_ms: 6476.57
+    n_count: 9.65
+  token_sum:
+    input_tokens: 3630677
+    cached_input_tokens: 2410866
+    output_tokens: 7465
+    duration_ms: 129531.39025531709
+    n_count: 193
+  token_input_cache_ratio: 0.66
+
