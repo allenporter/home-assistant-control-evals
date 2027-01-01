@@ -12,13 +12,7 @@ See **[`reports/README.md`](reports/README.md)** for the latest Pareto evaluatio
 ./script/lint
 ```
 
-`./script/bootstrap` creates `.venv`, installs dependencies (preferring a local editable checkout at `HA_DATASETS_DIR`, defaulting to `/workspaces/home-assistant-datasets`), and links the `synthetic_home` custom component into `custom_components/synthetic_home`.
-
-To point bootstrap at an existing local checkout of [`home-assistant-synthetic-home`](https://github.com/allenporter/home-assistant-synthetic-home) (otherwise it clones it into `deps/home-assistant-synthetic-home` automatically):
-
-```bash
-SYNTHETIC_HOME_DIR=/path/to/home-assistant-synthetic-home ./script/bootstrap
-```
+`./script/bootstrap` creates `.venv`, installs dependencies (preferring a local editable checkout at `HA_DATASETS_DIR`, defaulting to `/workspaces/home-assistant-datasets`), and automatically sets up the [`synthetic_home`](https://github.com/allenporter/home-assistant-synthetic-home) custom component in `custom_components/synthetic_home`.
 
 ### API Keys & Provider Dependencies
 
