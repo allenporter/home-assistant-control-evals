@@ -151,9 +151,14 @@ def test_build_pareto_report_and_cli(tmp_path: pathlib.Path) -> None:
     assert ts.cache_ratio == round(3500 / 4600, 3)
 
     assert len(by_slice) == 3
-    md = format_markdown_table(overall)
+    md = format_markdown_table(overall, include_slice=False)
     assert "full-tools" in md
     assert "tool-search" in md
+    assert "Out Tok" not in md
+    assert "12.0k" in md
+    assert "2.3k" in md
+    assert "98/98" in md
+    assert "2.2/98" in md
 
     rc = main(["--model-output-dir", str(tmp_path), "--write-yaml"])
     assert rc == 0
@@ -161,21 +166,33 @@ def test_build_pareto_report_and_cli(tmp_path: pathlib.Path) -> None:
 
 
 def test_build_reports_readme(tmp_path: pathlib.Path) -> None:
-    """build_reports_readme discovers dataset/version dirs and ranks models."""
+    """build_reports_readme discovers dataset/version dirs, ranks models, and renders SVG."""
+    import xml.etree.ElementTree as ET
+
     run_dir = tmp_path / "control_admin" / "2027.1.0b0"
     for output in _sample_outputs():
         model_dir = run_dir / (output.model_id or "unknown")
         model_dir.mkdir(parents=True, exist_ok=True)
         ModelOutputWriter(model_dir / f"{output.task_id}.yaml").write(output)
 
-    readme = build_reports_readme(tmp_path, write_yaml=True)
+    readme = build_reports_readme(tmp_path, write_artifacts=True)
     assert "## `control_admin` (Home Assistant `2027.1.0b0`)" in readme
+    assert (
+        "![control_admin Pareto chart](control_admin/2027.1.0b0/pareto.svg)" in readme
+    )
     assert "[full-tools](control_admin/2027.1.0b0/full-tools/)" in readme
     assert "[tool-search](control_admin/2027.1.0b0/tool-search/)" in readme
-    # Higher pass_rate ranks first
     assert readme.index("[full-tools]") < readme.index("[tool-search]")
     assert (run_dir / "pareto-report.yaml").exists()
 
-    rc = main(["--build-readme", "--reports-dir", str(tmp_path)])
-    assert rc == 0
+    svg_path = run_dir / "pareto.svg"
+    assert svg_path.exists()
+    svg_text = svg_path.read_text()
+    root = ET.fromstring(svg_text)
+    assert root.tag.endswith("svg")
+    assert "full-tools" in svg_text
+    assert "tool-search" in svg_text
+
+    assert main(["--validate-only", "--reports-dir", str(tmp_path)]) == 0
+    assert main(["--build-readme", "--reports-dir", str(tmp_path)]) == 0
     assert (tmp_path / "README.md").exists()
