@@ -1,0 +1,16 @@
+---
+name: control_admin
+version: v0
+description: |-
+  Home Assistant admin control and tool-search evaluation benchmark targeting
+  the `homeassistant` LLM API (~98 tools across 25 components). Covers five
+  balanced slices: direct lexical match, vocabulary mismatch / semantic gap,
+  confusable neighbors, multi-tool chains, and restraint / no-op.
+urls:
+  - https://github.com/allenporter/home-assistant-datasets
+config_entry_options:
+  llm_hass_api:
+    - homeassistant
+observe_state: entity_state
+eval_path: evals/control_admin
+count: 1

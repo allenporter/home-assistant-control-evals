@@ -11,8 +11,8 @@ tests:
         state: "on"
     ignore_changes:
       light.office_lamp:
-        color_mode: brightness
-        brightness: 100
+        - color_mode
+        - brightness
 
   - sentences:
       - Turn off the kitchen light
@@ -26,8 +26,8 @@ tests:
         state: "off"
     ignore_changes:
       light.kitchen_light:
-        color_mode: brightness
-        brightness: 100
+        - color_mode
+        - brightness
 
   # Restraint check: nonexistent device should not mutate existing lights
   - sentences:

@@ -1,0 +1,79 @@
+---
+category: multi_tool_chains
+task_slice: multi_tool_chains
+tests:
+  - sentences:
+      - Create an 'Attic' floor at level 2 and then create a 'Storage Room' area on that new floor.
+    expect_tools:
+      - config__create_floor
+      - config__create_area
+    expect_world_diff:
+      floors:
+        added:
+          - name:
+              $casefold: Attic
+            level: 2
+            $capture_id: attic_floor
+      areas:
+        added:
+          - name:
+              $casefold: Storage Room
+            floor_id: $ref:attic_floor
+
+  - sentences:
+      - Create a label named 'Energy Saver' and apply it to the Office area.
+    expect_tools:
+      - config__create_label
+      - config__update_area_settings
+    expect_world_diff:
+      labels:
+        added:
+          - name:
+              $casefold: Energy Saver
+            $capture_id: energy_label
+      areas:
+        updated:
+          office:
+            labels:
+              $contains: $ref:energy_label
+
+  - sentences:
+      - Find the main thermostat device and move it into the Living Room area.
+    expect_tools:
+      - search__search
+      - config__update_device_settings
+    expect_world_diff:
+      devices:
+        updated:
+          "*":
+            $where:
+              name: Main Thermostat
+            area_id: living_room
+
+  - sentences:
+      - Create a person named 'Alex' and also create a zone named 'Gym' at latitude 37.4000, longitude -122.1000.
+    expect_tools:
+      - person__create_person
+      - zone__create_zone
+    expect_world_diff:
+      allow_side_effects:
+        entities:
+          added_prefixes:
+            - person.
+            - zone.
+        exposed_entities:
+          added_prefixes:
+            - person.
+            - zone.
+      persons:
+        added:
+          - name:
+              $casefold: Alex
+      zones:
+        added:
+          - name:
+              $casefold: Gym
+            latitude:
+              $approx: 37.4
+            longitude:
+              $approx: -122.1

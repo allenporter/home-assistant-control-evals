@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# script/eval: Run offline evaluation on collected model outputs
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$PWD/.venv/bin:$PATH"
+exec home-assistant-datasets eval "$@"

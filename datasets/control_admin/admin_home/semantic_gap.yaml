@@ -1,0 +1,97 @@
+---
+category: semantic_gap
+task_slice: semantic_gap
+tests:
+  - sentences:
+      - Stop tracking that noisy garage Wi-Fi signal sensor so it stops cluttering Home Assistant.
+    expect_tools:
+      - config__update_entity_settings
+    expect_world_diff:
+      allow_side_effects:
+        exposed_entities:
+          updated_keys:
+            - sensor.garage_wifi_signal
+      entities:
+        updated:
+          sensor.garage_wifi_signal:
+            disabled_by: user
+
+  - sentences:
+      - Change the name of my Home Assistant installation to 'Cedar Cottage'.
+    world_seed:
+      core_config:
+        country: US
+    expect_tools:
+      - config__update_core_config
+    expect_world_diff:
+      core_config:
+        updated:
+          core:
+            location_name: Cedar Cottage
+
+  - sentences:
+      - Make sure my voice assistant can no longer see or control the front door lock.
+    world_seed:
+      exposed_entities:
+        - entity_id: lock.front_door
+          assistant: conversation
+          should_expose: true
+    expect_tools:
+      - homeassistant__expose_entities
+    expect_world_diff:
+      exposed_entities:
+        updated:
+          lock.front_door:
+            conversation: false
+
+  - sentences:
+      - Dismiss the active repair warning about the deprecated YAML configuration so it stops showing up.
+    world_seed:
+      issues:
+        - domain: legacy_yaml
+          issue_id: deprecated_config
+          severity: warning
+          is_fixable: false
+    expect_tools:
+      - repairs__get_issues
+      - repairs__ignore_issue
+    expect_world_diff:
+      issues:
+        updated:
+          "legacy_yaml:deprecated_config":
+            dismissed_version:
+              $not_null: true
+
+  - sentences:
+      - Keep the kitchen humidity sensor active in automations, just tuck it out of sight in the UI.
+    expect_tools:
+      - config__update_entity_settings
+    expect_world_diff:
+      entities:
+        updated:
+          sensor.kitchen_humidity:
+            hidden_by: user
+
+  - sentences:
+      - Add a geofence called 'Work' at latitude 37.4220, longitude -122.0841 with a 150 meter radius.
+    expect_tools:
+      - zone__create_zone
+    expect_world_diff:
+      allow_side_effects:
+        entities:
+          added_prefixes:
+            - zone.
+        exposed_entities:
+          added_prefixes:
+            - zone.
+      zones:
+        added:
+          - name:
+              $casefold: Work
+            latitude:
+              $approx: 37.422
+            longitude:
+              $approx: -122.0841
+            radius:
+              $approx: 150.0
+              $tol: 1.0

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# script/build_leaderboard: Rebuild reports/README.md and per-run pareto-report.yaml
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$PWD/.venv/bin:$PATH"
+exec python -m control_evals.report --build-readme "$@"

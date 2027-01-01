@@ -1,0 +1,71 @@
+---
+name: Update Results Leaderboard
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "reports/**"
+      - "datasets/**"
+      - "models/**"
+      - "control_evals/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "leaderboard"
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  update-leaderboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Checkout allenporter/home-assistant-datasets
+        uses: actions/checkout@v4
+        with:
+          repository: allenporter/home-assistant-datasets
+          path: deps/home-assistant-datasets
+
+      - name: Checkout allenporter/home-assistant-synthetic-home
+        uses: actions/checkout@v4
+        with:
+          repository: allenporter/home-assistant-synthetic-home
+          path: deps/home-assistant-synthetic-home
+          sparse-checkout: |
+            custom_components
+
+      - name: Bootstrap environment
+        env:
+          HA_DATASETS_DIR: ${{ github.workspace }}/deps/home-assistant-datasets
+          SYNTHETIC_HOME_DIR: ${{ github.workspace }}/deps/home-assistant-synthetic-home
+        run: ./script/bootstrap
+
+      - name: Build reports/README.md
+        run: ./script/build_leaderboard
+
+      - name: Commit and push changes
+        run: |
+          if ! git diff --quiet reports/; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add reports/README.md reports/*/*/pareto-report.yaml
+            git commit -m "Auto-update results leaderboard [skip ci]"
+            git push
+          else
+            echo "Leaderboard is up to date, nothing to commit."
+          fi

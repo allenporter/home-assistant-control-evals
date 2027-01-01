@@ -111,3 +111,97 @@ def test_entity_and_device_registry_mutations(hass: HomeAssistant) -> None:
         "before": [],
         "after": [label.label_id],
     }
+
+
+async def test_admin_world_state_mutations(hass: HomeAssistant) -> None:
+    """Admin state diffs capture issues, core config, log levels, persons, zones, exposure."""
+    from homeassistant.components.homeassistant.exposed_entities import (
+        async_expose_entity,
+    )
+    from homeassistant.components.logger.helpers import (
+        DATA_LOGGER,
+        LoggerSetting,
+        LogPersistance,
+        LogSettingsType,
+    )
+    from homeassistant.components.person import DATA_PERSON
+    from homeassistant.components.zone.const import DATA_ZONE
+    from homeassistant.config_entries import ConfigEntryDisabler
+    from homeassistant.helpers import issue_registry as ir
+    from homeassistant.setup import async_setup_component
+
+    for comp in (
+        "homeassistant",
+        "logger",
+        "person",
+        "zone",
+        "repairs",
+        "persistent_notification",
+    ):
+        assert await async_setup_component(hass, comp, {comp: {}})
+
+    from homeassistant.components import persistent_notification
+
+    persistent_notification.async_create(
+        hass, "Backup failed", title="Backup", notification_id="backup_warn"
+    )
+
+    entry = MockConfigEntry(domain="met", title="Weather Station")
+    entry.add_to_hass(hass)
+    ir.async_create_issue(
+        hass,
+        "legacy_yaml",
+        "deprecated_config",
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="deprecated_config",
+    )
+    entity_reg = er.async_get(hass)
+    lock_entity = entity_reg.async_get_or_create(
+        "lock", "test", "front_door", config_entry=entry
+    )
+    async_expose_entity(hass, "conversation", lock_entity.entity_id, True)
+
+    fixture = WorldDiffFixture(hass)
+    fixture.capture_baseline()
+
+    await hass.config.async_update(location_name="Cedar Cottage")
+    await hass.config_entries.async_set_disabled_by(
+        entry.entry_id, ConfigEntryDisabler.USER
+    )
+    ir.async_ignore_issue(hass, "legacy_yaml", "deprecated_config", True)
+    async_expose_entity(hass, "conversation", lock_entity.entity_id, False)
+    await hass.data[DATA_LOGGER].settings.async_update(
+        hass,
+        "mqtt",
+        LoggerSetting(
+            level="DEBUG",
+            persistence=LogPersistance.NONE,
+            type=LogSettingsType.INTEGRATION,
+        ),
+    )
+    await hass.data[DATA_PERSON].storage_collection.async_create_item(
+        {"name": "Alex", "user_id": None}
+    )
+    await hass.data[DATA_ZONE].storage_collection.async_create_item(
+        {"name": "Work", "latitude": 37.422, "longitude": -122.0841, "radius": 150.0}
+    )
+    persistent_notification.async_dismiss(hass, "backup_warn")
+
+    diff = fixture.diff()
+    assert diff.core_config.updated["core"]["location_name"]["after"] == "Cedar Cottage"
+    assert diff.config_entries.updated[entry.entry_id]["disabled_by"]["after"] == "user"
+    assert (
+        diff.issues.updated["legacy_yaml:deprecated_config"]["dismissed_version"][
+            "after"
+        ]
+        is not None
+    )
+    assert (
+        diff.exposed_entities.updated[lock_entity.entity_id]["conversation"]["after"]
+        is False
+    )
+    assert diff.log_levels.added["mqtt"]["level"] == "debug"
+    assert any(p["name"] == "Alex" for p in diff.persons.added.values())
+    assert any(z["name"] == "Work" for z in diff.zones.added.values())
+    assert "backup_warn" in diff.notifications.removed

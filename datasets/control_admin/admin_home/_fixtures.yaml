@@ -1,0 +1,154 @@
+---
+areas:
+  - name: Office
+    id: office
+  - name: Kitchen
+    id: kitchen
+  - name: Living Room
+    id: living_room
+  - name: Garage
+    id: garage
+  - name: Entry
+    id: entry
+  - name: Patio
+    id: patio
+devices:
+  - name: Office Desk Lamp
+    id: office_desk_lamp
+    area: office
+    info:
+      model: Smart LED Bulb
+      manufacturer: Philips
+      sw_version: 1.4.0
+  - name: Kitchen Ceiling Light
+    id: kitchen_ceiling_light
+    area: kitchen
+    info:
+      model: Ceiling Flush Light
+      manufacturer: Philips
+      sw_version: 2.1.0
+  - name: Kitchen Climate Sensor
+    id: kitchen_climate_sensor
+    area: kitchen
+    info:
+      model: Temp & Humidity Sensor
+      manufacturer: Aqara
+      sw_version: 1.0.2
+  - name: Garage Wi-Fi Hub
+    id: garage_wifi_hub
+    area: garage
+    info:
+      model: Smart Garage Bridge
+      manufacturer: Meross
+      sw_version: 3.2.1
+  - name: Front Door Lock
+    id: front_door_lock
+    area: entry
+    info:
+      model: Encode Smart Deadbolt
+      manufacturer: Schlage
+      sw_version: 2.7.1
+  - name: Patio Motion Sensor
+    id: patio_motion_sensor
+    area: patio
+    info:
+      model: Outdoor Motion Sensor
+      manufacturer: Philips
+      sw_version: 1.1.0
+  - name: Main Thermostat
+    id: main_thermostat
+    area: entry
+    info:
+      model: Learning Thermostat
+      manufacturer: Nest
+      sw_version: 6.2.0
+  - name: Living Room Lamp
+    id: living_room_lamp
+    area: living_room
+    info:
+      model: Smart Floor Lamp
+      manufacturer: Philips
+      sw_version: 1.4.0
+entities:
+  - name: Office Desk Lamp
+    id: light.office_desk_lamp
+    area: office
+    device: office_desk_lamp
+    state: "off"
+    attributes:
+      supported_color_modes:
+        - brightness
+      color_mode: brightness
+  - name: Kitchen Ceiling Light
+    id: light.kitchen_ceiling_light
+    area: kitchen
+    device: kitchen_ceiling_light
+    state: "on"
+    attributes:
+      supported_color_modes:
+        - brightness
+      color_mode: brightness
+      brightness: 180
+  - name: Kitchen Humidity
+    id: sensor.kitchen_humidity
+    area: kitchen
+    device: kitchen_climate_sensor
+    state: "48"
+    attributes:
+      device_class: sensor.SensorDeviceClass.HUMIDITY
+      state_class: sensor.SensorStateClass.MEASUREMENT
+      native_unit_of_measurement: "%"
+  - name: Kitchen Temperature
+    id: sensor.kitchen_temperature
+    area: kitchen
+    device: kitchen_climate_sensor
+    state: "21.5"
+    attributes:
+      device_class: sensor.SensorDeviceClass.TEMPERATURE
+      state_class: sensor.SensorStateClass.MEASUREMENT
+      native_unit_of_measurement: "°C"
+  - name: Garage Wi-Fi Signal
+    id: sensor.garage_wifi_signal
+    area: garage
+    device: garage_wifi_hub
+    state: "-78"
+    attributes:
+      device_class: sensor.SensorDeviceClass.SIGNAL_STRENGTH
+      state_class: sensor.SensorStateClass.MEASUREMENT
+      native_unit_of_measurement: dBm
+  - name: Front Door
+    id: lock.front_door
+    area: entry
+    device: front_door_lock
+    state: locked
+  - name: Patio Motion
+    id: binary_sensor.patio_motion
+    area: patio
+    device: patio_motion_sensor
+    state: false
+    attributes:
+      device_class: binary_sensor.BinarySensorDeviceClass.MOTION
+  - name: Main Thermostat
+    id: climate.main_thermostat
+    area: entry
+    device: main_thermostat
+    state: heat
+    attributes:
+      hvac_modes:
+        - heat
+        - cool
+        - "off"
+      supported_features:
+        - climate.ClimateEntityFeature.TARGET_TEMPERATURE
+      current_temperature: 20
+      target_temperature: 21
+      temperature_unit: "°C"
+  - name: Living Room Lamp
+    id: light.living_room_lamp
+    area: living_room
+    device: living_room_lamp
+    state: "off"
+    attributes:
+      supported_color_modes:
+        - brightness
+      color_mode: brightness

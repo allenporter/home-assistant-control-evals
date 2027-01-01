@@ -4,4 +4,11 @@ cd "$(dirname "$0")/.."
 export PATH="$PWD/.venv/bin:$PATH"
 ruff check .
 ruff format --check .
-ty check .
+
+# Resolve editable home_assistant_datasets root (setuptools finder .pth files
+# aren't executed by static typecheckers like ty).
+TY_ARGS=()
+if HAD_ROOT=$(python -c "import home_assistant_datasets, pathlib; print(pathlib.Path(home_assistant_datasets.__file__).parent.parent)" 2>/dev/null); then
+  TY_ARGS+=(--extra-search-path "$HAD_ROOT")
+fi
+ty check "${TY_ARGS[@]}" .

@@ -1,0 +1,63 @@
+---
+category: confusable_neighbors
+task_slice: confusable_neighbors
+tests:
+  - sentences:
+      - Temporarily disable the patio motion sensor entity in Home Assistant without removing it.
+    expect_tools:
+      - config__update_entity_settings
+    expect_world_diff:
+      allow_side_effects:
+        exposed_entities:
+          updated_keys:
+            - binary_sensor.patio_motion
+      entities:
+        updated:
+          binary_sensor.patio_motion:
+            disabled_by: user
+
+  - sentences:
+      - Tag the office desk lamp with the 'Critical' label without moving it to a different room.
+    world_seed:
+      labels:
+        - name: Critical
+          color: red
+    expect_tools:
+      - config__update_entity_settings
+    expect_world_diff:
+      entities:
+        updated:
+          light.office_desk_lamp:
+            labels:
+              $contains: critical
+
+  - sentences:
+      - Give the kitchen ceiling light entity the alias 'Cooking Light' without renaming the entity or its device.
+    expect_tools:
+      - config__update_entity_settings
+    expect_world_diff:
+      entities:
+        updated:
+          light.kitchen_ceiling_light:
+            aliases:
+              $contains_casefold: Cooking Light
+
+  - sentences:
+      - Pause the entire 'Weather Station' integration without deleting its configuration.
+    world_seed:
+      config_entries:
+        - domain: sun
+          title: Weather Station
+    expect_tools:
+      - config__get_config_entries
+      - config__set_config_entry_enabled
+    expect_world_diff:
+      config_entries:
+        updated:
+          "*":
+            $where:
+              domain: sun
+              title: Weather Station
+            $allow_extra_fields:
+              - state
+            disabled_by: user

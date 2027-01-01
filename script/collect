@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# script/collect: Run the Home Assistant admin control & tool-search collector
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$PWD/.venv/bin:$PATH"
+
+# Accept both --model-output-dir (CLI style) and --model_output_dir (pytest_scrape style).
+ARGS=()
+for arg in "$@"; do
+  case "$arg" in
+    --model-output-dir=*)
+      ARGS+=("--model_output_dir=${arg#--model-output-dir=}")
+      ;;
+    --model-output-dir)
+      ARGS+=("--model_output_dir")
+      ;;
+    *)
+      ARGS+=("$arg")
+      ;;
+  esac
+done
+
+exec pytest control_evals/collector "${ARGS[@]}"

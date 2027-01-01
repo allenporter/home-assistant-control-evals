@@ -1,0 +1,55 @@
+---
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "ci-${{ github.ref }}"
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Checkout allenporter/home-assistant-datasets
+        uses: actions/checkout@v4
+        with:
+          repository: allenporter/home-assistant-datasets
+          path: deps/home-assistant-datasets
+
+      - name: Checkout allenporter/home-assistant-synthetic-home
+        uses: actions/checkout@v4
+        with:
+          repository: allenporter/home-assistant-synthetic-home
+          path: deps/home-assistant-synthetic-home
+          sparse-checkout: |
+            custom_components
+
+      - name: Bootstrap environment
+        env:
+          HA_DATASETS_DIR: ${{ github.workspace }}/deps/home-assistant-datasets
+          SYNTHETIC_HOME_DIR: ${{ github.workspace }}/deps/home-assistant-synthetic-home
+        run: ./script/bootstrap
+
+      - name: Lint and type check
+        run: ./script/lint
+
+      - name: Run unit and solution tests
+        run: ./script/test -v

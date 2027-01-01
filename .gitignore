@@ -11,5 +11,5 @@ secrets.yaml
 deps/
 custom_components/
 
-# Generated evaluation runs
-reports/
+# Ephemeral test storage
+**/testing_config/
