@@ -29,6 +29,7 @@ def test_all_model_cards_load_cleanly() -> None:
         "gemini-2.5-flash",
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash",
+        "gemini-3.8-flash-low",
         "gemini-helium",
         "gemini-helium-minimal",
         "gemini-helium-low",
