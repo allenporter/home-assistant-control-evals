@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="404" viewBox="0 0 760 404" role="img" aria-label="control_admin (Home Assistant 2027.1.0b0)">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="424" viewBox="0 0 760 424" role="img" aria-label="control_admin (Home Assistant 2027.1.0b0)">
 <style>text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }</style>
-<rect width="760" height="404" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+<rect width="760" height="424" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
 <text x="380.0" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">control_admin (Home Assistant 2027.1.0b0) — Pass Rate vs. Avg Latency</text>
 <text x="380.0" y="47" text-anchor="middle" font-size="11" fill="#6b7280">↖ top-left is better (higher pass rate, lower latency) · dashed line = Pareto frontier</text>
 <rect x="66.0" y="78.0" width="640.0" height="240.0" fill="#fafafa"/>
@@ -27,19 +27,27 @@
 <text x="386.0" y="354.0" text-anchor="middle" font-size="11.5" fill="#374151">Avg Latency / Task</text>
 <polyline points="165.2,174.0 237.7,78.0" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5,4"/>
 <circle cx="237.7" cy="78.0" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>gemini-2.5-flash: 100.0%, 2.1s</title></circle>
-<circle cx="584.1" cy="78.0" r="5.5" fill="#ea580c" stroke="#ffffff" stroke-width="1.5"><title>gemini-helium: 100.0%, 6.5s</title></circle>
-<circle cx="240.1" cy="90.0" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.5"><title>gemini-3.5-flash-lite: 95.0%, 2.2s</title></circle>
-<circle cx="165.2" cy="174.0" r="5.5" fill="#9333ea" stroke="#ffffff" stroke-width="1.5"><title>gemini-2.5-flash-lite: 60.0%, 1.2s</title></circle>
+<circle cx="419.1" cy="78.0" r="5.5" fill="#ea580c" stroke="#ffffff" stroke-width="1.5"><title>gemini-helium-minimal: 100.0%, 4.4s</title></circle>
+<circle cx="584.1" cy="78.0" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.5"><title>gemini-helium: 100.0%, 6.5s</title></circle>
+<circle cx="510.5" cy="90.0" r="5.5" fill="#9333ea" stroke="#ffffff" stroke-width="1.5"><title>gemini-helium-low: 95.0%, 5.6s</title></circle>
+<circle cx="240.1" cy="90.0" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"><title>gemini-3.5-flash-lite: 95.0%, 2.2s</title></circle>
+<circle cx="165.2" cy="174.0" r="5.5" fill="#0891b2" stroke="#ffffff" stroke-width="1.5"><title>gemini-2.5-flash-lite: 60.0%, 1.2s</title></circle>
 <text x="226.7" y="81.5" text-anchor="end" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-2.5-flash</text>
+<text x="408.1" y="81.5" text-anchor="end" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-helium-minimal</text>
 <text x="595.1" y="81.5" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-helium</text>
-<text x="251.1" y="93.5" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-3.5-flash-lite</text>
+<text x="250.1" y="108.0" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-3.5-flash-lite</text>
+<text x="520.5" y="108.0" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-helium-low</text>
 <text x="176.2" y="177.5" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-2.5-flash-lite</text>
-<circle cx="79.2" cy="378.5" r="4.5" fill="#2563eb"/>
-<text x="88.7" y="382.0" font-size="11" fill="#374151">gemini-2.5-flash</text>
-<circle cx="226.8" cy="378.5" r="4.5" fill="#ea580c"/>
-<text x="236.3" y="382.0" font-size="11" fill="#374151">gemini-helium</text>
-<circle cx="354.6" cy="378.5" r="4.5" fill="#059669"/>
-<text x="364.1" y="382.0" font-size="11" fill="#374151">gemini-3.5-flash-lite</text>
-<circle cx="535.2" cy="378.5" r="4.5" fill="#9333ea"/>
-<text x="544.7" y="382.0" font-size="11" fill="#374151">gemini-2.5-flash-lite</text>
+<circle cx="92.4" cy="378.5" r="4.5" fill="#2563eb"/>
+<text x="101.9" y="382.0" font-size="11" fill="#374151">gemini-2.5-flash</text>
+<circle cx="240.0" cy="378.5" r="4.5" fill="#ea580c"/>
+<text x="249.5" y="382.0" font-size="11" fill="#374151">gemini-helium-minimal</text>
+<circle cx="420.6" cy="378.5" r="4.5" fill="#059669"/>
+<text x="430.1" y="382.0" font-size="11" fill="#374151">gemini-helium</text>
+<circle cx="548.4" cy="378.5" r="4.5" fill="#9333ea"/>
+<text x="557.9" y="382.0" font-size="11" fill="#374151">gemini-helium-low</text>
+<circle cx="216.9" cy="398.5" r="4.5" fill="#dc2626"/>
+<text x="226.4" y="402.0" font-size="11" fill="#374151">gemini-3.5-flash-lite</text>
+<circle cx="397.5" cy="398.5" r="4.5" fill="#0891b2"/>
+<text x="407.0" y="402.0" font-size="11" fill="#374151">gemini-2.5-flash-lite</text>
 </svg>

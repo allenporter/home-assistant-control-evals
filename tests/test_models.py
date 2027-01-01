@@ -30,4 +30,6 @@ def test_all_model_cards_load_cleanly() -> None:
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash",
         "gemini-helium",
+        "gemini-helium-minimal",
+        "gemini-helium-low",
     }.issubset(set(ids))
