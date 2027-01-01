@@ -39,19 +39,38 @@ uv pip install \
   "pyspeex_noise>=1.0.2" \
   --prerelease=allow
 
-echo "==> Linking synthetic_home custom component..."
-mkdir -p custom_components
+echo "==> Setting up synthetic_home custom component..."
+# renovate: datasource=github-releases depName=allenporter/home-assistant-synthetic-home
+SYNTHETIC_HOME_VERSION="5.0.0"
+dep_dir="deps/home-assistant-synthetic-home"
+
+mkdir -p deps custom_components
 touch custom_components/__init__.py
 
-SYNTHETIC_HOME_DIR="${SYNTHETIC_HOME_DIR:-/workspaces/home-assistant-synthetic-home}"
-if [ ! -d "$SYNTHETIC_HOME_DIR/custom_components/synthetic_home" ]; then
-  mkdir -p deps
-  SYNTHETIC_HOME_DIR="$PWD/deps/home-assistant-synthetic-home"
-  if [ ! -d "$SYNTHETIC_HOME_DIR" ]; then
-    git clone --depth 1 https://github.com/allenporter/home-assistant-synthetic-home.git "$SYNTHETIC_HOME_DIR"
+if [ ! -d "$dep_dir" ]; then
+  echo "    Cloning synthetic_home dependency (${SYNTHETIC_HOME_VERSION})..."
+  git -c advice.detachedHead=false clone --depth 1 --branch "$SYNTHETIC_HOME_VERSION" \
+    https://github.com/allenporter/home-assistant-synthetic-home.git "$dep_dir"
+elif [ -d "$dep_dir/.git" ]; then
+  current_rev="$(git -C "$dep_dir" rev-parse HEAD 2>/dev/null || true)"
+  target_rev="$(git -C "$dep_dir" rev-parse --verify -q "${SYNTHETIC_HOME_VERSION}^{commit}" 2>/dev/null || true)"
+  if [ -z "$target_rev" ] || [ "$current_rev" != "$target_rev" ]; then
+    echo "    Updating synthetic_home dependency to ${SYNTHETIC_HOME_VERSION}..."
+    if [ -z "$target_rev" ]; then
+      git -C "$dep_dir" fetch --depth 1 origin "+refs/tags/${SYNTHETIC_HOME_VERSION}:refs/tags/${SYNTHETIC_HOME_VERSION}" 2>/dev/null \
+        || git -C "$dep_dir" fetch --depth 1 origin "$SYNTHETIC_HOME_VERSION"
+      git -C "$dep_dir" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
+    else
+      git -C "$dep_dir" -c advice.detachedHead=false checkout --quiet "$target_rev"
+    fi
   fi
 fi
 
-ln -sfn "$SYNTHETIC_HOME_DIR/custom_components/synthetic_home" "custom_components/synthetic_home"
+echo "    Linking synthetic_home custom component..."
+ln -sfn "../$dep_dir/custom_components/synthetic_home" "custom_components/synthetic_home" || {
+  echo "    Warning: Failed to create symbolic link for synthetic_home. Copying instead..."
+  rm -rf "custom_components/synthetic_home"
+  cp -R "$dep_dir/custom_components/synthetic_home" "custom_components/synthetic_home"
+}
 
 echo "==> Ready!"
