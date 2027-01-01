@@ -1,0 +1,6 @@
+---
+model_id: assistant
+domain: homeassistant
+description: The Home Assistant built-in NLP assistant pipeline (no API keys required).
+urls:
+  - https://github.com/home-assistant/hassil

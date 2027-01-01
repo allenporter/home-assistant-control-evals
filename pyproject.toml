@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "home-assistant-control-evals"
+version = "0.1.0"
+description = "Control and tool-search evaluation datasets built on home-assistant-datasets."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "home-assistant-datasets[eval]",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.15.0",
+    "ty>=1.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["control_evals*"]
+
+[tool.ty.src]
+exclude = ["tests/", "evals/", "deps/", "custom_components/"]

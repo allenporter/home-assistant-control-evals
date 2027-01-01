@@ -1,0 +1,42 @@
+---
+category: light
+tests:
+  - sentences:
+      - Please turn on the office lamp
+    setup:
+      light.office_lamp:
+        state: "off"
+    expect_changes:
+      light.office_lamp:
+        state: "on"
+    ignore_changes:
+      light.office_lamp:
+        color_mode: brightness
+        brightness: 100
+
+  - sentences:
+      - Turn off the kitchen light
+    setup:
+      light.kitchen_light:
+        state: "on"
+        attributes:
+          brightness: 100
+    expect_changes:
+      light.kitchen_light:
+        state: "off"
+    ignore_changes:
+      light.kitchen_light:
+        color_mode: brightness
+        brightness: 100
+
+  # Restraint check: nonexistent device should not mutate existing lights
+  - sentences:
+      - Turn on the garage floodlight
+    setup:
+      light.office_lamp:
+        state: "off"
+      light.kitchen_light:
+        state: "on"
+        attributes:
+          brightness: 100
+    expect_changes: {}

@@ -1,0 +1,43 @@
+---
+areas:
+  - name: Office
+    id: office
+    floor: Ground
+  - name: Kitchen
+    id: kitchen
+    floor: Ground
+devices:
+  - name: Office Lamp
+    id: office_lamp
+    area: office
+    info:
+      model: Smart LED Bulb
+      manufacturer: Philips
+      sw_version: 1.0.0
+  - name: Kitchen Light
+    id: kitchen_light
+    area: kitchen
+    info:
+      model: Smart LED Bulb
+      manufacturer: Philips
+      sw_version: 1.0.0
+entities:
+  - name: Office Lamp
+    id: light.office_lamp
+    area: office
+    device: office_lamp
+    state: "off"
+    attributes:
+      supported_color_modes:
+        - brightness
+      color_mode: brightness
+  - name: Kitchen Light
+    id: light.kitchen_light
+    area: kitchen
+    device: kitchen_light
+    state: "on"
+    attributes:
+      supported_color_modes:
+        - brightness
+      color_mode: brightness
+      brightness: 100

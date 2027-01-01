@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# script/bootstrap: Set up local virtual environment and synthetic_home custom component
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+echo "==> Bootstrapping home-assistant-control-evals..."
+
+if ! command -v uv >/dev/null 2>&1; then
+  echo "Aborting: uv is required." >&2
+  exit 1
+fi
+
+export UV_PROJECT_ENVIRONMENT="$PWD/.venv"
+export VIRTUAL_ENV="$PWD/.venv"
+
+if [ ! -d ".venv" ]; then
+  uv venv
+fi
+
+# Prefer local editable home-assistant-datasets checkout when available
+HA_DATASETS_DIR="${HA_DATASETS_DIR:-/workspaces/home-assistant-datasets}"
+if [ -f "$HA_DATASETS_DIR/pyproject.toml" ]; then
+  echo "==> Installing editable home-assistant-datasets from $HA_DATASETS_DIR"
+  uv pip install -e "${HA_DATASETS_DIR}[eval]" -e ".[dev]" --prerelease=allow
+else
+  uv pip install -e ".[dev]" --prerelease=allow
+fi
+
+# Install runtime dependencies needed by built-in Home Assistant assist/conversation pipeline
+uv pip install \
+  home-assistant-intents==2026.12.28 \
+  gazetteer-matcher \
+  "hassil>=2.0.4" \
+  "ha-ffmpeg>=3.2.2" \
+  "pymicro-vad>=1.0.1" \
+  "mutagen>=1.47.0" \
+  "pyspeex_noise>=1.0.2" \
+  --prerelease=allow
+
+echo "==> Linking synthetic_home custom component..."
+mkdir -p custom_components
+touch custom_components/__init__.py
+
+SYNTHETIC_HOME_DIR="${SYNTHETIC_HOME_DIR:-/workspaces/home-assistant-synthetic-home}"
+if [ ! -d "$SYNTHETIC_HOME_DIR/custom_components/synthetic_home" ]; then
+  mkdir -p deps
+  SYNTHETIC_HOME_DIR="$PWD/deps/home-assistant-synthetic-home"
+  if [ ! -d "$SYNTHETIC_HOME_DIR" ]; then
+    git clone --depth 1 https://github.com/allenporter/home-assistant-synthetic-home.git "$SYNTHETIC_HOME_DIR"
+  fi
+fi
+
+ln -sfn "$SYNTHETIC_HOME_DIR/custom_components/synthetic_home" "custom_components/synthetic_home"
+
+echo "==> Ready!"

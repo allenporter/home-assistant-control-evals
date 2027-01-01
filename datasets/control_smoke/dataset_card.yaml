@@ -1,0 +1,11 @@
+---
+name: control_smoke
+version: v0
+description: |-
+  Minimal smoke dataset proving external-repo collection and evaluation on top
+  of home-assistant-datasets.
+urls:
+  - https://github.com/allenporter/home-assistant-datasets
+observe_state: entity_state
+eval_path: evals/control_smoke
+count: 1
