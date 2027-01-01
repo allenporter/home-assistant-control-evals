@@ -196,3 +196,30 @@ def test_build_reports_readme(tmp_path: pathlib.Path) -> None:
     assert main(["--validate-only", "--reports-dir", str(tmp_path)]) == 0
     assert main(["--build-readme", "--reports-dir", str(tmp_path)]) == 0
     assert (tmp_path / "README.md").exists()
+
+
+def test_chart_label_placement_avoids_overlaps() -> None:
+    """Clustered points near 100% pass rate should never produce overlapping label boxes."""
+    from control_evals.chart import _boxes_overlap, _place_labels
+
+    ox, oy, pw, ph = 540.0, 100.0, 370.0, 210.0
+    # Mirrors our real latency panel where 2.5-flash and 3.5-flash-lite are ~1.5px apart in X
+    screen_points = [
+        ("gemini-2.5-flash", 2146.0, 100.0, ox + 99.2, oy, "#2563eb"),
+        ("gemini-helium", 6500.0, 100.0, ox + 300.6, oy, "#ea580c"),
+        ("gemini-3.5-flash-lite", 2177.0, 95.0, ox + 100.7, oy + 10.5, "#059669"),
+        ("gemini-2.5-flash-lite", 1244.0, 60.0, ox + 57.5, oy + 84.0, "#9333ea"),
+    ]
+    placements = _place_labels(screen_points, ox=ox, oy=oy, pw=pw, ph=ph)
+    boxes = [p[7] for p in placements]
+    for i in range(len(boxes)):
+        for j in range(i + 1, len(boxes)):
+            assert not _boxes_overlap(boxes[i], boxes[j]), (
+                f"Labels {placements[i][0]} and {placements[j][0]} overlapped: "
+                f"{boxes[i]} vs {boxes[j]}"
+            )
+        for _, _, _, px, py, _ in screen_points:
+            dot_box = (px - 5.0, py - 5.0, px + 5.0, py + 5.0)
+            assert not _boxes_overlap(boxes[i], dot_box), (
+                f"Label {placements[i][0]} overlapped dot at ({px}, {py})"
+            )
