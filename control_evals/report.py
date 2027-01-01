@@ -14,6 +14,7 @@ from home_assistant_datasets.metrics.scrape_reader import (
 from home_assistant_datasets.scrape import ModelOutput
 from home_assistant_datasets.yaml_loaders import yaml_dump
 
+from control_evals.chart import render_pareto_svg
 from control_evals.grader import grade_model_output
 from control_evals.tool_pool import extract_trace_telemetry
 
@@ -80,7 +81,6 @@ def _resolve_telemetry(ctx: dict[str, Any]) -> dict[str, Any]:
             trace,
             duration_ms=float(duration_ms) if _is_number(duration_ms) else None,
         )
-        # Preserve total_tools_registered from stored telemetry or tool_pool.
         reg = stored.get("total_tools_registered")
         if reg is None:
             reg = (ctx.get("tool_pool") or {}).get("total_tools_registered")
@@ -204,38 +204,70 @@ def build_pareto_report(
 
 
 def _fmt_pct(val: float | None) -> str:
-    return "-" if val is None else f"{val * 100:.1f}%"
-
-
-def _fmt_num(val: float | None) -> str:
     if val is None:
         return "-"
-    if isinstance(val, int):
-        return str(val)
+    pct = round(val * 100, 1)
+    return f"{int(pct)}%" if pct.is_integer() else f"{pct:.1f}%"
+
+
+def _fmt_compact_num(val: float | None) -> str:
+    if val is None:
+        return "-"
+    if isinstance(val, int) or float(val).is_integer():
+        return str(int(val))
     return f"{val:.1f}"
+
+
+def _fmt_tokens(val: float | None) -> str:
+    if val is None:
+        return "-"
+    if val >= 1_000_000:
+        return f"{val / 1_000_000:.1f}M"
+    if val >= 1_000:
+        return f"{val / 1_000:.1f}k"
+    return str(round(val))
+
+
+def _fmt_latency(ms: float | None) -> str:
+    if ms is None:
+        return "-"
+    if ms >= 1_000:
+        return f"{ms / 1_000:.1f}s"
+    return f"{round(ms)}ms"
+
+
+def _fmt_tools(sent: float | None, pool: int | None) -> str:
+    if sent is None and pool is None:
+        return "-"
+    sent_str = _fmt_compact_num(sent)
+    if pool is None:
+        return sent_str
+    return f"{sent_str}/{pool}"
 
 
 def format_markdown_table(
     rows: list[ParetoSummaryRow],
     *,
+    include_slice: bool = True,
     model_link_prefix: str | None = None,
 ) -> str:
-    """Format ParetoSummaryRows as a readable Markdown table."""
-    headers = [
-        "Model",
-        "Slice",
-        "Pass",
-        "Recall",
-        "Unint. Mut.",
-        "Pool",
-        "Tools/Turn",
-        "Calls",
-        "Turns",
-        "In Tok",
-        "Cache",
-        "Out Tok",
-        "ms",
-    ]
+    """Format ParetoSummaryRows as a compact, readable Markdown table."""
+    headers = ["Model"]
+    if include_slice:
+        headers.append("Slice")
+    headers.extend(
+        [
+            "Pass",
+            "Recall",
+            "Unint.",
+            "Tools",
+            "Calls",
+            "Turns",
+            "In Tok",
+            "Cache",
+            "Latency",
+        ]
+    )
     lines = [
         "| " + " | ".join(headers) + " |",
         "| " + " | ".join("---" for _ in headers) + " |",
@@ -246,21 +278,22 @@ def format_markdown_table(
             if model_link_prefix
             else row.model_id
         )
-        cols = [
-            model_cell,
-            row.slice,
-            f"{row.passed}/{row.total} ({_fmt_pct(row.pass_rate)})",
-            _fmt_pct(row.tool_recall),
-            _fmt_pct(row.unintended_mutation_rate),
-            _fmt_num(row.total_tools_registered),
-            _fmt_num(row.avg_tools_sent),
-            _fmt_num(row.avg_tool_calls),
-            _fmt_num(row.avg_round_trips),
-            _fmt_num(row.avg_input_tokens),
-            _fmt_pct(row.cache_ratio),
-            _fmt_num(row.avg_output_tokens),
-            _fmt_num(row.avg_duration_ms),
-        ]
+        cols = [model_cell]
+        if include_slice:
+            cols.append(row.slice)
+        cols.extend(
+            [
+                f"{row.passed}/{row.total} ({_fmt_pct(row.pass_rate)})",
+                _fmt_pct(row.tool_recall),
+                _fmt_pct(row.unintended_mutation_rate),
+                _fmt_tools(row.avg_tools_sent, row.total_tools_registered),
+                _fmt_compact_num(row.avg_tool_calls),
+                _fmt_compact_num(row.avg_round_trips),
+                _fmt_tokens(row.avg_input_tokens),
+                _fmt_pct(row.cache_ratio),
+                _fmt_latency(row.avg_duration_ms),
+            ]
+        )
         lines.append("| " + " | ".join(cols) + " |")
     return "\n".join(lines)
 
@@ -281,13 +314,21 @@ def _discover_report_dirs(reports_root: pathlib.Path) -> list[pathlib.Path]:
     return found
 
 
-def build_reports_readme(reports_root: pathlib.Path, *, write_yaml: bool = True) -> str:
-    """Build Markdown leaderboard content for all datasets under `reports_root`."""
+def build_reports_readme(
+    reports_root: pathlib.Path, *, write_artifacts: bool = True
+) -> str:
+    """Build Markdown leaderboard content and SVG charts for all datasets."""
     sections = [
         "# Home Assistant Control Evals — Results",
         "",
         "Auto-generated Pareto evaluation summary across Home Assistant admin control",
         "and tool-search benchmarks. Regenerate with `./script/build_leaderboard`.",
+        "",
+        (
+            "_Note: `Tools` shows `avg tools sent per turn / total registered pool`. "
+            "Output tokens are tracked in `pareto-report.yaml` but omitted here until HA "
+            "exposes reasoning/thinking token counts._"
+        ),
         "",
     ]
     report_dirs = _discover_report_dirs(reports_root)
@@ -302,7 +343,6 @@ def build_reports_readme(reports_root: pathlib.Path, *, write_yaml: bool = True)
         outputs = load_model_outputs(report_dir)
         overall_rows, slice_rows = build_pareto_report(outputs)
 
-        # Rank by highest pass rate, then lowest unintended mutations, then lowest input tokens.
         overall_rows.sort(
             key=lambda r: (
                 -r.pass_rate,
@@ -312,7 +352,7 @@ def build_reports_readme(reports_root: pathlib.Path, *, write_yaml: bool = True)
             )
         )
 
-        if write_yaml:
+        if write_artifacts:
             (report_dir / "pareto-report.yaml").write_text(
                 yaml_dump(
                     {
@@ -321,21 +361,31 @@ def build_reports_readme(reports_root: pathlib.Path, *, write_yaml: bool = True)
                     }
                 )
             )
+            (report_dir / "pareto.svg").write_text(
+                render_pareto_svg(
+                    overall_rows,
+                    title=f"{dataset_name} (Home Assistant {ha_version})",
+                )
+            )
 
         sections.extend(
             [
                 f"## `{dataset_name}` (Home Assistant `{ha_version}`)",
                 "",
+                f"![{dataset_name} Pareto chart]({rel_dir}/pareto.svg)",
+                "",
                 f"Raw summary: [`pareto-report.yaml`]({rel_dir}/pareto-report.yaml)",
                 "",
                 "### Overall",
                 "",
-                format_markdown_table(overall_rows, model_link_prefix=rel_dir),
+                format_markdown_table(
+                    overall_rows, include_slice=False, model_link_prefix=rel_dir
+                ),
                 "",
                 "<details>",
                 "<summary>By Slice Breakdown</summary>",
                 "",
-                format_markdown_table(slice_rows),
+                format_markdown_table(slice_rows, include_slice=True),
                 "",
                 "</details>",
                 "",
@@ -346,7 +396,7 @@ def build_reports_readme(reports_root: pathlib.Path, *, write_yaml: bool = True)
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entrypoint for generating a Pareto telemetry summary report."""
+    """CLI entrypoint for generating or validating Pareto telemetry reports."""
     parser = argparse.ArgumentParser(
         description="Summarize Pareto control & tool-search metrics from ModelOutput YAML files."
     )
@@ -365,25 +415,41 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--build-readme",
         action="store_true",
-        help="Rebuild reports/README.md (and per-run pareto-report.yaml) across --reports-dir.",
+        help="Rebuild reports/README.md, pareto.svg, and pareto-report.yaml across --reports-dir.",
+    )
+    parser.add_argument(
+        "--validate-only",
+        action="store_true",
+        help="Validate all ModelOutput YAML files under --reports-dir without writing files.",
     )
     parser.add_argument(
         "--reports-dir",
         default="reports",
-        help="Root reports directory used with --build-readme (default: reports).",
+        help="Root reports directory used with --build-readme/--validate-only (default: reports).",
     )
     args = parser.parse_args(argv)
+
+    if args.validate_only:
+        reports_root = pathlib.Path(args.reports_dir)
+        report_dirs = _discover_report_dirs(reports_root)
+        build_reports_readme(reports_root, write_artifacts=False)
+        print(
+            f"Validated {len(report_dirs)} report director(y/ies) under {reports_root}"
+        )
+        return 0
 
     if args.build_readme:
         reports_root = pathlib.Path(args.reports_dir)
         reports_root.mkdir(parents=True, exist_ok=True)
         readme_path = reports_root / "README.md"
-        readme_path.write_text(build_reports_readme(reports_root, write_yaml=True))
+        readme_path.write_text(build_reports_readme(reports_root, write_artifacts=True))
         print(f"Wrote {readme_path}")
         return 0
 
     if not args.model_output_dir:
-        parser.error("--model-output-dir is required unless --build-readme is passed")
+        parser.error(
+            "--model-output-dir is required unless --build-readme or --validate-only is passed"
+        )
 
     output_dir = pathlib.Path(args.model_output_dir)
     outputs = load_model_outputs(output_dir)
@@ -393,9 +459,9 @@ def main(argv: list[str] | None = None) -> int:
 
     overall_rows, slice_rows = build_pareto_report(outputs)
     print("## Overall\n")
-    print(format_markdown_table(overall_rows))
+    print(format_markdown_table(overall_rows, include_slice=False))
     print("\n## By Slice\n")
-    print(format_markdown_table(slice_rows))
+    print(format_markdown_table(slice_rows, include_slice=True))
 
     if args.write_yaml:
         report_path = output_dir / "pareto-report.yaml"

@@ -53,3 +53,6 @@ jobs:
 
       - name: Run unit and solution tests
         run: ./script/test -v
+
+      - name: Validate collected reports
+        run: ./script/report --validate-only --reports-dir=reports
