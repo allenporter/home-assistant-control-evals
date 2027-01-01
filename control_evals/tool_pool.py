@@ -156,23 +156,50 @@ def _deduplicate_streamed_stats(
     """Collapse repeated per-chunk streaming usage_metadata events into per-turn totals.
 
     Integrations like `google_generative_ai_conversation` emit an `agent_detail`
-    `stats` event on every streamed chunk with identical `(input_tokens,
-    cached_input_tokens)` and monotonically growing `output_tokens`. Collapsing
-    consecutive matching entries yields one record per actual LLM API request.
+    `stats` event on every streamed chunk with identical `input_tokens` and
+    monotonically non-decreasing `cached_input_tokens` and `output_tokens`.
+    Some models (e.g. `gemini-3.8-flash`) also finalize `cached_input_tokens`
+    (0 -> >0) and adjust `input_tokens` upward on the final stream chunk while
+    keeping `output_tokens` unchanged. Collapsing both patterns yields one
+    record per actual LLM API request.
     """
     turns: list[dict[str, float]] = []
+    turn_closed = False
     for stats in raw_stats:
         input_tokens = float(stats.get("input_tokens") or 0)
         cached_tokens = float(stats.get("cached_input_tokens") or 0)
         output_tokens = float(stats.get("output_tokens") or 0)
-        if (
-            turns
-            and turns[-1]["input_tokens"] == input_tokens
-            and cached_tokens >= turns[-1]["cached_input_tokens"]
-            and output_tokens >= turns[-1]["output_tokens"]
-        ):
-            turns[-1]["cached_input_tokens"] = cached_tokens
-            turns[-1]["output_tokens"] = output_tokens
+        if not turns:
+            turns.append(
+                {
+                    "input_tokens": input_tokens,
+                    "cached_input_tokens": cached_tokens,
+                    "output_tokens": output_tokens,
+                }
+            )
+            turn_closed = False
+            continue
+
+        prev = turns[-1]
+        same_input_stream = (
+            prev["input_tokens"] == input_tokens
+            and cached_tokens >= prev["cached_input_tokens"]
+            and output_tokens >= prev["output_tokens"]
+        )
+        final_billing_chunk = (
+            not turn_closed
+            and prev["cached_input_tokens"] == 0
+            and cached_tokens > 0
+            and input_tokens >= prev["input_tokens"]
+            and output_tokens == prev["output_tokens"]
+            and output_tokens > 0
+        )
+        if same_input_stream or final_billing_chunk:
+            if output_tokens > 0 and output_tokens == prev["output_tokens"]:
+                turn_closed = True
+            prev["input_tokens"] = input_tokens
+            prev["cached_input_tokens"] = cached_tokens
+            prev["output_tokens"] = output_tokens
         else:
             turns.append(
                 {
@@ -181,6 +208,7 @@ def _deduplicate_streamed_stats(
                     "output_tokens": output_tokens,
                 }
             )
+            turn_closed = False
     return turns
 
 

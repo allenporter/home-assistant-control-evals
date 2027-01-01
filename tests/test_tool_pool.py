@@ -188,6 +188,102 @@ def test_extract_trace_telemetry_deduplicates_streamed_stats() -> None:
     }
 
 
+def test_extract_trace_telemetry_deduplicates_final_billing_chunk_input_bump() -> None:
+    """Gemini 3.8 final stream chunks bump input_tokens when finalizing cache; collapse them."""
+    trace = [
+        # Turn 1: already closed by duplicate chunk (cached=0); Turn 2 must NOT merge into it
+        {
+            "event_type": "agent_detail",
+            "data": {
+                "stats": {
+                    "input_tokens": 17957,
+                    "cached_input_tokens": 0,
+                    "output_tokens": 20,
+                }
+            },
+        },
+        {
+            "event_type": "tool_call",
+            "data": {"tool_name": "system_log__get_entries", "tool_args": {}},
+        },
+        {
+            "event_type": "agent_detail",
+            "data": {
+                "stats": {
+                    "input_tokens": 17957,
+                    "cached_input_tokens": 0,
+                    "output_tokens": 20,
+                }
+            },
+        },
+        # Turn 2: intermediate chunk cached=0, then final billing chunk bumps input_tokens + cache
+        {
+            "event_type": "agent_detail",
+            "data": {
+                "stats": {
+                    "input_tokens": 18320,
+                    "cached_input_tokens": 0,
+                    "output_tokens": 20,
+                }
+            },
+        },
+        {
+            "event_type": "tool_call",
+            "data": {"tool_name": "system_log__get_entries", "tool_args": {}},
+        },
+        {
+            "event_type": "agent_detail",
+            "data": {
+                "stats": {
+                    "input_tokens": 18437,
+                    "cached_input_tokens": 15951,
+                    "output_tokens": 20,
+                }
+            },
+        },
+        # Turn 3: streamed text chunks then final billing chunk bumps input_tokens + cache
+        {
+            "event_type": "agent_detail",
+            "data": {
+                "stats": {
+                    "input_tokens": 18842,
+                    "cached_input_tokens": 0,
+                    "output_tokens": 15,
+                }
+            },
+        },
+        {
+            "event_type": "agent_detail",
+            "data": {
+                "stats": {
+                    "input_tokens": 18842,
+                    "cached_input_tokens": 0,
+                    "output_tokens": 73,
+                }
+            },
+        },
+        {
+            "event_type": "agent_detail",
+            "data": {
+                "stats": {
+                    "input_tokens": 18990,
+                    "cached_input_tokens": 16497,
+                    "output_tokens": 73,
+                }
+            },
+        },
+    ]
+    telemetry = extract_trace_telemetry(trace)
+    assert telemetry["round_trips"] == 3
+    assert telemetry["token_stats"] == {
+        "input_tokens": 17957 + 18437 + 18990,
+        "cached_input_tokens": 15951 + 16497,
+        "output_tokens": 20 + 20 + 73,
+        "cache_ratio": round((15951 + 16497) / (17957 + 18437 + 18990), 3),
+        "llm_requests": 3,
+    }
+
+
 async def test_admin_context_wrapper_composes_with_mocked_device_id() -> None:
     """Admin context injection works with positional args and MagicMock-wrapped async_converse."""
     from unittest.mock import MagicMock
