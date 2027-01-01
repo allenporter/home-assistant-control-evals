@@ -1,0 +1,22 @@
+---
+- model_id-task_name: gemini-2.5-flash-control_admin-test_control_admin_outcome
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 20
+  total: 20
+- model_id-task_name: gemini-2.5-flash-lite-control_admin-test_control_admin_outcome
+  good_percent: 60.0%
+  confidence_interval: 21.5%
+  good: 12
+  total: 20
+- model_id-task_name: gemini-3.5-flash-lite-control_admin-test_control_admin_outcome
+  good_percent: 95.0%
+  confidence_interval: 9.6%
+  good: 19
+  total: 20
+- model_id-task_name: gemini-helium-control_admin-test_control_admin_outcome
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 20
+  total: 20
+

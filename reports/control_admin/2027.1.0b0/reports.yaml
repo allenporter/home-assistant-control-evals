@@ -1,0 +1,22 @@
+---
+- model_id: gemini-2.5-flash
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 20
+  total: 20
+- model_id: gemini-2.5-flash-lite
+  good_percent: 60.0%
+  confidence_interval: 21.5%
+  good: 12
+  total: 20
+- model_id: gemini-3.5-flash-lite
+  good_percent: 95.0%
+  confidence_interval: 9.6%
+  good: 19
+  total: 20
+- model_id: gemini-helium
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 20
+  total: 20
+

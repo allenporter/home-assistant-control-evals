@@ -1,0 +1,21 @@
+---
+uuid: 2242dffa-f25e-4249-9458-0cfb935232c7
+timestamp: '2027-01-01T23:14:10.272615'
+scrape_config:
+  dataset: control_admin
+  dataset_path: datasets/control_admin
+  dataset_version: v0
+  model_id: gemini-helium
+  model_output_path: reports/control_admin/2027.1.0b0
+version: 2027.1.0b0
+context:
+  user: vscode
+  argv:
+  - /workspaces/home-assistant-control-evals/.venv/bin/pytest
+  - control_evals/collector
+  - --models=gemini-helium
+  - --models-dir=models
+  - --dataset=datasets/control_admin
+  - --model_output_dir=reports/control_admin/2027.1.0b0
+  - --count=1
+notes: ''
