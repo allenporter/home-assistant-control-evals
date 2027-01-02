@@ -31,7 +31,7 @@ def test_control_admin_dataset_slice_balance() -> None:
         for record in records
         for task in generate_assist_eval_tasks(record, count=1)
     ]
-    assert len(tasks) == 20
+    assert len(tasks) == 21
 
     slice_counts: dict[str, int] = {}
     for task in tasks:
@@ -41,7 +41,7 @@ def test_control_admin_dataset_slice_balance() -> None:
 
     assert slice_counts == {
         "direct_lexical": 4,
-        "semantic_gap": 6,
+        "semantic_gap": 7,
         "confusable_neighbors": 4,
         "multi_tool_chains": 4,
         "restraint_noop": 2,
