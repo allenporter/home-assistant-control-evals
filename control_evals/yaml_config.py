@@ -156,4 +156,7 @@ def sanitize_yaml_value(value: Any) -> Any:
         return value if type(value) is int else int(value)
     if isinstance(value, float):
         return value if type(value) is float else float(value)
+    # The conversation trace has pydantic objects of the model SDKs (e.g. ResponseReasoningItem).
+    if hasattr(value, "model_dump"):
+        return sanitize_yaml_value(value.model_dump())
     return value
