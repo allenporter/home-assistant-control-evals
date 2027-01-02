@@ -569,7 +569,8 @@ def grade_model_output(model_output: ModelOutput) -> GradeResult:
         if wd_unintended:
             unintended_mutation = True
 
-    response_lower = response.casefold()
+    # Some models write "couldn’t" with a typographic apostrophe.
+    response_lower = response.casefold().replace("’", "'")
 
     # Support upstream home-assistant-datasets `expect_response` (str or list[str]).
     if expect_response := task.get("expect_response"):
