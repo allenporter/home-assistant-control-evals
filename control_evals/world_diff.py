@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from enum import Enum
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -288,6 +289,23 @@ def _snapshot_notifications(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
     }
 
 
+def _normalize_yaml_value(value: Any) -> Any:
+    """Recursively normalize MappingProxyType, Enum, set, and tuple values for YAML."""
+    if isinstance(value, Enum):
+        return _normalize_yaml_value(value.value)
+    if isinstance(value, Mapping):
+        return {k: _normalize_yaml_value(v) for k, v in value.items()}
+    if isinstance(value, (set, frozenset)):
+        normalized = [_normalize_yaml_value(v) for v in value]
+        try:
+            return sorted(normalized)
+        except TypeError:
+            return sorted(normalized, key=lambda v: (type(v).__name__, repr(v)))
+    if isinstance(value, (list, tuple)):
+        return [_normalize_yaml_value(v) for v in value]
+    return value
+
+
 def snapshot_world(hass: HomeAssistant) -> WorldSnapshot:
     """Capture normalized snapshots of Home Assistant registries and admin state."""
     area_reg = ar.async_get(hass)
@@ -363,6 +381,7 @@ def snapshot_world(hass: HomeAssistant) -> WorldSnapshot:
             "state": entry.state.value,
             "pref_disable_new_entities": entry.pref_disable_new_entities,
             "pref_disable_polling": entry.pref_disable_polling,
+            "options": _normalize_yaml_value(entry.options),
         }
         for entry in hass.config_entries.async_entries()
     }

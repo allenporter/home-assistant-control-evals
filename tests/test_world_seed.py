@@ -68,6 +68,27 @@ def test_task_metadata_rejects_flat_string_response_groups(
         task_metadata_from_eval_task(_load_first_task(rec))
 
 
+def test_task_metadata_round_trips_require_tools(tmp_path: pathlib.Path) -> None:
+    """require_tools is parsed from EvalTask.metadata and omitted from to_task_dict when empty."""
+    rec = tmp_path / "req.yaml"
+    rec.write_text(
+        "category: test\n"
+        "tests:\n"
+        "  - sentences: ['Check integrations']\n"
+        "    expect_tools: ['config__search_integrations']\n"
+        "    require_tools: ['config__search_integrations']\n"
+    )
+    meta = task_metadata_from_eval_task(_load_first_task(rec))
+    assert meta.require_tools == ["config__search_integrations"]
+    assert meta.to_task_dict()["require_tools"] == ["config__search_integrations"]
+
+    empty_rec = tmp_path / "no_req.yaml"
+    empty_rec.write_text("category: test\ntests:\n  - sentences: ['No requirements']\n")
+    empty_meta = task_metadata_from_eval_task(_load_first_task(empty_rec))
+    assert empty_meta.require_tools == []
+    assert "require_tools" not in empty_meta.to_task_dict()
+
+
 @pytest.mark.parametrize(
     ("seed", "match"),
     [
