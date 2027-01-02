@@ -95,3 +95,18 @@ tests:
             radius:
               $approx: 150.0
               $tol: 1.0
+
+  - sentences:
+      - Set the living room lamp to 35 percent.
+    expect_changes:
+      light.living_room_lamp:
+        state: "on"
+        attributes:
+          brightness: 89
+    ignore_changes:
+      light.living_room_lamp:
+        - color_mode
+    expect_tools:
+      - homeassistant__search_actions
+      - homeassistant__call_action
+    forbid_mutations: true

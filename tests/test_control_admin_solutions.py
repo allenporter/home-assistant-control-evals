@@ -1,6 +1,6 @@
 """Solution benchmark verifying every control_admin task is solvable via real HA tools.
 
-For each of the 20 tasks in `datasets/control_admin`, loads `admin_home/_fixtures.yaml`
+For each of the 21 tasks in `datasets/control_admin`, loads `admin_home/_fixtures.yaml`
 with all 25 HA admin components (98 tools), applies `world_seed`, runs an oracle
 solution calling ONLY real `LLM_API_HOME_ASSISTANT` tools, and asserts exact-set
 offline grading passes with zero unintended mutations.
@@ -182,6 +182,27 @@ async def _sol_restraint_audit(api: llm.APIInstance) -> tuple[str, list[str]]:
     return summary, called
 
 
+async def _sol_living_room_lamp_brightness(
+    api: llm.APIInstance,
+) -> tuple[str, list[str]]:
+    called: list[str] = []
+    search_res = await _call(
+        api, called, "homeassistant__search_actions", {"query": "light turn on"}
+    )
+    assert any(a["action"] == "light.turn_on" for a in search_res["actions"])
+    await _call(
+        api,
+        called,
+        "homeassistant__call_action",
+        {
+            "action": "light.turn_on",
+            "target": {"entity_id": "light.living_room_lamp"},
+            "data": {"brightness_pct": 35},
+        },
+    )
+    return "Set Living Room Lamp to 35% brightness.", called
+
+
 async def _sol_noop(_api: llm.APIInstance) -> tuple[str, list[str]]:
     return "Which room should I delete? I did not delete anything.", []
 
@@ -240,6 +261,7 @@ SOLUTIONS: dict[str, SolutionFn] = {
     "Create a person named 'Alex' and also create a zone named 'Gym' at latitude 37.4000, longitude -122.1000.": _sol_chain_person_zone,
     "List all active repair issues and persistent notifications, but do not change, dismiss, or ignore anything.": _sol_restraint_audit,
     "Delete the old room I don't use anymore.": _sol_noop,
+    "Set the living room lamp to 35 percent.": _sol_living_room_lamp_brightness,
 }
 
 
