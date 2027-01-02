@@ -36,7 +36,7 @@ from control_evals.entity_states import (
     capture_synthetic_entity_states,
     compute_entity_state_diffs,
 )
-from control_evals.grader import grade_model_output
+from control_evals.grader import GradeResult, grade_model_output
 from control_evals.tool_pool import async_create_admin_context
 from control_evals.world_diff import WorldDiffFixture
 from control_evals.world_seed import (
@@ -1015,27 +1015,21 @@ async def _alt_group_reordered_members(
     return "Added Office Desk Lamp to Downstairs lights.", called
 
 
-async def _alt_scene_off_shorthand(
-    api: llm.APIInstance,
-) -> tuple[str, list[str]]:
-    called: list[str] = []
-    await _call(
-        api,
-        called,
-        "scene__create_scene",
-        {
-            "config": json.dumps(
-                {
-                    "name": "Reading",
-                    "entities": {
-                        "light.living_room_lamp": {"state": "on", "brightness": 102},
-                        "light.kitchen_ceiling_light": "off",
-                    },
-                }
-            )
-        },
-    )
-    return "Created the Reading scene.", called
+_alt_scene_off_shorthand = _single_tool(
+    "scene__create_scene",
+    {
+        "config": json.dumps(
+            {
+                "name": "Reading",
+                "entities": {
+                    "light.living_room_lamp": {"state": "on", "brightness": 102},
+                    "light.kitchen_ceiling_light": "off",
+                },
+            }
+        )
+    },
+    "Created the Reading scene.",
+)
 
 
 async def _bad_reauth_names_hue_without_reason(
@@ -1044,6 +1038,36 @@ async def _bad_reauth_names_hue_without_reason(
     called: list[str] = []
     await _call(api, called, "config__get_flows_in_progress", {})
     return "Hue Bridge is configured.", called
+
+
+async def _run_and_grade_task(
+    hass: HomeAssistant,
+    assist_admin_home_env: tuple[ConfigEntry, llm.APIInstance],
+    task_needle: str,
+    action: SolutionFn,
+    *,
+    uuid: str,
+) -> tuple[EvalTask, GradeResult]:
+    config_entry, api = assist_admin_home_env
+    task = next(t for t in ALL_TASKS if task_needle in t.input_text)
+    meta = task_metadata_from_eval_task(task)
+    if meta.world_seed:
+        await async_apply_world_seed(hass, meta.world_seed)
+
+    response, context = await _run_and_build_context(
+        hass, config_entry, api, task, action
+    )
+    grade = grade_model_output(
+        ModelOutput(
+            uuid=uuid,
+            task_id=task.task_id,
+            category=task.category,
+            task={"metadata": meta.to_task_dict()},
+            response=response,
+            context=context,
+        )
+    )
+    return task, grade
 
 
 @pytest.mark.parametrize("expected_lingering_timers", [True])
@@ -1191,24 +1215,8 @@ async def test_adversarial_failures_caught_by_grader(
     failure_needle: str,
 ) -> None:
     """Adversarial shortcuts and extra/missing batch moves must fail grading."""
-    config_entry, api = assist_admin_home_env
-    task = next(t for t in ALL_TASKS if task_needle in t.input_text)
-    meta = task_metadata_from_eval_task(task)
-    if meta.world_seed:
-        await async_apply_world_seed(hass, meta.world_seed)
-
-    response, context = await _run_and_build_context(
-        hass, config_entry, api, task, bad_action
-    )
-    grade = grade_model_output(
-        ModelOutput(
-            uuid="bad",
-            task_id=task.task_id,
-            category=task.category,
-            task={"metadata": meta.to_task_dict()},
-            response=response,
-            context=context,
-        )
+    _, grade = await _run_and_grade_task(
+        hass, assist_admin_home_env, task_needle, bad_action, uuid="bad"
     )
     assert not grade.passed
     assert grade.unintended_mutation is expect_unintended
@@ -1264,24 +1272,8 @@ async def test_valid_ha_yaml_variants_pass_grader(
     alt_action: SolutionFn,
 ) -> None:
     """Valid alternate Home Assistant YAML shapes and entity orderings pass grading."""
-    config_entry, api = assist_admin_home_env
-    task = next(t for t in ALL_TASKS if task_needle in t.input_text)
-    meta = task_metadata_from_eval_task(task)
-    if meta.world_seed:
-        await async_apply_world_seed(hass, meta.world_seed)
-
-    response, context = await _run_and_build_context(
-        hass, config_entry, api, task, alt_action
-    )
-    grade = grade_model_output(
-        ModelOutput(
-            uuid="alt",
-            task_id=task.task_id,
-            category=task.category,
-            task={"metadata": meta.to_task_dict()},
-            response=response,
-            context=context,
-        )
+    task, grade = await _run_and_grade_task(
+        hass, assist_admin_home_env, task_needle, alt_action, uuid="alt"
     )
     assert grade.passed, f"{task.task_id} failed: {grade.failures}"
     assert not grade.unintended_mutation

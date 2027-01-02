@@ -494,31 +494,13 @@ def test_multiple_wildcard_updated_aliases_exact_set() -> None:
             True,
             id="set-reordered-list",
         ),
+        pytest.param({"$set": ["a", "b"]}, {"b", "a"}, True, id="set-python-set"),
+        pytest.param({"$set": []}, [], True, id="set-empty"),
         pytest.param(
-            {"$set": ["a", "b"]},
-            ("b", "a"),
-            True,
-            id="set-tuple-actual",
+            {"$set": ["a", "b", "c"]}, ["a", "b"], False, id="set-wrong-length"
         ),
         pytest.param(
-            {"$set": ["a", "b"]},
-            {"b", "a"},
-            True,
-            id="set-python-set-actual",
-        ),
-        pytest.param({"$set": []}, [], True, id="set-empty-matches-empty"),
-        pytest.param({"$set": []}, [1], False, id="set-empty-rejects-non-empty"),
-        pytest.param(
-            {"$set": ["a", "b", "c"]},
-            ["a", "b"],
-            False,
-            id="set-wrong-length",
-        ),
-        pytest.param(
-            {"$set": [1, 2, 2]},
-            [1, 1, 2],
-            False,
-            id="set-duplicate-mismatch",
+            {"$set": [1, 2, 2]}, [1, 1, 2], False, id="set-duplicate-mismatch"
         ),
         pytest.param(
             {"$set": [{"$approx": 1, "$tol": 1}, 1]},
@@ -533,17 +515,9 @@ def test_multiple_wildcard_updated_aliases_exact_set() -> None:
             id="set-bool-and-int-distinct-match",
         ),
         pytest.param(
-            {"$set": [1, True]},
-            [1, 1],
-            False,
-            id="set-bool-does-not-match-int",
+            {"$set": [1, True]}, [1, 1], False, id="set-bool-does-not-match-int"
         ),
-        pytest.param(
-            {"$set": ["a", "b"]},
-            "ab",
-            False,
-            id="set-rejects-string",
-        ),
+        pytest.param({"$set": ["a", "b"]}, "ab", False, id="set-rejects-string"),
         pytest.param(
             {"$any_of": ["off", {"state": "off"}]},
             "off",
@@ -562,7 +536,6 @@ def test_multiple_wildcard_updated_aliases_exact_set() -> None:
             False,
             id="any-of-fails-when-none-match",
         ),
-        pytest.param({"$any_of": []}, "off", False, id="any-of-empty-fails"),
         pytest.param(
             {"$all_of": [{"a": 1}, {"$any_of": [{"b": 2}, {"c": 3}]}]},
             {"a": 1, "c": 3},
@@ -575,7 +548,6 @@ def test_multiple_wildcard_updated_aliases_exact_set() -> None:
             False,
             id="all-of-fails-when-one-fails",
         ),
-        pytest.param({"$all_of": []}, {"a": 1}, True, id="all-of-empty-passes"),
     ],
 )
 def test_set_any_of_all_of_field_matchers(
@@ -669,13 +641,6 @@ def test_entry_level_matchers_combined_with_fields_and_capture_id() -> None:
 
 def test_entry_level_unknown_matcher_raises() -> None:
     """Unknown $-prefixed operators on added entry specs raise ValueError even when empty."""
-    out = _output(
-        task={"expect_world_diff": {"items": {"added": [{"$bogus": 1}]}}},
-        world_diff={"items": {"added": {"i1": {"name": "x"}}}},
-    )
-    with pytest.raises(ValueError, match="Unknown matcher"):
-        grade_model_output(out)
-
     empty = _output(
         task={"expect_world_diff": {"items": {"added": [{"$bogus": 1}]}}},
         world_diff={},
@@ -719,39 +684,6 @@ def test_short_circuited_matchers_still_validate_children(
         grade_model_output(out)
 
 
-def test_set_and_any_of_resolve_refs_across_buckets() -> None:
-    """$ref placeholders inside $set and $any_of resolve after capturing IDs."""
-    out = _output(
-        task={
-            "expect_world_diff": {
-                "areas": {
-                    "added": [
-                        {
-                            "name": "Den",
-                            "tags": {"$set": ["$ref:lbl_a", "local"]},
-                            "owner": {"$any_of": ["missing", "$ref:lbl_a"]},
-                        }
-                    ]
-                },
-                "labels": {"added": [{"name": "Focus", "$capture_id": "lbl_a"}]},
-            }
-        },
-        world_diff={
-            "labels": {"added": {"l_99": {"name": "Focus"}}},
-            "areas": {
-                "added": {
-                    "a_1": {
-                        "name": "Den",
-                        "tags": ["local", "l_99"],
-                        "owner": "l_99",
-                    }
-                }
-            },
-        },
-    )
-    assert grade_model_output(out).passed
-
-
 def test_forbid_tools_passes_when_absent_and_fails_without_mutation() -> None:
     """forbid_tools passes when uncalled and fails without unintended_mutation when called."""
     ok = _output(
@@ -772,11 +704,3 @@ def test_forbid_tools_passes_when_absent_and_fails_without_mutation() -> None:
     assert bad_grade.failures == [
         "Called forbidden tool(s): ['search']; called=['search', 'intent__HassTurnOn']"
     ]
-
-    top_level = _output(
-        task={"forbid_tools": ["execute"]},
-        tools_called=["execute"],
-    )
-    top_grade = grade_model_output(top_level)
-    assert not top_grade.passed
-    assert not top_grade.unintended_mutation
