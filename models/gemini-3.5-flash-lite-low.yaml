@@ -29,3 +29,6 @@ subentries_data:
       max_tokens: 3000
       thinking_level: low
 rpm: 1000
+cost:
+  input_tokens: 0.30
+  output_tokens: 2.50

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import argparse
 import pathlib
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from typing import Any, TypeGuard
 
+import yaml
 from home_assistant_datasets.metrics.scrape_reader import (
     model_output_files,
     read_model_output,
@@ -14,7 +16,7 @@ from home_assistant_datasets.metrics.scrape_reader import (
 from home_assistant_datasets.scrape import ModelOutput
 from home_assistant_datasets.yaml_loaders import yaml_dump
 
-from control_evals.chart import render_pareto_svg
+from control_evals.chart import render_cost_pareto_svg, render_pareto_svg
 from control_evals.grader import grade_model_output
 from control_evals.tool_pool import extract_trace_telemetry
 
@@ -23,6 +25,7 @@ __all__ = [
     "build_pareto_report",
     "build_reports_readme",
     "format_markdown_table",
+    "load_model_costs",
     "load_model_outputs",
     "main",
 ]
@@ -48,6 +51,39 @@ class ParetoSummaryRow:
     cache_ratio: float | None
     avg_output_tokens: float | None
     avg_duration_ms: float | None
+    avg_cost_per_100_usd: float | None = None
+
+
+class _SecretIgnoringLoader(yaml.SafeLoader):
+    """YAML loader that resolves `!secret` tags as placeholders without secrets.yaml."""
+
+
+_SecretIgnoringLoader.add_constructor(
+    "!secret",
+    lambda loader, node: f"<secret:{loader.construct_scalar(node)}>",
+)
+
+
+def load_model_costs(models_dir: pathlib.Path) -> dict[str, tuple[float, float]]:
+    """Return `{model_id: (input_per_1m, output_per_1m)}` from model cards."""
+    if not models_dir.is_dir():
+        return {}
+    costs: dict[str, tuple[float, float]] = {}
+    for card_path in sorted(models_dir.glob("**/*.yaml")):
+        if "archive" in card_path.relative_to(models_dir).parts:
+            continue
+        data = yaml.load(card_path.read_text(), Loader=_SecretIgnoringLoader)
+        if not isinstance(data, dict):
+            continue
+        model_id = data.get("model_id")
+        cost = data.get("cost")
+        if not isinstance(model_id, str) or not isinstance(cost, dict):
+            continue
+        in_rate = cost.get("input_tokens")
+        out_rate = cost.get("output_tokens")
+        if _is_number(in_rate) and _is_number(out_rate):
+            costs[model_id] = (float(in_rate), float(out_rate))
+    return costs
 
 
 def load_model_outputs(output_dir: pathlib.Path) -> list[ModelOutput]:
@@ -92,7 +128,11 @@ def _resolve_telemetry(ctx: dict[str, Any]) -> dict[str, Any]:
 
 
 def _aggregate_group(
-    model_id: str, slice_name: str, items: list[ModelOutput]
+    model_id: str,
+    slice_name: str,
+    items: list[ModelOutput],
+    *,
+    model_cost: tuple[float, float] | None = None,
 ) -> ParetoSummaryRow:
     passed = 0
     unintended = 0
@@ -160,6 +200,17 @@ def _aggregate_group(
         round(sum(cached_tokens_vals) / total_input, 3) if total_input > 0 else None
     )
 
+    avg_in = _mean(input_tokens_vals)
+    avg_out = _mean(output_tokens_vals)
+    avg_cost_per_100: float | None = None
+    if model_cost is not None and avg_in is not None:
+        in_rate, out_rate = model_cost
+        # List price per 100 tasks (USD): (100 * tokens) / 1_000_000 * rate_per_1M
+        avg_cost_per_100 = round(
+            (avg_in * in_rate + (avg_out or 0.0) * out_rate) / 10_000.0,
+            3,
+        )
+
     return ParetoSummaryRow(
         model_id=model_id,
         slice=slice_name,
@@ -173,15 +224,18 @@ def _aggregate_group(
         avg_tools_sent=_mean(avg_tools_sent_vals),
         avg_round_trips=_mean(round_trips_vals),
         avg_tool_calls=_mean(tool_calls_vals),
-        avg_input_tokens=_mean(input_tokens_vals),
+        avg_input_tokens=avg_in,
         cache_ratio=cache_ratio,
-        avg_output_tokens=_mean(output_tokens_vals),
+        avg_output_tokens=avg_out,
         avg_duration_ms=_mean(duration_vals),
+        avg_cost_per_100_usd=avg_cost_per_100,
     )
 
 
 def build_pareto_report(
     outputs: list[ModelOutput],
+    *,
+    model_costs: Mapping[str, tuple[float, float]] | None = None,
 ) -> tuple[list[ParetoSummaryRow], list[ParetoSummaryRow]]:
     """Return `(overall_rows, by_slice_rows)` sorted by model_id and slice."""
     by_model: dict[str, list[ModelOutput]] = {}
@@ -202,12 +256,13 @@ def build_pareto_report(
         )
         by_model_slice.setdefault((model_id, slice_name), []).append(output)
 
+    costs = model_costs or {}
     overall_rows = [
-        _aggregate_group(model_id, "all", items)
+        _aggregate_group(model_id, "all", items, model_cost=costs.get(model_id))
         for model_id, items in sorted(by_model.items())
     ]
     slice_rows = [
-        _aggregate_group(model_id, slice_name, items)
+        _aggregate_group(model_id, slice_name, items, model_cost=costs.get(model_id))
         for (model_id, slice_name), items in sorted(by_model_slice.items())
     ]
     return overall_rows, slice_rows
@@ -246,6 +301,14 @@ def _fmt_latency(ms: float | None) -> str:
     return f"{round(ms)}ms"
 
 
+def _fmt_usd_per_100(val: float | None) -> str:
+    if val is None:
+        return "-"
+    if val < 10.0:
+        return f"${val:.2f}"
+    return f"${val:.1f}"
+
+
 def _fmt_tools(sent: float | None, pool: int | None) -> str:
     if sent is None and pool is None:
         return "-"
@@ -262,6 +325,7 @@ def format_markdown_table(
     model_link_prefix: str | None = None,
 ) -> str:
     """Format ParetoSummaryRows as a compact, readable Markdown table."""
+    show_cost = any(r.avg_cost_per_100_usd is not None for r in rows)
     headers = ["Model"]
     if include_slice:
         headers.append("Slice")
@@ -275,9 +339,11 @@ def format_markdown_table(
             "Turns",
             "In Tok",
             "Cache",
-            "Latency",
         ]
     )
+    if show_cost:
+        headers.append("$/100")
+    headers.append("Latency")
     lines = [
         "| " + " | ".join(headers) + " |",
         "| " + " | ".join("---" for _ in headers) + " |",
@@ -301,9 +367,11 @@ def format_markdown_table(
                 _fmt_compact_num(row.avg_round_trips),
                 _fmt_tokens(row.avg_input_tokens),
                 _fmt_pct(row.cache_ratio),
-                _fmt_latency(row.avg_duration_ms),
             ]
         )
+        if show_cost:
+            cols.append(_fmt_usd_per_100(row.avg_cost_per_100_usd))
+        cols.append(_fmt_latency(row.avg_duration_ms))
         lines.append("| " + " | ".join(cols) + " |")
     return "\n".join(lines)
 
@@ -337,9 +405,16 @@ def _discover_report_dirs(reports_root: pathlib.Path) -> list[pathlib.Path]:
 
 
 def build_reports_readme(
-    reports_root: pathlib.Path, *, write_artifacts: bool = True
+    reports_root: pathlib.Path,
+    *,
+    write_artifacts: bool = True,
+    models_dir: pathlib.Path | None = None,
 ) -> str:
     """Build Markdown leaderboard content and SVG charts for all datasets."""
+    resolved_models_dir = (
+        models_dir if models_dir is not None else pathlib.Path("models")
+    )
+    model_costs = load_model_costs(resolved_models_dir)
     sections = [
         "# Home Assistant Control Evals — Results",
         "",
@@ -348,6 +423,8 @@ def build_reports_readme(
         "",
         (
             "_Note: `Tools` shows `avg tools sent per turn / total registered pool`. "
+            "`$/100` is estimated list-price USD per 100 tasks from logged tokens "
+            "(excluding prompt-cache discounts and unlogged reasoning/thinking tokens). "
             "Output tokens are tracked in `pareto-report.yaml` but omitted here until HA "
             "exposes reasoning/thinking token counts._"
         ),
@@ -363,7 +440,7 @@ def build_reports_readme(
         dataset_name = report_dir.parent.name
         ha_version = report_dir.name
         outputs = load_model_outputs(report_dir)
-        overall_rows, slice_rows = build_pareto_report(outputs)
+        overall_rows, slice_rows = build_pareto_report(outputs, model_costs=model_costs)
 
         overall_rows.sort(
             key=lambda r: (
@@ -372,6 +449,15 @@ def build_reports_readme(
                 r.avg_input_tokens if r.avg_input_tokens is not None else float("inf"),
                 r.model_id,
             )
+        )
+
+        has_cost_chart = (
+            sum(
+                1
+                for r in overall_rows
+                if r.avg_cost_per_100_usd is not None and r.avg_cost_per_100_usd > 0
+            )
+            >= 2
         )
 
         if write_artifacts:
@@ -383,19 +469,32 @@ def build_reports_readme(
                     }
                 )
             )
+            chart_title = f"{dataset_name} (Home Assistant {ha_version})"
             (report_dir / "pareto.svg").write_text(
-                render_pareto_svg(
-                    overall_rows,
-                    title=f"{dataset_name} (Home Assistant {ha_version})",
-                )
+                render_pareto_svg(overall_rows, title=chart_title)
             )
+            if has_cost_chart:
+                (report_dir / "pareto-cost.svg").write_text(
+                    render_cost_pareto_svg(overall_rows, title=chart_title)
+                )
 
         sections.extend(
             [
                 f"## `{dataset_name}` (Home Assistant `{ha_version}`)",
                 "",
-                f"![{dataset_name} Pareto chart]({rel_dir}/pareto.svg)",
+                f"![{dataset_name} Pass Rate vs. Latency]({rel_dir}/pareto.svg)",
                 "",
+            ]
+        )
+        if has_cost_chart:
+            sections.extend(
+                [
+                    f"![{dataset_name} Pass Rate vs. Cost]({rel_dir}/pareto-cost.svg)",
+                    "",
+                ]
+            )
+        sections.extend(
+            [
                 f"Raw summary: [`pareto-report.yaml`]({rel_dir}/pareto-report.yaml)",
                 "",
                 "### Overall",

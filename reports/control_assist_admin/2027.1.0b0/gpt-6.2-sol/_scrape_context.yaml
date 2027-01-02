@@ -1,0 +1,26 @@
+---
+uuid: a082b379-2c17-4dc2-8553-1ca96a3f43cf
+timestamp: '2027-01-02T06:05:45.727796'
+scrape_config:
+  dataset: control_assist_admin
+  dataset_path: datasets/control_assist_admin
+  dataset_version: v0
+  model_id: gpt-6.2-sol
+  model_output_path: reports/control_assist_admin/2027.1.0b0
+version: 2027.1.0b0
+context:
+  user: vscode
+  argv:
+  - /home/vscode/.gemini/antigravity/worktrees/home-assistant-control-evals/sync_and_review_svg/.venv/lib/python3.14/site-packages/pytest/__main__.py
+  - -p
+  - no:respx
+  - -o
+  - asyncio_mode=auto
+  - -o
+  - asyncio_default_fixture_loop_scope=function
+  - control_evals/collector
+  - --models=gpt-6.2-sol
+  - --dataset=datasets/control_assist_admin
+  - --model_output_dir=reports/control_assist_admin/2027.1.0b0
+  - --models_dir=models
+notes: ''

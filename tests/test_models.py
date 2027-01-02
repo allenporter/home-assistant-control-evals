@@ -39,7 +39,12 @@ def test_all_model_cards_load_cleanly() -> None:
         "gpt-6-luna-none",
         "gpt-5.4-mini",
         "gpt-6.1-terra",
+        "gpt-6.2-sol",
         "claude-haiku-5-5",
         "claude-sonnet-5-6",
         "claude-sonnet-5-6-tool-search",
+        "claude-opus-5-6-tool-search",
     }.issubset(set(ids))
+    for model in models.models:
+        if "cloud" in model.categories:
+            assert model.cost is not None, f"Cloud model {model.model_id} missing cost"

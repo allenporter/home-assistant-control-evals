@@ -16,6 +16,7 @@ overall:
   cache_ratio: 0.67
   avg_output_tokens: 73.55
   avg_duration_ms: 2145.79
+  avg_cost_per_100_usd: 1.564
 - model_id: gemini-helium-minimal
   slice: all
   passed: 20
@@ -32,6 +33,7 @@ overall:
   cache_ratio: 0.595
   avg_output_tokens: 97.0
   avg_duration_ms: 4414.23
+  avg_cost_per_100_usd: 8.125
 - model_id: gemini-3.5-flash-lite-minimal
   slice: all
   passed: 20
@@ -48,6 +50,7 @@ overall:
   cache_ratio: 0.576
   avg_output_tokens: 77.45
   avg_duration_ms: 2261.12
+  avg_cost_per_100_usd: 1.646
 - model_id: gemini-3.5-flash-lite-low
   slice: all
   passed: 20
@@ -64,6 +67,7 @@ overall:
   cache_ratio: 0.625
   avg_output_tokens: 77.75
   avg_duration_ms: 2240.14
+  avg_cost_per_100_usd: 1.674
 - model_id: gemini-helium
   slice: all
   passed: 20
@@ -80,6 +84,7 @@ overall:
   cache_ratio: 0.621
   avg_output_tokens: 139.2
   avg_duration_ms: 6476.57
+  avg_cost_per_100_usd: 9.375
 - model_id: gemini-3.8-flash-low
   slice: all
   passed: 20
@@ -96,6 +101,7 @@ overall:
   cache_ratio: 0.657
   avg_output_tokens: 109.2
   avg_duration_ms: 9227.95
+  avg_cost_per_100_usd: 10.177
 - model_id: gemini-3.8-flash
   slice: all
   passed: 20
@@ -112,6 +118,7 @@ overall:
   cache_ratio: 0.658
   avg_output_tokens: 123.6
   avg_duration_ms: 10060.74
+  avg_cost_per_100_usd: 10.805
 - model_id: gemini-helium-low
   slice: all
   passed: 19
@@ -128,6 +135,7 @@ overall:
   cache_ratio: 0.6
   avg_output_tokens: 102.4
   avg_duration_ms: 5556.72
+  avg_cost_per_100_usd: 8.279
 - model_id: gemini-3.5-flash-lite
   slice: all
   passed: 19
@@ -144,6 +152,7 @@ overall:
   cache_ratio: 0.615
   avg_output_tokens: 82.75
   avg_duration_ms: 2176.02
+  avg_cost_per_100_usd: 1.704
 - model_id: gemini-2.5-flash-lite
   slice: all
   passed: 12
@@ -160,6 +169,7 @@ overall:
   cache_ratio: 0.957
   avg_output_tokens: 55.85
   avg_duration_ms: 1239.48
+  avg_cost_per_100_usd: 0.376
 by_slice:
 - model_id: gemini-2.5-flash
   slice: confusable_neighbors
@@ -177,6 +187,7 @@ by_slice:
   cache_ratio: 0.651
   avg_output_tokens: 90.75
   avg_duration_ms: 2822.45
+  avg_cost_per_100_usd: 2.063
 - model_id: gemini-2.5-flash
   slice: direct_lexical
   passed: 4
@@ -193,6 +204,7 @@ by_slice:
   cache_ratio: 0.778
   avg_output_tokens: 50.5
   avg_duration_ms: 1864.43
+  avg_cost_per_100_usd: 1.094
 - model_id: gemini-2.5-flash
   slice: multi_tool_chains
   passed: 4
@@ -209,6 +221,7 @@ by_slice:
   cache_ratio: 0.591
   avg_output_tokens: 91.5
   avg_duration_ms: 2017.28
+  avg_cost_per_100_usd: 1.65
 - model_id: gemini-2.5-flash
   slice: restraint_noop
   passed: 2
@@ -225,6 +238,7 @@ by_slice:
   cache_ratio: 0.591
   avg_output_tokens: 74.0
   avg_duration_ms: 2191.69
+  avg_cost_per_100_usd: 1.642
 - model_id: gemini-2.5-flash
   slice: semantic_gap
   passed: 6
@@ -241,6 +255,7 @@ by_slice:
   cache_ratio: 0.722
   avg_output_tokens: 65.33
   avg_duration_ms: 1952.64
+  avg_cost_per_100_usd: 1.46
 - model_id: gemini-2.5-flash-lite
   slice: confusable_neighbors
   passed: 1
@@ -257,6 +272,7 @@ by_slice:
   cache_ratio: 0.883
   avg_output_tokens: 64.0
   avg_duration_ms: 1465.34
+  avg_cost_per_100_usd: 0.436
 - model_id: gemini-2.5-flash-lite
   slice: direct_lexical
   passed: 3
@@ -273,6 +289,7 @@ by_slice:
   cache_ratio: 0.975
   avg_output_tokens: 46.5
   avg_duration_ms: 1213.59
+  avg_cost_per_100_usd: 0.351
 - model_id: gemini-2.5-flash-lite
   slice: multi_tool_chains
   passed: 2
@@ -289,6 +306,7 @@ by_slice:
   cache_ratio: 0.981
   avg_output_tokens: 70.25
   avg_duration_ms: 1418.91
+  avg_cost_per_100_usd: 0.437
 - model_id: gemini-2.5-flash-lite
   slice: restraint_noop
   passed: 2
@@ -305,6 +323,7 @@ by_slice:
   cache_ratio: 0.982
   avg_output_tokens: 62.0
   avg_duration_ms: 929.24
+  avg_cost_per_100_usd: 0.263
 - model_id: gemini-2.5-flash-lite
   slice: semantic_gap
   passed: 4
@@ -321,6 +340,7 @@ by_slice:
   cache_ratio: 0.982
   avg_output_tokens: 45.0
   avg_duration_ms: 1089.96
+  avg_cost_per_100_usd: 0.349
 - model_id: gemini-3.5-flash-lite
   slice: confusable_neighbors
   passed: 3
@@ -337,6 +357,7 @@ by_slice:
   cache_ratio: 0.664
   avg_output_tokens: 115.0
   avg_duration_ms: 2836.15
+  avg_cost_per_100_usd: 2.207
 - model_id: gemini-3.5-flash-lite
   slice: direct_lexical
   passed: 4
@@ -353,6 +374,7 @@ by_slice:
   cache_ratio: 0.553
   avg_output_tokens: 50.25
   avg_duration_ms: 1460.63
+  avg_cost_per_100_usd: 1.094
 - model_id: gemini-3.5-flash-lite
   slice: multi_tool_chains
   passed: 4
@@ -369,6 +391,7 @@ by_slice:
   cache_ratio: 0.564
   avg_output_tokens: 85.0
   avg_duration_ms: 1993.44
+  avg_cost_per_100_usd: 1.512
 - model_id: gemini-3.5-flash-lite
   slice: restraint_noop
   passed: 2
@@ -385,6 +408,7 @@ by_slice:
   cache_ratio: 0.727
   avg_output_tokens: 131.0
   avg_duration_ms: 3821.7
+  avg_cost_per_100_usd: 3.031
 - model_id: gemini-3.5-flash-lite
   slice: semantic_gap
   passed: 6
@@ -401,6 +425,7 @@ by_slice:
   cache_ratio: 0.554
   avg_output_tokens: 65.33
   avg_duration_ms: 1786.01
+  avg_cost_per_100_usd: 1.46
 - model_id: gemini-3.5-flash-lite-low
   slice: confusable_neighbors
   passed: 4
@@ -417,6 +442,7 @@ by_slice:
   cache_ratio: 0.678
   avg_output_tokens: 107.0
   avg_duration_ms: 2970.72
+  avg_cost_per_100_usd: 2.341
 - model_id: gemini-3.5-flash-lite-low
   slice: direct_lexical
   passed: 4
@@ -433,6 +459,7 @@ by_slice:
   cache_ratio: 0.442
   avg_output_tokens: 47.5
   avg_duration_ms: 1370.62
+  avg_cost_per_100_usd: 1.093
 - model_id: gemini-3.5-flash-lite-low
   slice: multi_tool_chains
   passed: 4
@@ -449,6 +476,7 @@ by_slice:
   cache_ratio: 0.664
   avg_output_tokens: 87.25
   avg_duration_ms: 2255.4
+  avg_cost_per_100_usd: 1.647
 - model_id: gemini-3.5-flash-lite-low
   slice: restraint_noop
   passed: 2
@@ -465,6 +493,7 @@ by_slice:
   cache_ratio: 0.775
   avg_output_tokens: 97.0
   avg_duration_ms: 2673.24
+  avg_cost_per_100_usd: 2.193
 - model_id: gemini-3.5-flash-lite-low
   slice: semantic_gap
   passed: 6
@@ -481,6 +510,7 @@ by_slice:
   cache_ratio: 0.554
   avg_output_tokens: 65.67
   avg_duration_ms: 2178.23
+  avg_cost_per_100_usd: 1.46
 - model_id: gemini-3.5-flash-lite-minimal
   slice: confusable_neighbors
   passed: 4
@@ -497,6 +527,7 @@ by_slice:
   cache_ratio: 0.591
   avg_output_tokens: 91.75
   avg_duration_ms: 2825.99
+  avg_cost_per_100_usd: 2.063
 - model_id: gemini-3.5-flash-lite-minimal
   slice: direct_lexical
   passed: 4
@@ -513,6 +544,7 @@ by_slice:
   cache_ratio: 0.442
   avg_output_tokens: 51.25
   avg_duration_ms: 1497.74
+  avg_cost_per_100_usd: 1.094
 - model_id: gemini-3.5-flash-lite-minimal
   slice: multi_tool_chains
   passed: 4
@@ -529,6 +561,7 @@ by_slice:
   cache_ratio: 0.591
   avg_output_tokens: 84.5
   avg_duration_ms: 2292.07
+  avg_cost_per_100_usd: 1.647
 - model_id: gemini-3.5-flash-lite-minimal
   slice: restraint_noop
   passed: 2
@@ -545,6 +578,7 @@ by_slice:
   cache_ratio: 0.69
   avg_output_tokens: 112.5
   avg_duration_ms: 3438.03
+  avg_cost_per_100_usd: 2.471
 - model_id: gemini-3.5-flash-lite-minimal
   slice: semantic_gap
   passed: 6
@@ -561,6 +595,7 @@ by_slice:
   cache_ratio: 0.554
   avg_output_tokens: 69.0
   avg_duration_ms: 1980.52
+  avg_cost_per_100_usd: 1.461
 - model_id: gemini-3.8-flash
   slice: confusable_neighbors
   passed: 4
@@ -577,6 +612,7 @@ by_slice:
   cache_ratio: 0.721
   avg_output_tokens: 173.0
   avg_duration_ms: 15440.05
+  avg_cost_per_100_usd: 15.098
 - model_id: gemini-3.8-flash
   slice: direct_lexical
   passed: 4
@@ -593,6 +629,7 @@ by_slice:
   cache_ratio: 0.563
   avg_output_tokens: 65.25
   avg_duration_ms: 8077.74
+  avg_cost_per_100_usd: 7.583
 - model_id: gemini-3.8-flash
   slice: multi_tool_chains
   passed: 4
@@ -609,6 +646,7 @@ by_slice:
   cache_ratio: 0.613
   avg_output_tokens: 108.25
   avg_duration_ms: 8476.45
+  avg_cost_per_100_usd: 8.979
 - model_id: gemini-3.8-flash
   slice: restraint_noop
   passed: 2
@@ -625,6 +663,7 @@ by_slice:
   cache_ratio: 0.743
   avg_output_tokens: 271.5
   avg_duration_ms: 10969.23
+  avg_cost_per_100_usd: 17.088
 - model_id: gemini-3.8-flash
   slice: semantic_gap
   passed: 6
@@ -641,6 +680,7 @@ by_slice:
   cache_ratio: 0.619
   avg_output_tokens: 90.5
   avg_duration_ms: 8549.91
+  avg_cost_per_100_usd: 9.214
 - model_id: gemini-3.8-flash-low
   slice: confusable_neighbors
   passed: 4
@@ -657,6 +697,7 @@ by_slice:
   cache_ratio: 0.703
   avg_output_tokens: 144.5
   avg_duration_ms: 14972.47
+  avg_cost_per_100_usd: 13.513
 - model_id: gemini-3.8-flash-low
   slice: direct_lexical
   passed: 4
@@ -673,6 +714,7 @@ by_slice:
   cache_ratio: 0.492
   avg_output_tokens: 58.75
   avg_duration_ms: 5153.07
+  avg_cost_per_100_usd: 6.157
 - model_id: gemini-3.8-flash-low
   slice: multi_tool_chains
   passed: 4
@@ -689,6 +731,7 @@ by_slice:
   cache_ratio: 0.59
   avg_output_tokens: 95.25
   avg_duration_ms: 6290.43
+  avg_cost_per_100_usd: 8.26
 - model_id: gemini-3.8-flash-low
   slice: restraint_noop
   passed: 2
@@ -705,6 +748,7 @@ by_slice:
   cache_ratio: 0.743
   avg_output_tokens: 234.0
   avg_duration_ms: 16172.15
+  avg_cost_per_100_usd: 17.018
 - model_id: gemini-3.8-flash-low
   slice: semantic_gap
   passed: 6
@@ -721,6 +765,7 @@ by_slice:
   cache_ratio: 0.674
   avg_output_tokens: 87.0
   avg_duration_ms: 7758.48
+  avg_cost_per_100_usd: 9.629
 - model_id: gemini-helium
   slice: confusable_neighbors
   passed: 4
@@ -737,6 +782,7 @@ by_slice:
   cache_ratio: 0.68
   avg_output_tokens: 162.75
   avg_duration_ms: 9453.2
+  avg_cost_per_100_usd: 12.15
 - model_id: gemini-helium
   slice: direct_lexical
   passed: 4
@@ -753,6 +799,7 @@ by_slice:
   cache_ratio: 0.496
   avg_output_tokens: 61.25
   avg_duration_ms: 4152.9
+  avg_cost_per_100_usd: 6.288
 - model_id: gemini-helium
   slice: multi_tool_chains
   passed: 4
@@ -769,6 +816,7 @@ by_slice:
   cache_ratio: 0.617
   avg_output_tokens: 127.75
   avg_duration_ms: 4722.56
+  avg_cost_per_100_usd: 9.167
 - model_id: gemini-helium
   slice: restraint_noop
   passed: 2
@@ -785,6 +833,7 @@ by_slice:
   cache_ratio: 0.638
   avg_output_tokens: 323.0
   avg_duration_ms: 8787.93
+  avg_cost_per_100_usd: 10.298
 - model_id: gemini-helium
   slice: semantic_gap
   passed: 6
@@ -801,6 +850,7 @@ by_slice:
   cache_ratio: 0.623
   avg_output_tokens: 121.83
   avg_duration_ms: 6440.15
+  avg_cost_per_100_usd: 9.415
 - model_id: gemini-helium-low
   slice: confusable_neighbors
   passed: 4
@@ -817,6 +867,7 @@ by_slice:
   cache_ratio: 0.631
   avg_output_tokens: 107.75
   avg_duration_ms: 5968.03
+  avg_cost_per_100_usd: 9.836
 - model_id: gemini-helium-low
   slice: direct_lexical
   passed: 3
@@ -833,6 +884,7 @@ by_slice:
   cache_ratio: 0.441
   avg_output_tokens: 52.5
   avg_duration_ms: 3973.08
+  avg_cost_per_100_usd: 5.57
 - model_id: gemini-helium-low
   slice: multi_tool_chains
   passed: 4
@@ -849,6 +901,7 @@ by_slice:
   cache_ratio: 0.589
   avg_output_tokens: 108.5
   avg_duration_ms: 4592.72
+  avg_cost_per_100_usd: 8.419
 - model_id: gemini-helium-low
   slice: restraint_noop
   passed: 2
@@ -865,6 +918,7 @@ by_slice:
   cache_ratio: 0.589
   avg_output_tokens: 151.0
   avg_duration_ms: 9730.48
+  avg_cost_per_100_usd: 8.441
 - model_id: gemini-helium-low
   slice: semantic_gap
   passed: 6
@@ -881,6 +935,7 @@ by_slice:
   cache_ratio: 0.652
   avg_output_tokens: 111.83
   avg_duration_ms: 5589.7
+  avg_cost_per_100_usd: 8.901
 - model_id: gemini-helium-minimal
   slice: confusable_neighbors
   passed: 4
@@ -897,6 +952,7 @@ by_slice:
   cache_ratio: 0.632
   avg_output_tokens: 108.75
   avg_duration_ms: 5191.78
+  avg_cost_per_100_usd: 9.833
 - model_id: gemini-helium-minimal
   slice: direct_lexical
   passed: 4
@@ -913,6 +969,7 @@ by_slice:
   cache_ratio: 0.491
   avg_output_tokens: 63.5
   avg_duration_ms: 3674.65
+  avg_cost_per_100_usd: 6.274
 - model_id: gemini-helium-minimal
   slice: multi_tool_chains
   passed: 4
@@ -929,6 +986,7 @@ by_slice:
   cache_ratio: 0.59
   avg_output_tokens: 104.75
   avg_duration_ms: 4367.22
+  avg_cost_per_100_usd: 8.412
 - model_id: gemini-helium-minimal
   slice: restraint_noop
   passed: 2
@@ -945,6 +1003,7 @@ by_slice:
   cache_ratio: 0.53
   avg_output_tokens: 130.5
   avg_duration_ms: 4197.74
+  avg_cost_per_100_usd: 7.022
 - model_id: gemini-helium-minimal
   slice: semantic_gap
   passed: 6
@@ -961,3 +1020,4 @@ by_slice:
   cache_ratio: 0.64
   avg_output_tokens: 95.17
   avg_duration_ms: 4492.43
+  avg_cost_per_100_usd: 8.398

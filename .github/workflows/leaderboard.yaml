@@ -56,7 +56,7 @@ jobs:
           if ! git diff --quiet reports/ || [ -n "$(git status --porcelain reports/)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add reports/README.md reports/*/*/pareto-report.yaml reports/*/*/pareto.svg
+            git add reports/README.md reports/*/*/pareto-report.yaml reports/*/*/pareto*.svg
             git commit -m "Auto-update results leaderboard [skip ci]"
             git push
           else

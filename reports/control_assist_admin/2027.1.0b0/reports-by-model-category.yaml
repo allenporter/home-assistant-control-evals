@@ -29,6 +29,36 @@
   confidence_interval: 13.2%
   good: 21
   total: 24
+- model_id-category: claude-opus-5-6-tool-search-assist_direct
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 3
+  total: 3
+- model_id-category: claude-opus-5-6-tool-search-confusable_neighbors
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 24
+  total: 24
+- model_id-category: claude-opus-5-6-tool-search-direct_lexical
+  good_percent: 83.3%
+  confidence_interval: 21.1%
+  good: 10
+  total: 12
+- model_id-category: claude-opus-5-6-tool-search-multi_tool_chains
+  good_percent: 87.5%
+  confidence_interval: 13.2%
+  good: 21
+  total: 24
+- model_id-category: claude-opus-5-6-tool-search-restraint_noop
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 21
+  total: 21
+- model_id-category: claude-opus-5-6-tool-search-semantic_gap
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 24
+  total: 24
 - model_id-category: claude-sonnet-5-6-assist_direct
   good_percent: 100.0%
   confidence_interval: 0.0%
@@ -239,6 +269,21 @@
   confidence_interval: 0.0%
   good: 24
   total: 24
+- model_id-category: gemini-helium-assist_direct
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 3
+  total: 3
+- model_id-category: gemini-helium-confusable_neighbors
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 24
+  total: 24
+- model_id-category: gemini-helium-direct_lexical
+  good_percent: 91.7%
+  confidence_interval: 15.6%
+  good: 11
+  total: 12
 - model_id-category: gemini-helium-minimal-assist_direct
   good_percent: 100.0%
   confidence_interval: 0.0%
@@ -268,6 +313,21 @@
   good_percent: 87.5%
   confidence_interval: 13.2%
   good: 21
+  total: 24
+- model_id-category: gemini-helium-multi_tool_chains
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 24
+  total: 24
+- model_id-category: gemini-helium-restraint_noop
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 21
+  total: 21
+- model_id-category: gemini-helium-semantic_gap
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 24
   total: 24
 - model_id-category: gpt-5.4-mini-assist_direct
   good_percent: 100.0%
@@ -388,5 +448,35 @@
   good_percent: 95.8%
   confidence_interval: 8.0%
   good: 23
+  total: 24
+- model_id-category: gpt-6.2-sol-assist_direct
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 3
+  total: 3
+- model_id-category: gpt-6.2-sol-confusable_neighbors
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 24
+  total: 24
+- model_id-category: gpt-6.2-sol-direct_lexical
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 12
+  total: 12
+- model_id-category: gpt-6.2-sol-multi_tool_chains
+  good_percent: 100.0%
+  confidence_interval: 0.0%
+  good: 24
+  total: 24
+- model_id-category: gpt-6.2-sol-restraint_noop
+  good_percent: 95.2%
+  confidence_interval: 9.1%
+  good: 20
+  total: 21
+- model_id-category: gpt-6.2-sol-semantic_gap
+  good_percent: 87.5%
+  confidence_interval: 13.2%
+  good: 21
   total: 24
 

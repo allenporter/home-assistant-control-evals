@@ -178,7 +178,8 @@ def test_build_reports_readme(tmp_path: pathlib.Path) -> None:
     readme = build_reports_readme(tmp_path, write_artifacts=True)
     assert "## `control_admin` (Home Assistant `2027.1.0b0`)" in readme
     assert (
-        "![control_admin Pareto chart](control_admin/2027.1.0b0/pareto.svg)" in readme
+        "![control_admin Pass Rate vs. Latency](control_admin/2027.1.0b0/pareto.svg)"
+        in readme
     )
     assert "[full-tools](control_admin/2027.1.0b0/full-tools/)" in readme
     assert "[tool-search](control_admin/2027.1.0b0/tool-search/)" in readme
@@ -352,3 +353,51 @@ def test_render_pareto_svg_broken_y_and_family_legend() -> None:
     # Empty / zero-duration rows should still render valid SVG
     svg_empty = render_pareto_svg([], title="Empty Test")
     assert ET.fromstring(svg_empty).tag.endswith("svg")
+
+
+def test_render_cost_pareto_svg_and_load_model_costs(tmp_path: pathlib.Path) -> None:
+    """load_model_costs parses model cards without secrets.yaml and renders cost SVG."""
+    import xml.etree.ElementTree as ET
+
+    from control_evals.chart import render_cost_pareto_svg
+    from control_evals.report import load_model_costs
+
+    costs = load_model_costs(pathlib.Path("models"))
+    assert costs["gemini-3.5-flash-lite-low"] == (0.30, 2.50)
+    assert costs["gpt-6.2-sol"] == (2.00, 10.00)
+    assert costs["claude-opus-5-6-tool-search"] == (4.00, 20.00)
+
+    overall, _ = build_pareto_report(
+        _sample_outputs(),
+        model_costs={"full-tools": (1.0, 5.0), "tool-search": (1.0, 5.0)},
+    )
+    by_id = {row.model_id: row for row in overall}
+    assert by_id["full-tools"].avg_cost_per_100_usd == 1.24
+    assert by_id["tool-search"].avg_cost_per_100_usd == 0.275
+
+    svg_cost = render_cost_pareto_svg(overall, title="Cost Test")
+    assert ET.fromstring(svg_cost).tag.endswith("svg")
+    assert "Pass Rate vs. Est. Cost / 100 Tasks" in svg_cost
+    assert "full-tools" in svg_cost
+    assert "tool-search" in svg_cost
+    assert "$" in svg_cost
+
+    # Verify build_reports_readme writes pareto-cost.svg when model costs exist
+    models_dir = tmp_path / "models"
+    models_dir.mkdir()
+    for mid in ("full-tools", "tool-search"):
+        (models_dir / f"{mid}.yaml").write_text(
+            f"model_id: {mid}\ncost:\n  input_tokens: 1.0\n  output_tokens: 5.0\n"
+        )
+    run_dir = tmp_path / "reports" / "control_assist_admin" / "2027.1.0b0"
+    for output in _sample_outputs():
+        model_dir = run_dir / (output.model_id or "unknown")
+        model_dir.mkdir(parents=True, exist_ok=True)
+        ModelOutputWriter(model_dir / f"{output.task_id}.yaml").write(output)
+
+    readme = build_reports_readme(
+        tmp_path / "reports", write_artifacts=True, models_dir=models_dir
+    )
+    assert (run_dir / "pareto-cost.svg").exists()
+    assert "pareto-cost.svg" in readme
+    assert "$/100" in readme
