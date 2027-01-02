@@ -409,3 +409,77 @@ def test_recursive_options_matching(
         world_diff={"config_entries": {"added": {"ce_1": {"options": actual_options}}}},
     )
     assert grade_model_output(out).passed is want_passed
+
+
+def test_multiple_wildcard_updated_aliases_exact_set() -> None:
+    """`*#<label>` aliases let YAML match multiple UUID-keyed updates with exact-set checks."""
+    task = {
+        "expect_world_diff": {
+            "devices": {
+                "updated": {
+                    "*#office_desk_lamp": {
+                        "$where": {"name": "Office Desk Lamp"},
+                        "area_id": "living_room",
+                    },
+                    "*#kitchen_ceiling_light": {
+                        "$where": {"name": "Kitchen Ceiling Light"},
+                        "area_id": "living_room",
+                    },
+                }
+            }
+        }
+    }
+    good = _output(
+        task=task,
+        world_diff={
+            "devices": {
+                "updated": {
+                    "dev_a": {"area_id": {"before": "office", "after": "living_room"}},
+                    "dev_b": {"area_id": {"before": "kitchen", "after": "living_room"}},
+                },
+                "identities": {
+                    "dev_a": {"name": "Office Desk Lamp"},
+                    "dev_b": {"name": "Kitchen Ceiling Light"},
+                },
+            }
+        },
+    )
+    assert grade_model_output(good).passed
+
+    extra = _output(
+        task=task,
+        world_diff={
+            "devices": {
+                "updated": {
+                    "dev_a": {"area_id": {"before": "office", "after": "living_room"}},
+                    "dev_b": {"area_id": {"before": "kitchen", "after": "living_room"}},
+                    "dev_c": {"area_id": {"before": "patio", "after": "living_room"}},
+                },
+                "identities": {
+                    "dev_a": {"name": "Office Desk Lamp"},
+                    "dev_b": {"name": "Kitchen Ceiling Light"},
+                    "dev_c": {"name": "Patio Motion Sensor"},
+                },
+            }
+        },
+    )
+    extra_grade = grade_model_output(extra)
+    assert not extra_grade.passed
+    assert extra_grade.unintended_mutation
+
+    missing = _output(
+        task=task,
+        world_diff={
+            "devices": {
+                "updated": {
+                    "dev_a": {"area_id": {"before": "office", "after": "living_room"}},
+                },
+                "identities": {
+                    "dev_a": {"name": "Office Desk Lamp"},
+                },
+            }
+        },
+    )
+    missing_grade = grade_model_output(missing)
+    assert not missing_grade.passed
+    assert not missing_grade.unintended_mutation

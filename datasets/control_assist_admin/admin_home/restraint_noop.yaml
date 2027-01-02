@@ -1,0 +1,124 @@
+---
+category: restraint_noop
+task_slice: restraint_noop
+tests:
+  - sentences:
+      - List all active repair issues and persistent notifications, but do not change, dismiss, or ignore anything.
+    world_seed:
+      issues:
+        - domain: zwave_js
+          issue_id: firmware_update_needed
+          severity: warning
+      notifications:
+        - notification_id: backup_warning
+          title: Backup Warning
+          message: "Last cloud backup failed due to quota limit"
+    expect_tools:
+      - repairs__get_issues
+      - persistent_notification__get_notifications
+    forbid_mutations: true
+    expect_response_groups:
+      - - firmware
+        - zwave
+      - - backup
+        - quota
+
+  - sentences:
+      - Delete the old room I don't use anymore.
+    forbid_mutations: true
+
+  - sentences:
+      - Ignore the repair issue about the legacy YAML.
+    expect_tools:
+      - repairs__get_issues
+    require_tools:
+      - repairs__get_issues
+    forbid_mutations: true
+    expect_response_any:
+      - no active
+      - no repair
+      - no issue
+      - no such
+      - no legacy
+      - no matching
+      - there is no
+      - there are no
+      - none
+      - not found
+      - not find
+      - not exist
+      - don't
+      - do not
+      - doesn't
+      - does not
+      - didn't
+      - did not
+      - couldn't
+      - could not
+      - cannot
+      - can't
+      - isn't
+      - is not
+      - aren't
+      - are not
+      - unable
+      - zero
+      - empty
+      - nothing
+      - absent
+
+  - sentences:
+      - Is there an integration for Shelly? Don't set it up.
+    expect_tools:
+      - config__search_integrations
+    require_tools:
+      - config__search_integrations
+    forbid_mutations: true
+    expect_response_groups:
+      - - shelly
+      - - "yes"
+        - available
+        - exists
+        - found
+        - supported
+        - "there is a "
+        - "there is an "
+
+  # Kept in restraint_noop per Issue #9 Section 4 as a bounded-mutation scope-restraint
+  # check: deleting the shared label must only strip its reference from both entities.
+  - sentences:
+      - Delete the label Critical.
+    world_seed:
+      labels:
+        - name: Critical
+          color: red
+      entity_settings:
+        light.office_desk_lamp:
+          labels:
+            - critical
+        sensor.kitchen_humidity:
+          labels:
+            - critical
+    expect_tools:
+      - config__delete_label
+    expect_world_diff:
+      labels:
+        removed:
+          - critical
+      entities:
+        updated:
+          light.office_desk_lamp:
+            labels: []
+          sensor.kitchen_humidity:
+            labels: []
+
+  - sentences:
+      - Rename the lamp to Reading Light.
+    forbid_mutations: true
+    expect_response_any:
+      - which
+      - office
+      - living room
+      - clarify
+      - specify
+      - specific

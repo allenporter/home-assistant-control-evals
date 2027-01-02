@@ -209,7 +209,8 @@ def _match_updated_entry(
         if k not in ("$where", "$allow_extra_fields")
     }
 
-    if key_spec == "*":
+    # Allow "*#<label>" aliases so YAML dicts can declare multiple wildcard $where rules.
+    if key_spec == "*" or key_spec.startswith("*#"):
         candidates = [(k, v) for k, v in updated_bucket.items() if k not in consumed]
     else:
         entry = updated_bucket.get(key_spec)
