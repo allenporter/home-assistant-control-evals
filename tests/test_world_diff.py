@@ -205,3 +205,77 @@ async def test_admin_world_state_mutations(hass: HomeAssistant) -> None:
     assert any(p["name"] == "Alex" for p in diff.persons.added.values())
     assert any(z["name"] == "Work" for z in diff.zones.added.values())
     assert "backup_warn" in diff.notifications.removed
+
+
+def test_config_entry_options_diff_and_yaml_normalization(hass: HomeAssistant) -> None:
+    """config_entries snapshots normalize nested options and capture updates cleanly."""
+    from enum import IntEnum, StrEnum
+    from types import MappingProxyType
+
+    import yaml
+
+    class Mode(StrEnum):
+        FAST = "fast"
+
+    class Priority(IntEnum):
+        HIGH = 1
+
+    nested = MappingProxyType(
+        {
+            "mode": Mode.FAST,
+            "priority": Priority.HIGH,
+            "tags": frozenset({"b", "a"}),
+            "mixed": {1, "a", None},
+            "pair": ("x", "y"),
+        }
+    )
+    expected_nested = {
+        "mode": "fast",
+        "priority": 1,
+        "tags": ["a", "b"],
+        "mixed": [None, 1, "a"],
+        "pair": ["x", "y"],
+    }
+
+    entry = MockConfigEntry(
+        domain="group",
+        title="Downstairs lights",
+        options={
+            "entities": ["light.kitchen", "light.living_room"],
+            "nested": nested,
+        },
+    )
+    entry.add_to_hass(hass)
+
+    fixture = WorldDiffFixture(hass)
+    fixture.capture_baseline()
+
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            "entities": [
+                "light.kitchen",
+                "light.living_room",
+                "light.office_desk_lamp",
+            ],
+            "nested": nested,
+        },
+    )
+
+    diff = fixture.diff()
+    assert diff.config_entries.updated[entry.entry_id]["options"] == {
+        "before": {
+            "entities": ["light.kitchen", "light.living_room"],
+            "nested": expected_nested,
+        },
+        "after": {
+            "entities": [
+                "light.kitchen",
+                "light.living_room",
+                "light.office_desk_lamp",
+            ],
+            "nested": expected_nested,
+        },
+    }
+    serialized = diff.to_dict()
+    assert yaml.safe_load(yaml.safe_dump(serialized)) == serialized

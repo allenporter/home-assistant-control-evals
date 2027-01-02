@@ -52,7 +52,14 @@ def _is_matcher_dict(value: Any) -> bool:
 
 
 def _matches_value(actual: Any, expected: Any) -> bool:
-    """Check whether `actual` satisfies a literal value or matcher spec."""
+    """Check whether `actual` satisfies a literal value, nested structure, or matcher spec.
+
+    Non-matcher dicts match recursively by key presence and value matching: an
+    empty expected dict matches only an empty dict, while a non-empty expected
+    dict requires every expected key to be present in `actual` (so missing keys
+    never match `None` or `{"$not_null": False}`) and permits extra keys in
+    nested dicts. Lists match element-wise with equal length.
+    """
     if _is_matcher_dict(expected):
         unknown = [k for k in expected if k not in _KNOWN_MATCHERS]
         if unknown:
@@ -65,10 +72,7 @@ def _matches_value(actual: Any, expected: Any) -> bool:
                     return False
             elif op == "$contains":
                 if isinstance(actual, (list, tuple, set)):
-                    if _is_matcher_dict(operand):
-                        if not any(_matches_value(item, operand) for item in actual):
-                            return False
-                    elif operand not in actual:
+                    if not any(_matches_value(item, operand) for item in actual):
                         return False
                 elif isinstance(actual, str):
                     if str(operand) not in actual:
@@ -104,6 +108,24 @@ def _matches_value(actual: Any, expected: Any) -> bool:
             ):
                 return False
         return True
+
+    if isinstance(expected, dict):
+        if not isinstance(actual, dict):
+            return False
+        if not expected:
+            return not actual
+        return all(
+            key in actual and _matches_value(actual[key], exp_val)
+            for key, exp_val in expected.items()
+        )
+
+    if isinstance(expected, list):
+        if not isinstance(actual, list) or len(actual) != len(expected):
+            return False
+        return all(
+            _matches_value(act_item, exp_item)
+            for act_item, exp_item in zip(actual, expected, strict=True)
+        )
 
     if isinstance(actual, bool) or isinstance(expected, bool):
         return type(actual) is type(expected) and actual == expected
@@ -407,6 +429,17 @@ def grade_model_output(model_output: ModelOutput) -> GradeResult:
 
     failures: list[str] = []
     unintended_mutation = False
+
+    require_tools: list[str] = list(task.get("require_tools") or [])
+    if require_tools:
+        called_set = set(tools_called)
+        missing_tools = [
+            tool for tool in dict.fromkeys(require_tools) if tool not in called_set
+        ]
+        if missing_tools:
+            failures.append(
+                f"Missing required tool call(s): {missing_tools}; called={tools_called}"
+            )
 
     if unexpected_states:
         unintended_mutation = True

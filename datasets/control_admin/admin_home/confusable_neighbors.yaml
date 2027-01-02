@@ -17,7 +17,7 @@ tests:
             disabled_by: user
 
   - sentences:
-      - Tag the office desk lamp with the 'Critical' label without moving it to a different room.
+      - Tag the office desk lamp entity with the 'Critical' label without moving it to a different room.
     world_seed:
       labels:
         - name: Critical

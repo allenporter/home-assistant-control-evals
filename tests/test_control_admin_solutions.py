@@ -217,7 +217,7 @@ SOLUTIONS: dict[str, SolutionFn] = {
         "config__update_entity_settings",
         {"entity_id": "binary_sensor.patio_motion", "disabled_by": "user"},
     ),
-    "Tag the office desk lamp with the 'Critical' label without moving it to a different room.": _single_tool(
+    "Tag the office desk lamp entity with the 'Critical' label without moving it to a different room.": _single_tool(
         "config__update_entity_settings",
         {"entity_id": "light.office_desk_lamp", "labels": ["critical"]},
     ),

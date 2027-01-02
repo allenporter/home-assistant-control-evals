@@ -255,3 +255,157 @@ def test_grader_reads_nested_task_metadata() -> None:
     grade = grade_model_output(out)
     assert grade.passed
     assert grade.tool_recall == 1.0
+
+
+def test_require_tools_passes_when_all_called() -> None:
+    """Task passes when every required tool is present in telemetry.tools_called."""
+    out = _output(
+        task={
+            "expect_tools": ["config__search_integrations"],
+            "require_tools": ["config__search_integrations"],
+        },
+        tools_called=["config__search_integrations", "search__search"],
+    )
+    grade = grade_model_output(out)
+    assert grade.passed
+    assert grade.failures == []
+    assert not grade.unintended_mutation
+    assert grade.tool_recall == 1.0
+
+
+def test_require_tools_fails_without_unintended_mutation() -> None:
+    """Missing required tools fail grading without flagging unintended_mutation."""
+    out = _output(
+        task={
+            "expect_tools": ["repairs__get_issues", "config__search_integrations"],
+            "require_tools": [
+                "repairs__get_issues",
+                "config__search_integrations",
+                "config__search_integrations",
+            ],
+        },
+        tools_called=["repairs__get_issues"],
+    )
+    grade = grade_model_output(out)
+    assert not grade.passed
+    assert not grade.unintended_mutation
+    assert grade.tool_recall == 0.5
+    assert grade.failures == [
+        "Missing required tool call(s): ['config__search_integrations']; called=['repairs__get_issues']"
+    ]
+
+
+def test_require_tools_leaves_expect_tools_recall_soft() -> None:
+    """expect_tools alone remains a recall metric and does not fail the task."""
+    out = _output(
+        task={"expect_tools": ["repairs__get_issues"]},
+        tools_called=[],
+    )
+    grade = grade_model_output(out)
+    assert grade.passed
+    assert grade.tool_recall == 0.0
+
+
+@pytest.mark.parametrize(
+    ("expected_options", "actual_options", "want_passed"),
+    [
+        pytest.param(
+            {
+                "name": {"$casefold": "temperature trend"},
+                "time_window": {"minutes": {"$approx": 5, "$tol": 0.1}},
+                "source": {"$not_null": True},
+            },
+            {
+                "name": "Temperature Trend",
+                "time_window": {"minutes": 5.05, "seconds": 0},
+                "source": "sensor.kitchen_temperature",
+                "round": 2,
+            },
+            True,
+            id="nested-matchers-and-extra-keys",
+        ),
+        pytest.param({"unit_prefix": None}, {}, False, id="missing-key-vs-none"),
+        pytest.param(
+            {"unit_prefix": None},
+            {"unit_prefix": None},
+            True,
+            id="explicit-none-matches",
+        ),
+        pytest.param(
+            {"unit_prefix": {"$not_null": False}},
+            {},
+            False,
+            id="missing-key-vs-not-null-false",
+        ),
+        pytest.param({}, {"a": 1}, False, id="empty-dict-rejects-non-empty"),
+        pytest.param({"a": 1}, "not-a-dict", False, id="non-dict-vs-dict"),
+        pytest.param(
+            {
+                "actions": [
+                    {
+                        "entity_id": "light.a",
+                        "brightness": {"$approx": 102, "$tol": 1},
+                    },
+                    {"service": {"$contains_casefold": "turn_off"}},
+                ]
+            },
+            {
+                "actions": [
+                    {"entity_id": "light.a", "brightness": 102, "extra": True},
+                    {"service": "LIGHT.TURN_OFF"},
+                ]
+            },
+            True,
+            id="list-element-wise-nested-matchers",
+        ),
+        pytest.param({}, {}, True, id="empty-dict-matches-empty-dict"),
+        pytest.param({"items": [1, 2]}, {"items": (1, 2)}, False, id="tuple-vs-list"),
+        pytest.param(
+            {"items": [1, 2]}, {"items": [1]}, False, id="list-length-mismatch"
+        ),
+        pytest.param(
+            {"items": [1, 2]}, {"items": [2, 1]}, False, id="list-order-mismatch"
+        ),
+        pytest.param(
+            {
+                "actions": {
+                    "$contains": {
+                        "service": "light.turn_off",
+                        "delay": {"$approx": 30},
+                    }
+                }
+            },
+            {
+                "actions": [
+                    {"service": "script.wait"},
+                    {"service": "light.turn_off", "delay": 30, "extra": 1},
+                ]
+            },
+            True,
+            id="contains-plain-dict-with-nested-matcher",
+        ),
+        pytest.param({"count": 1}, {"count": True}, False, id="bool-vs-int-in-dict"),
+        pytest.param(
+            {"items": [1]}, {"items": [True]}, False, id="bool-vs-int-in-list"
+        ),
+        pytest.param(
+            {"items": {"$contains": 1}},
+            {"items": [True]},
+            False,
+            id="bool-vs-int-in-contains",
+        ),
+    ],
+)
+def test_recursive_options_matching(
+    expected_options: dict, actual_options: object, want_passed: bool
+) -> None:
+    """Nested dicts, lists, and $contains match recursively with strict key and bool checks."""
+    out = _output(
+        task={
+            "expect_world_diff": {
+                "config_entries": {"added": [{"options": expected_options}]}
+            }
+        },
+        world_diff={"config_entries": {"added": {"ce_1": {"options": actual_options}}}},
+    )
+    assert grade_model_output(out).passed is want_passed
