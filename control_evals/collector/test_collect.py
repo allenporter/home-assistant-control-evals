@@ -21,7 +21,10 @@ from control_evals.entity_states import (
 )
 from control_evals.tool_pool import ToolPoolSnapshot, extract_trace_telemetry
 from control_evals.world_diff import WorldDiffFixture
-from control_evals.world_seed import async_apply_world_seed, load_task_metadata
+from control_evals.world_seed import (
+    async_apply_world_seed,
+    task_metadata_from_eval_task,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,9 +43,7 @@ async def test_collect_control(
     tool_pool_snapshot: ToolPoolSnapshot,
 ) -> None:
     """Collect model outputs with WorldDiff and tool-pool telemetry."""
-    task_meta = load_task_metadata(
-        eval_task.record_source.record_path, eval_task.input_text
-    )
+    task_meta = task_metadata_from_eval_task(eval_task)
     if task_meta.world_seed:
         await async_apply_world_seed(hass, task_meta.world_seed)
 
@@ -60,7 +61,8 @@ async def test_collect_control(
         task["expect_response"] = eval_task.action.expect_response
     if eval_task.action.expect_tool_call:
         task["expect_tool_call"] = eval_task.action.expect_tool_call.to_dict()
-    task.update(task_meta.to_task_dict())
+    if task_meta_dict := task_meta.to_task_dict():
+        task["metadata"] = task_meta_dict
 
     response = await agent.async_process(hass, eval_task.input_text)
     await hass.async_block_till_done()
@@ -91,6 +93,7 @@ async def test_collect_control(
         "missing_expected_states": missing_expected_states,
         "world_diff": diff.to_dict(),
         "world_diff_is_empty": diff.is_empty,
+        "total_tools_registered": tool_pool_snapshot.total_tools_registered,
         "tool_pool": tool_pool_snapshot.to_dict(),
         "telemetry": telemetry,
     }

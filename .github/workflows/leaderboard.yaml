@@ -35,12 +35,6 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: Checkout allenporter/home-assistant-datasets
-        uses: actions/checkout@v4
-        with:
-          repository: allenporter/home-assistant-datasets
-          path: deps/home-assistant-datasets
-
       - name: Checkout allenporter/home-assistant-synthetic-home
         uses: actions/checkout@v4
         with:
@@ -52,8 +46,6 @@ jobs:
             custom_components
 
       - name: Bootstrap environment
-        env:
-          HA_DATASETS_DIR: ${{ github.workspace }}/deps/home-assistant-datasets
         run: ./script/bootstrap
 
       - name: Build reports/README.md

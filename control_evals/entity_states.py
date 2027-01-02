@@ -11,7 +11,7 @@ from __future__ import annotations
 import enum
 from typing import Any
 
-from home_assistant_datasets.entity_state import EntityState
+from home_assistant_datasets.entity_state import EntityState, EntityStateFixture
 from home_assistant_datasets.entity_state.diff import (
     DERIVED_STATE_ATTRIBUTES,
     compare_state,
@@ -48,23 +48,10 @@ def capture_synthetic_entity_states(
     config_entry: ConfigEntry | None,
     entity_registry: er.EntityRegistry,
 ) -> dict[str, EntityState]:
-    """Capture live states of synthetic_home entities without crashing on disabled ones."""
+    """Capture live states of enabled synthetic_home entities via EntityStateFixture."""
     if config_entry is None:
         return {}
-    results: dict[str, EntityState] = {}
-    for entry in er.async_entries_for_config_entry(
-        entity_registry, config_entry.entry_id
-    ):
-        state = hass.states.get(entry.entity_id)
-        if state is None:
-            continue
-        results[entry.entity_id] = EntityState(
-            state=state.state,
-            attributes={
-                str(k): _yaml_safe(v) for k, v in (state.attributes or {}).items()
-            },
-        )
-    return results
+    return EntityStateFixture(hass, config_entry, entity_registry).get_state()
 
 
 def compute_entity_state_diffs(
@@ -102,14 +89,14 @@ def compute_entity_state_diffs(
         if pre is None and post is None:
             if entity_expected is not None:
                 missing_expected[entity_id] = {
-                    "expected": entity_expected.as_dict(),
+                    "expected": _yaml_safe(entity_expected.as_dict()),
                     "actual": None,
                 }
             continue
         if pre is None or post is None:
             unexpected[entity_id] = {
-                "before": pre.as_dict() if pre else None,
-                "after": post.as_dict() if post else None,
+                "before": _yaml_safe(pre.as_dict()) if pre else None,
+                "after": _yaml_safe(post.as_dict()) if post else None,
             }
             continue
 

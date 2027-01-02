@@ -81,7 +81,9 @@ def _resolve_telemetry(ctx: dict[str, Any]) -> dict[str, Any]:
             trace,
             duration_ms=float(duration_ms) if _is_number(duration_ms) else None,
         )
-        reg = stored.get("total_tools_registered")
+        reg = ctx.get("total_tools_registered")
+        if reg is None:
+            reg = stored.get("total_tools_registered")
         if reg is None:
             reg = (ctx.get("tool_pool") or {}).get("total_tools_registered")
         derived["total_tools_registered"] = reg
@@ -117,7 +119,9 @@ def _aggregate_group(
         telemetry = _resolve_telemetry(ctx)
         tool_pool: dict[str, Any] = ctx.get("tool_pool") or {}
 
-        reg_count = telemetry.get("total_tools_registered")
+        reg_count = ctx.get("total_tools_registered")
+        if reg_count is None:
+            reg_count = telemetry.get("total_tools_registered")
         if reg_count is None:
             reg_count = tool_pool.get("total_tools_registered")
         if _is_int(reg_count):
@@ -187,8 +191,14 @@ def build_pareto_report(
         model_id = output.model_id or "unknown"
         by_model.setdefault(model_id, []).append(output)
         first_category = next((c for c in output.categories if c), None)
+        raw_task = output.task or {}
+        raw_meta = raw_task.get("metadata")
+        task_meta = raw_meta if isinstance(raw_meta, dict) else {}
         slice_name = str(
-            (output.task or {}).get("task_slice") or first_category or "default"
+            raw_task.get("task_slice")
+            or task_meta.get("task_slice")
+            or first_category
+            or "default"
         )
         by_model_slice.setdefault((model_id, slice_name), []).append(output)
 

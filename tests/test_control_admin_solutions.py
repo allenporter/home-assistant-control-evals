@@ -27,6 +27,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import llm
+from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry
 
 from control_evals.entity_states import (
@@ -34,12 +35,12 @@ from control_evals.entity_states import (
     compute_entity_state_diffs,
 )
 from control_evals.grader import grade_model_output
-from control_evals.tool_pool import (
-    async_create_admin_context,
-    async_setup_admin_components,
-)
+from control_evals.tool_pool import async_create_admin_context
 from control_evals.world_diff import WorldDiffFixture
-from control_evals.world_seed import async_apply_world_seed, load_task_metadata
+from control_evals.world_seed import (
+    async_apply_world_seed,
+    task_metadata_from_eval_task,
+)
 
 DATASET_DIR = pathlib.Path("datasets/control_admin")
 FIXTURE_PATH = DATASET_DIR / "admin_home" / "_fixtures.yaml"
@@ -246,8 +247,15 @@ async def admin_home_env_fixture(
     hass: HomeAssistant,
     enable_custom_integrations: None,
 ) -> AsyncGenerator[tuple[ConfigEntry, llm.APIInstance]]:
-    """Set up real synthetic_home + all 25 HA admin components + admin LLM API."""
-    await async_setup_admin_components(hass)
+    """Set up real synthetic_home + DatasetCard.components + admin LLM API."""
+    card = read_dataset_card(DATASET_DIR)
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "conversation", {})
+    for component in card.components or ():
+        assert await async_setup_component(hass, component, {}), (
+            f"Failed to set up component {component!r}"
+        )
+    await hass.async_block_till_done()
 
     yaml_text = FIXTURE_PATH.read_text()
     config_entry = MockConfigEntry(
@@ -320,9 +328,7 @@ async def test_control_admin_solution_passes(
     config_entry, api = admin_home_env
     entity_reg = er.async_get(hass)
 
-    task_meta = load_task_metadata(
-        eval_task.record_source.record_path, eval_task.input_text
-    )
+    task_meta = task_metadata_from_eval_task(eval_task)
     if task_meta.world_seed:
         await async_apply_world_seed(hass, task_meta.world_seed)
 
@@ -344,7 +350,8 @@ async def test_control_admin_solution_passes(
     )
 
     task_dict: dict[str, Any] = {"input_text": eval_task.input_text}
-    task_dict.update(task_meta.to_task_dict())
+    if task_meta_dict := task_meta.to_task_dict():
+        task_dict["metadata"] = task_meta_dict
 
     output = ModelOutput(
         uuid="oracle",
@@ -443,7 +450,7 @@ async def test_adversarial_wrong_mutations_fail_grader(
     """Adversarial wrong or extra real HA tool mutations must fail offline grading."""
     _, api = admin_home_env
     task = next(t for t in ALL_TASKS if task_needle in t.input_text)
-    meta = load_task_metadata(task.record_source.record_path, task.input_text)
+    meta = task_metadata_from_eval_task(task)
     if meta.world_seed:
         await async_apply_world_seed(hass, meta.world_seed)
 
@@ -457,7 +464,7 @@ async def test_adversarial_wrong_mutations_fail_grader(
             uuid="bad",
             task_id=task.task_id,
             category=task.category,
-            task=meta.to_task_dict(),
+            task={"metadata": meta.to_task_dict()},
             response=response,
             context={"world_diff": wf.diff().to_dict(), "unexpected_states": {}},
         )

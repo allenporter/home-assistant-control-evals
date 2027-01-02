@@ -19,25 +19,13 @@ if [ ! -d ".venv" ]; then
   uv venv
 fi
 
-# Prefer local editable home-assistant-datasets checkout when available
-HA_DATASETS_DIR="${HA_DATASETS_DIR:-/workspaces/home-assistant-datasets}"
-if [ -f "$HA_DATASETS_DIR/pyproject.toml" ]; then
+# Allow overriding with a local editable home-assistant-datasets checkout
+if [ -n "${HA_DATASETS_DIR:-}" ] && [ -f "$HA_DATASETS_DIR/pyproject.toml" ]; then
   echo "==> Installing editable home-assistant-datasets from $HA_DATASETS_DIR"
   uv pip install -e "${HA_DATASETS_DIR}[eval]" -e ".[dev]" --prerelease=allow
 else
   uv pip install -e ".[dev]" --prerelease=allow
 fi
-
-# Install runtime dependencies needed by built-in Home Assistant assist/conversation pipeline
-uv pip install \
-  home-assistant-intents==2026.12.28 \
-  gazetteer-matcher \
-  "hassil>=2.0.4" \
-  "ha-ffmpeg>=3.2.2" \
-  "pymicro-vad>=1.0.1" \
-  "mutagen>=1.47.0" \
-  "pyspeex_noise>=1.0.2" \
-  --prerelease=allow
 
 echo "==> Setting up synthetic_home custom component..."
 # renovate: datasource=github-releases depName=allenporter/home-assistant-synthetic-home

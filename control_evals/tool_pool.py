@@ -1,59 +1,26 @@
-"""Home Assistant admin tool-pool loading and Pareto trace telemetry helpers."""
+"""Home Assistant admin tool-pool snapshot and Pareto trace telemetry helpers."""
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from home_assistant_datasets.metrics.trace_events import (
+    AGENT_DETAIL_EVENT_TYPE,
+    find_tool_stats,
+)
 from homeassistant.auth.const import GROUP_ID_ADMIN
 from homeassistant.auth.models import User
-from homeassistant.components.conversation import trace as conv_trace
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import llm
-from homeassistant.setup import async_setup_component
 
 __all__ = [
-    "ADMIN_COMPONENTS",
     "ToolPoolSnapshot",
     "async_create_admin_context",
-    "async_setup_admin_components",
     "async_snapshot_tool_pool",
     "extract_trace_telemetry",
 ]
-
-_LOGGER = logging.getLogger(__name__)
-
-# Full realistic set of zero-hardware HA components that contribute tools to
-# the `homeassistant` (admin) LLM API (~98 tools in HA 2027.1).
-ADMIN_COMPONENTS: tuple[str, ...] = (
-    "homeassistant",
-    "llm",
-    "config",
-    "automation",
-    "scene",
-    "script",
-    "search",
-    "logger",
-    "system_log",
-    "system_health",
-    "repairs",
-    "trace",
-    "persistent_notification",
-    "person",
-    "zone",
-    "blueprint",
-    "diagnostics",
-    "http",
-    "lovelace",
-    "network",
-    "update",
-    "webhook",
-    "backup",
-    "calendar",
-    "vacuum",
-)
 
 
 @dataclass(frozen=True)
@@ -75,24 +42,6 @@ class ToolPoolSnapshot:
             "tools_by_integration": dict(self.tools_by_integration),
             "registered_tools": list(self.registered_tools),
         }
-
-
-async def async_setup_admin_components(
-    hass: HomeAssistant,
-    components: Sequence[str] = ADMIN_COMPONENTS,
-) -> list[str]:
-    """Set up the realistic Home Assistant admin component set for evals."""
-    loaded: list[str] = []
-    for component in components:
-        if component in hass.config.components:
-            loaded.append(component)
-            continue
-        if await async_setup_component(hass, component, {component: {}}):
-            loaded.append(component)
-        else:
-            _LOGGER.warning("Failed to set up admin component '%s'", component)
-    await hass.async_block_till_done()
-    return sorted(set(loaded))
 
 
 async def async_create_admin_context(
@@ -218,59 +167,42 @@ def extract_trace_telemetry(
     tool_pool: ToolPoolSnapshot | None = None,
     duration_ms: float | None = None,
 ) -> dict[str, Any]:
-    """Extract Pareto tool-search and execution telemetry from a conversation trace."""
-    tools_sent_per_turn: list[int] = []
-    tool_calls: list[dict[str, Any]] = []
-    tools_called: list[str] = []
-    seen_tools: set[str] = set()
-    raw_stats: list[dict[str, Any]] = []
+    """Extract Pareto tool-search and execution telemetry from a conversation trace.
 
-    agent_detail_type = str(conv_trace.ConversationTraceEventType.AGENT_DETAIL)
-    tool_call_types = {
-        str(conv_trace.ConversationTraceEventType.TOOL_CALL),
-        "llm_tool_call",
-    }
-
-    for event in conversation_trace:
-        event_type = str(event.get("event_type", ""))
-        data = event.get("data") or {}
-
-        if event_type == agent_detail_type:
-            tools = data.get("tools")
-            if isinstance(tools, list):
-                tools_sent_per_turn.append(len(tools))
-            if isinstance(stats := data.get("stats"), dict):
-                raw_stats.append(stats)
-        elif event_type in tool_call_types:
-            tool_name = data.get("tool_name")
-            tool_args = data.get("tool_args")
-            tool_calls.append(
-                {
-                    "tool_name": tool_name,
-                    "tool_args": tool_args,
-                }
-            )
-            if isinstance(tool_name, str) and tool_name not in seen_tools:
-                seen_tools.add(tool_name)
-                tools_called.append(tool_name)
-
-    dedup_turns = _deduplicate_streamed_stats(raw_stats)
-
-    telemetry: dict[str, Any] = {
-        "total_tools_registered": (
+    Delegates multi-turn tool-call and per-turn tool-count extraction to
+    `home_assistant_datasets.metrics.trace_events.find_tool_stats`, while
+    deduplicating per-chunk streaming `agent_detail.stats` events for accurate
+    Gemini round-trip and token totals.
+    """
+    trace_list = list(conversation_trace)
+    tool_stats = find_tool_stats(
+        trace_list,
+        total_tools_registered=(
             tool_pool.total_tools_registered if tool_pool is not None else None
         ),
-        "tools_sent_per_turn": tools_sent_per_turn,
-        "max_tools_sent": max(tools_sent_per_turn) if tools_sent_per_turn else 0,
-        "avg_tools_sent": (
-            round(sum(tools_sent_per_turn) / len(tools_sent_per_turn), 2)
-            if tools_sent_per_turn
-            else 0.0
-        ),
-        "tool_calls": tool_calls,
+    )
+
+    raw_stats: list[dict[str, Any]] = [
+        stats
+        for event in trace_list
+        if isinstance(event, dict)
+        and str(event.get("event_type", "")) == AGENT_DETAIL_EVENT_TYPE
+        and isinstance(data := event.get("data"), dict)
+        and isinstance(stats := data.get("stats"), dict)
+    ]
+    dedup_turns = _deduplicate_streamed_stats(raw_stats)
+
+    tools_called = list(dict.fromkeys(tool_stats.tools_called))
+
+    telemetry: dict[str, Any] = {
+        "total_tools_registered": tool_stats.total_tools_registered,
+        "tools_sent_per_turn": list(tool_stats.tools_sent_per_turn),
+        "max_tools_sent": tool_stats.max_tools_sent,
+        "avg_tools_sent": tool_stats.avg_tools_sent,
+        "tool_calls": list(tool_stats.tool_calls),
         "tools_called": tools_called,
-        "tool_call_count": len(tool_calls),
-        "round_trips": max(len(dedup_turns), len(tools_sent_per_turn)),
+        "tool_call_count": len(tool_stats.tool_calls),
+        "round_trips": max(len(dedup_turns), len(tool_stats.tools_sent_per_turn)),
     }
     if duration_ms is not None:
         telemetry["duration_ms"] = round(float(duration_ms), 2)

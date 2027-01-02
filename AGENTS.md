@@ -24,7 +24,7 @@ Build a high-signal benchmark and baseline for **Home Assistant control tasks an
 ## Repository Boundary (`home-assistant-datasets` as a Library)
 
 - Use `home-assistant-datasets` strictly via its public library/CLI (`home-assistant-datasets collect`, `home-assistant-datasets eval`, `--models-dir` / `MODELS_DIR`, `DatasetCard`, `pytest_metrics`, `pytest_synthetic_home`).
-- Keep prototype fixtures (like `control_evals/world_diff.py` and custom collectors) in this repo while iterating rapidly; upstream generic pieces (e.g. `observe_state: world_diff` or assist-pipeline `[eval]` extras) to `home-assistant-datasets` only once the interface settles.
+- Keep prototype fixtures (like `control_evals/world_diff.py` and custom collectors) in this repo while iterating rapidly; upstream generic pieces (e.g. `observe_state: world_diff`) to `home-assistant-datasets` only once the interface settles.
 
 ## Engineering & Testing Conventions
 
