@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from xml.sax.saxutils import escape
@@ -11,6 +12,7 @@ if TYPE_CHECKING:
     from control_evals.report import ParetoSummaryRow
 
 __all__ = [
+    "render_cost_pareto_svg",
     "render_pareto_svg",
 ]
 
@@ -22,8 +24,8 @@ _FAMILIES: tuple[tuple[str, tuple[str, ...], str], ...] = (
 )
 _DEFAULT_FAMILY: tuple[str, str] = ("Other", "#7c3aed")
 
-# Conservative character width (px) for 11px sans-serif font.
-_CHAR_WIDTH = 6.3
+# Conservative character width (px) for 11px sans-serif font (incl. bold).
+_CHAR_WIDTH = 6.6
 _DOT_RADIUS = 5.0
 _DOT_CLEARANCE = _DOT_RADIUS + 2.5
 
@@ -65,6 +67,42 @@ _LOG_TICK_CANDIDATES: tuple[float, ...] = (
     50_000.0,
     100_000.0,
     200_000.0,
+)
+_COST_BOUND_CANDIDATES: tuple[float, ...] = (
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.5,
+    0.7,
+    1.0,
+    1.5,
+    2.0,
+    3.0,
+    5.0,
+    7.0,
+    10.0,
+    15.0,
+    20.0,
+    30.0,
+    50.0,
+    75.0,
+    100.0,
+    200.0,
+)
+_COST_TICK_CANDIDATES: tuple[float, ...] = (
+    0.05,
+    0.1,
+    0.2,
+    0.5,
+    1.0,
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    50.0,
+    100.0,
+    200.0,
 )
 
 Box = tuple[float, float, float, float]
@@ -113,23 +151,40 @@ def _fmt_ms_axis(val: float) -> str:
     return f"{s:.1f}s"
 
 
+def _fmt_usd_axis(val: float) -> str:
+    if val < 1.0:
+        return f"${val:.2f}"
+    if abs(val - round(val)) < 1e-6:
+        return f"${round(val)}"
+    return f"${val:.1f}"
+
+
 def _log_x_scale(
-    vals_ms: list[float], ox: float, pw: float
+    vals: list[float],
+    ox: float,
+    pw: float,
+    *,
+    bound_candidates: tuple[float, ...] = _LOG_BOUND_CANDIDATES,
+    tick_candidates: tuple[float, ...] = _LOG_TICK_CANDIDATES,
+    min_clamp: float = 50.0,
+    default_bounds: tuple[float, float, list[float]] | None = None,
 ) -> tuple[float, float, list[float]]:
-    """Compute clean log10 X bounds and human-readable ticks in milliseconds."""
-    if not vals_ms:
+    """Compute clean log10 X bounds and human-readable ticks."""
+    if not vals:
+        if default_bounds is not None:
+            return default_bounds
         return 1_000.0, 10_000.0, [1_000.0, 2_000.0, 3_000.0, 5_000.0, 10_000.0]
 
-    clamped = [max(v, 50.0) for v in vals_ms]
+    clamped = [max(v, min_clamp) for v in vals]
     min_v = min(clamped)
     max_v = max(clamped)
 
-    x_min = _LOG_BOUND_CANDIDATES[0]
-    for c in _LOG_BOUND_CANDIDATES:
+    x_min = bound_candidates[0]
+    for c in bound_candidates:
         if c <= min_v / 1.15:
             x_min = c
-    x_max = _LOG_BOUND_CANDIDATES[-1]
-    for c in _LOG_BOUND_CANDIDATES:
+    x_max = bound_candidates[-1]
+    for c in bound_candidates:
         if c >= max_v * 1.18:
             x_max = c
             break
@@ -143,7 +198,7 @@ def _log_x_scale(
         return ox + (math.log10(v) - log_min) / (log_max - log_min) * pw
 
     ticks: list[float] = [x_min]
-    for t in _LOG_TICK_CANDIDATES:
+    for t in tick_candidates:
         if (
             x_min < t < x_max
             and to_x(t) - to_x(ticks[-1]) >= 52.0
@@ -229,8 +284,8 @@ def _label_box(
     anchor: str,
     text: str,
     *,
-    pad_x: float = 2.5,
-    pad_y: float = 2.0,
+    pad_x: float = 3.0,
+    pad_y: float = 2.5,
 ) -> Box:
     """Return conservative bounding box (x0, y0, x1, y1) for an SVG text element.
 
@@ -366,6 +421,14 @@ def _place_labels(
         (-24.0, -34.0, "end", 35.0),
         (16.0, 84.0, "start", 56.0),
         (-16.0, 84.0, "end", 57.0),
+        (24.0, 100.0, "start", 66.0),
+        (-24.0, 100.0, "end", 67.0),
+        (24.0, 116.0, "start", 76.0),
+        (-24.0, 116.0, "end", 77.0),
+        (24.0, 132.0, "start", 86.0),
+        (-24.0, 132.0, "end", 87.0),
+        (24.0, 148.0, "start", 96.0),
+        (-24.0, 148.0, "end", 97.0),
     )
 
     choice: list[tuple[float, float, str, Box, tuple[Point, ...]] | None] = [None] * n
@@ -385,13 +448,13 @@ def _place_labels(
 
         # Hard plot boundary constraints (labels never cross axes)
         if box[0] < min_x:
-            score += 200_000.0 + (min_x - box[0]) * 200.0
+            score += 400_000.0 + (min_x - box[0]) * 400.0
         if box[2] > max_x:
-            score += 200_000.0 + (box[2] - max_x) * 200.0
+            score += 400_000.0 + (box[2] - max_x) * 400.0
         if box[1] < min_y:
-            score += 200_000.0 + (min_y - box[1]) * 200.0
+            score += 400_000.0 + (min_y - box[1]) * 400.0
         if box[3] > max_y:
-            score += 200_000.0 + (box[3] - max_y) * 200.0
+            score += 400_000.0 + (box[3] - max_y) * 400.0
 
         # Avoid covering the axis-break band
         if avoid_band is not None:
@@ -406,7 +469,7 @@ def _place_labels(
             if j != i:
                 for s0, s1 in l_segs:
                     if _segment_intersects_box(s0[0], s0[1], s1[0], s1[1], dbox):
-                        score += 80_000.0
+                        score += 95_000.0
 
         # Avoid overlapping placed labels or crossing their leaders
         for j, prev in enumerate(choice):
@@ -558,17 +621,21 @@ def _place_labels(
     return results
 
 
-def render_pareto_svg(
-    rows: list[ParetoSummaryRow],
+def _render_pareto_scatter_svg(
+    valid_points: list[tuple[str, float, float]],
     *,
-    title: str = "Control Admin Pareto Frontier",
+    legend_model_ids: list[str],
+    title: str,
+    title_suffix: str,
+    subtitle: str,
+    x_axis_label: str,
+    fmt_x: Callable[[float], str],
+    bound_candidates: tuple[float, ...],
+    tick_candidates: tuple[float, ...],
+    min_clamp: float,
+    default_bounds: tuple[float, float, list[float]],
 ) -> str:
-    """Render a Pass Rate vs. Avg Latency Pareto SVG.
-
-    Uses a log-scale latency X-axis, an adaptive broken Y-axis when low outliers
-    would otherwise compress the top-performing cluster, semantic provider family
-    colors, and collision-free callout label placement.
-    """
+    """Render a Pareto scatter SVG with log X-axis, adaptive broken Y, and smart labels."""
     width = 800
     ox = 70.0
     oy = 82.0
@@ -578,19 +645,22 @@ def render_pareto_svg(
     top_pad = 16.0
     bot_pad = 12.0
 
-    valid_points = [
-        (row.model_id, float(row.avg_duration_ms), row.pass_rate * 100.0)
-        for row in rows
-        if row.avg_duration_ms is not None
-    ]
     pareto_set = _pareto_ids(valid_points)
 
-    x_min, x_max, x_ticks = _log_x_scale([p[1] for p in valid_points], ox, pw)
+    x_min, x_max, x_ticks = _log_x_scale(
+        [p[1] for p in valid_points],
+        ox,
+        pw,
+        bound_candidates=bound_candidates,
+        tick_candidates=tick_candidates,
+        min_clamp=min_clamp,
+        default_bounds=default_bounds,
+    )
     log_min = math.log10(x_min)
     log_max = math.log10(x_max)
 
-    def to_x(ms: float) -> float:
-        clamped = min(max(ms, x_min), x_max)
+    def to_x(val: float) -> float:
+        clamped = min(max(val, x_min), x_max)
         return ox + (math.log10(clamped) - log_min) / (log_max - log_min) * pw
 
     pcts = sorted(p[2] for p in valid_points)
@@ -671,8 +741,8 @@ def render_pareto_svg(
             return oy + top_pad + (1.0 - frac) * usable_h
 
     seen_families: dict[str, str] = {}
-    for row in rows:
-        fname, fcol = _family_for(row.model_id)
+    for model_id in legend_model_ids:
+        fname, fcol = _family_for(model_id)
         seen_families.setdefault(fname, fcol)
 
     svg: list[str] = [
@@ -685,12 +755,11 @@ def render_pareto_svg(
         (
             f'<text x="{width / 2:.1f}" y="27" text-anchor="middle" '
             f'font-size="15" font-weight="700" fill="#111827">'
-            f"{escape(title)} — Pass Rate vs. Avg Latency</text>"
+            f"{escape(title)} — {escape(title_suffix)}</text>"
         ),
         (
             f'<text x="{width / 2:.1f}" y="45" text-anchor="middle" '
-            f'font-size="11" fill="#6b7280">'
-            "↖ top-left is better · log latency scale · dashed line &amp; bold = Pareto frontier</text>"
+            f'font-size="11" fill="#6b7280">{escape(subtitle)}</text>'
         ),
     ]
 
@@ -726,7 +795,7 @@ def render_pareto_svg(
         )
         svg.append(
             f'<text x="{x:.1f}" y="{oy + ph + 17:.1f}" text-anchor="middle" '
-            f'font-size="10.5" fill="#4b5563">{escape(_fmt_ms_axis(tick))}</text>'
+            f'font-size="10.5" fill="#4b5563">{escape(fmt_x(tick))}</text>'
         )
 
     # Horizontal gridlines (upper band)
@@ -795,7 +864,7 @@ def render_pareto_svg(
     # Axis titles
     svg.append(
         f'<text x="{ox + pw / 2:.1f}" y="{oy + ph + 38:.1f}" text-anchor="middle" '
-        f'font-size="11.5" font-weight="500" fill="#374151">Avg Latency / Task (log scale)</text>'
+        f'font-size="11.5" font-weight="500" fill="#374151">{escape(x_axis_label)}</text>'
     )
     svg.append(
         f'<text x="19" y="{oy + ph / 2:.1f}" text-anchor="middle" '
@@ -806,14 +875,14 @@ def render_pareto_svg(
     screen_points = [
         _ScreenPoint(
             label=label,
-            x_ms=x_ms,
+            x_ms=x_val,
             y_pct=y_pct,
-            px=to_x(x_ms),
+            px=to_x(x_val),
             py=to_y(y_pct),
             color=_family_for(label)[1],
             is_pareto=label in pareto_set,
         )
-        for label, x_ms, y_pct in valid_points
+        for label, x_val, y_pct in valid_points
     ]
 
     # Pareto frontier dashed polyline
@@ -845,9 +914,7 @@ def render_pareto_svg(
 
     # Dots (dominated first, Pareto on top with subtle halo ring)
     for pt in sorted(screen_points, key=lambda p: p.is_pareto):
-        title_txt = (
-            f"{escape(pt.label)}: {pt.y_pct:.1f}%, {escape(_fmt_ms_axis(pt.x_ms))}"
-        )
+        title_txt = f"{escape(pt.label)}: {pt.y_pct:.1f}%, {escape(fmt_x(pt.x_ms))}"
         if pt.is_pareto:
             svg.append(
                 f'<circle cx="{pt.px:.1f}" cy="{pt.py:.1f}" r="{_DOT_RADIUS + 3.0:.1f}" '
@@ -878,3 +945,59 @@ def render_pareto_svg(
 
     svg.append("</svg>\n")
     return "\n".join(svg)
+
+
+def render_pareto_svg(
+    rows: list[ParetoSummaryRow],
+    *,
+    title: str = "Control Admin Pareto Frontier",
+) -> str:
+    """Render a Pass Rate vs. Avg Latency Pareto SVG."""
+    valid_points = [
+        (row.model_id, float(row.avg_duration_ms), row.pass_rate * 100.0)
+        for row in rows
+        if row.avg_duration_ms is not None
+    ]
+    return _render_pareto_scatter_svg(
+        valid_points,
+        legend_model_ids=[row.model_id for row in rows],
+        title=title,
+        title_suffix="Pass Rate vs. Avg Latency",
+        subtitle="↖ top-left is better · log latency scale · dashed line & bold = Pareto frontier",
+        x_axis_label="Avg Latency / Task (log scale)",
+        fmt_x=_fmt_ms_axis,
+        bound_candidates=_LOG_BOUND_CANDIDATES,
+        tick_candidates=_LOG_TICK_CANDIDATES,
+        min_clamp=50.0,
+        default_bounds=(
+            1_000.0,
+            10_000.0,
+            [1_000.0, 2_000.0, 3_000.0, 5_000.0, 10_000.0],
+        ),
+    )
+
+
+def render_cost_pareto_svg(
+    rows: list[ParetoSummaryRow],
+    *,
+    title: str = "Control Admin Pareto Frontier",
+) -> str:
+    """Render a Pass Rate vs. Est. Cost per 100 Tasks Pareto SVG."""
+    valid_points = [
+        (row.model_id, float(row.avg_cost_per_100_usd), row.pass_rate * 100.0)
+        for row in rows
+        if row.avg_cost_per_100_usd is not None and row.avg_cost_per_100_usd > 0
+    ]
+    return _render_pareto_scatter_svg(
+        valid_points,
+        legend_model_ids=[p[0] for p in valid_points],
+        title=title,
+        title_suffix="Pass Rate vs. Est. Cost / 100 Tasks",
+        subtitle="↖ top-left is better · log cost (cache-adjusted where logged; excl. unlogged thinking) · dashed line & bold = Pareto frontier",
+        x_axis_label="Est. Cost / 100 Tasks (USD, log scale)",
+        fmt_x=_fmt_usd_axis,
+        bound_candidates=_COST_BOUND_CANDIDATES,
+        tick_candidates=_COST_TICK_CANDIDATES,
+        min_clamp=0.05,
+        default_bounds=(0.1, 10.0, [0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0]),
+    )

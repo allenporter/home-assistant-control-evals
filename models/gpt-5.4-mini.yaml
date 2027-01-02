@@ -33,4 +33,5 @@ subentries_data:
 rpm: 500
 cost:
   input_tokens: 0.75
+  cached_input_tokens: 0.075
   output_tokens: 4.50

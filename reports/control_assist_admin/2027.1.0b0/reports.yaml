@@ -4,6 +4,11 @@
   confidence_interval: 3.6%
   good: 104
   total: 108
+- model_id: claude-opus-5-6-tool-search
+  good_percent: 95.4%
+  confidence_interval: 4.0%
+  good: 103
+  total: 108
 - model_id: claude-sonnet-5-6
   good_percent: 97.2%
   confidence_interval: 3.1%
@@ -39,6 +44,11 @@
   confidence_interval: 3.1%
   good: 105
   total: 108
+- model_id: gemini-helium
+  good_percent: 99.1%
+  confidence_interval: 1.8%
+  good: 107
+  total: 108
 - model_id: gemini-helium-minimal
   good_percent: 95.4%
   confidence_interval: 4.0%
@@ -63,5 +73,10 @@
   good_percent: 95.4%
   confidence_interval: 4.0%
   good: 103
+  total: 108
+- model_id: gpt-6.2-sol
+  good_percent: 96.3%
+  confidence_interval: 3.6%
+  good: 104
   total: 108
 

@@ -39,11 +39,12 @@
 <text x="418.0" y="446.0" text-anchor="middle" font-size="11.5" font-weight="500" fill="#374151">Avg Latency / Task (log scale)</text>
 <text x="19" y="245.0" text-anchor="middle" font-size="11.5" font-weight="500" fill="#374151" transform="rotate(-90 19 245.0)">Pass Rate</text>
 <polyline points="130.1,369.0 283.9,98.0" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5,4"/>
-<polyline points="483.8,104.9 475.9,130.5 467.9,130.5" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.1"/>
-<polyline points="296.4,104.9 288.5,130.5 280.5,130.5" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.1"/>
-<polyline points="590.0,104.4 585.8,112.5" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.1"/>
-<polyline points="690.3,104.9 682.4,130.5 674.4,130.5" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.1"/>
-<polyline points="715.3,105.1 704.6,162.5 696.6,162.5" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.1"/>
+<polyline points="304.2,102.4 322.5,116.5 330.5,116.5" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.1"/>
+<polyline points="293.8,104.9 285.9,130.5 277.9,130.5" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.1"/>
+<polyline points="591.5,105.0 581.3,146.5 573.3,146.5" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.1"/>
+<polyline points="691.4,105.1 680.4,178.5" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.1"/>
+<polyline points="715.9,105.2 704.6,210.5 696.6,210.5" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.1"/>
+<polyline points="546.2,206.2 536.4,192.5" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.1"/>
 <circle cx="485.9" cy="98.0" r="4.5" fill="#2563eb" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"><title>gemini-helium-minimal: 100.0%, 4.4s</title></circle>
 <circle cx="298.5" cy="98.0" r="4.5" fill="#2563eb" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"><title>gemini-3.5-flash-lite-minimal: 100.0%, 2.3s</title></circle>
 <circle cx="295.9" cy="98.0" r="4.5" fill="#2563eb" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"><title>gemini-3.5-flash-lite-low: 100.0%, 2.2s</title></circle>
@@ -57,13 +58,13 @@
 <circle cx="130.1" cy="369.0" r="8.0" fill="#2563eb" fill-opacity="0.16"/>
 <circle cx="130.1" cy="369.0" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.6"><title>gemini-2.5-flash-lite: 60.0%, 1.2s</title></circle>
 <text x="272.4" y="101.5" text-anchor="end" font-size="11" font-weight="600" fill="#111827" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-2.5-flash</text>
-<text x="463.9" y="134.0" text-anchor="end" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-helium-minimal</text>
-<text x="276.5" y="134.0" text-anchor="end" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-3.5-flash-lite-minimal</text>
-<text x="307.4" y="101.5" text-anchor="start" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-3.5-flash-lite-low</text>
-<text x="581.8" y="116.0" text-anchor="end" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-helium</text>
-<text x="670.4" y="134.0" text-anchor="end" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-3.8-flash-low</text>
-<text x="692.6" y="166.0" text-anchor="end" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-3.8-flash</text>
-<text x="561.9" y="215.5" text-anchor="start" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-helium-low</text>
+<text x="474.4" y="101.5" text-anchor="end" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-helium-minimal</text>
+<text x="334.5" y="120.0" text-anchor="start" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-3.5-flash-lite-minimal</text>
+<text x="273.9" y="134.0" text-anchor="end" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-3.5-flash-lite-low</text>
+<text x="569.3" y="150.0" text-anchor="end" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-helium</text>
+<text x="676.4" y="182.0" text-anchor="end" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-3.8-flash-low</text>
+<text x="692.6" y="214.0" text-anchor="end" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-3.8-flash</text>
+<text x="532.4" y="196.0" text-anchor="end" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-helium-low</text>
 <text x="299.3" y="215.5" text-anchor="start" font-size="11" font-weight="400" fill="#4b5563" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-3.5-flash-lite</text>
 <text x="141.6" y="372.5" text-anchor="start" font-size="11" font-weight="600" fill="#111827" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">gemini-2.5-flash-lite</text>
 </svg>
