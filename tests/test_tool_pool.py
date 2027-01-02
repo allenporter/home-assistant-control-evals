@@ -65,6 +65,30 @@ async def test_homeassistant_api_requires_admin_context(hass: HomeAssistant) -> 
         )
 
 
+async def test_snapshot_tool_pool_agent_id_controls_schedule_command(
+    hass: HomeAssistant,
+) -> None:
+    """Passing agent_id includes intent__schedule_command matching conversation calls."""
+    for component in ("homeassistant", "conversation", "intent", "llm"):
+        assert await async_setup_component(hass, component, {})
+    await hass.async_block_till_done()
+
+    _, admin_ctx = await async_create_admin_context(hass)
+    api_ids = [llm.LLM_API_ASSIST, llm.LLM_API_HOME_ASSISTANT]
+
+    without_agent = await async_snapshot_tool_pool(hass, api_ids, context=admin_ctx)
+    with_agent = await async_snapshot_tool_pool(
+        hass,
+        api_ids,
+        context=admin_ctx,
+        agent_id="conversation.mock_title",
+    )
+
+    assert "intent__schedule_command" not in without_agent.registered_tools
+    assert "intent__schedule_command" in with_agent.registered_tools
+    assert with_agent.total_tools_registered == without_agent.total_tools_registered + 1
+
+
 def test_extract_trace_telemetry_pareto_metrics() -> None:
     """Pareto telemetry tracks registered pool size, per-turn tools sent, calls, and tokens."""
     pool = ToolPoolSnapshot(

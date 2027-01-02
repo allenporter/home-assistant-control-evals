@@ -5,6 +5,7 @@ from __future__ import annotations
 import pathlib
 import re
 from collections.abc import Mapping
+from enum import Enum
 from typing import Any
 
 from homeassistant.config import (
@@ -20,6 +21,7 @@ __all__ = [
     "init_isolated_config_dir",
     "load_yaml_dict",
     "load_yaml_list",
+    "sanitize_yaml_value",
     "verify_yaml_include",
     "write_yaml_file",
 ]
@@ -124,3 +126,34 @@ def write_yaml_file(
 ) -> None:
     """Atomically dump YAML configuration matching HA's ConfigEditor format."""
     write_utf8_file_atomic(path, dump(data))
+
+
+def sanitize_yaml_value(value: Any) -> Any:
+    """Recursively normalize values to plain YAML-serializable Python types."""
+    if value is None:
+        return None
+    if isinstance(value, Enum):
+        return sanitize_yaml_value(value.value)
+    if isinstance(value, Mapping):
+        return {
+            sanitize_yaml_value(k): sanitize_yaml_value(v) for k, v in value.items()
+        }
+    if isinstance(value, (set, frozenset)):
+        normalized = [sanitize_yaml_value(v) for v in value]
+        try:
+            return sorted(normalized)
+        except TypeError:
+            return sorted(normalized, key=lambda v: (type(v).__name__, repr(v)))
+    if isinstance(value, (list, tuple)):
+        return [sanitize_yaml_value(v) for v in value]
+    # Check bool before int since bool subclasses int.
+    if isinstance(value, bool):
+        return value
+    # HA's load_yaml returns annotatedyaml subclasses (e.g. NodeStrClass) rejected by safe_dump.
+    if isinstance(value, str):
+        return value if type(value) is str else str(value)
+    if isinstance(value, int):
+        return value if type(value) is int else int(value)
+    if isinstance(value, float):
+        return value if type(value) is float else float(value)
+    return value
