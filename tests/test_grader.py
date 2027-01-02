@@ -234,3 +234,24 @@ def test_expect_response_and_tool_recall() -> None:
 
     bad = _output(task={"expect_response": "Cedar Cottage"}, response="Done.")
     assert not grade_model_output(bad).passed
+
+
+def test_grader_reads_nested_task_metadata() -> None:
+    """Grader supports upstream ModelOutput.task['metadata'] alongside legacy top-level keys."""
+    out = _output(
+        task={
+            "input_text": "Create Battery Low",
+            "metadata": {
+                "task_slice": "direct_lexical",
+                "expect_tools": ["config__create_label"],
+                "expect_world_diff": {
+                    "labels": {"added": [{"name": {"$casefold": "Battery Low"}}]}
+                },
+            },
+        },
+        world_diff={"labels": {"added": {"battery_low": {"name": "Battery Low"}}}},
+        tools_called=["config__create_label"],
+    )
+    grade = grade_model_output(out)
+    assert grade.passed
+    assert grade.tool_recall == 1.0

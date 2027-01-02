@@ -1,29 +1,59 @@
-"""Unit tests for world_seed fail-fast validation and task metadata loading."""
+"""Unit tests for world_seed fail-fast validation and EvalTask metadata parsing."""
 
 from __future__ import annotations
 
 import pathlib
 
 import pytest
+from home_assistant_datasets.datasets.assist_data_loader import (
+    RecordSource,
+    read_record,
+)
+from home_assistant_datasets.datasets.assist_eval_task import (
+    generate_assist_eval_tasks,
+)
 from homeassistant.core import HomeAssistant
 
-from control_evals.world_seed import async_apply_world_seed, load_task_metadata
+from control_evals.world_seed import (
+    async_apply_world_seed,
+    task_metadata_from_eval_task,
+)
 
 
-def test_load_task_metadata_rejects_duplicate_sentence(tmp_path: pathlib.Path) -> None:
-    """Duplicate sentences across test blocks raise ValueError."""
-    rec = tmp_path / "dup.yaml"
+def _load_first_task(yaml_file: pathlib.Path):
+    record = read_record(yaml_file)
+    record.record_source = RecordSource(record_id="test", record_path=yaml_file)
+    return next(generate_assist_eval_tasks(record, count=1))
+
+
+def test_task_metadata_from_eval_task_inherits_record_and_action_fields(
+    tmp_path: pathlib.Path,
+) -> None:
+    """EvalTask.metadata preserves record- and action-level custom keys without re-parsing YAML."""
+    rec = tmp_path / "sample.yaml"
     rec.write_text(
         "category: test\n"
+        "task_slice: semantic_gap\n"
         "tests:\n"
-        "  - sentences: ['Do thing']\n"
-        "  - sentences: ['Do thing']\n"
+        "  - sentences: ['Check status']\n"
+        "    world_seed:\n"
+        "      issues:\n"
+        "        - domain: zwave_js\n"
+        "          issue_id: fw\n"
+        "    expect_tools: ['repairs__get_issues']\n"
+        "    forbid_mutations: true\n"
+        "    expect_response_groups:\n"
+        "      - ['firmware', 'zwave']\n"
     )
-    with pytest.raises(ValueError, match="duplicate sentence"):
-        load_task_metadata(rec, "Do thing")
+    meta = task_metadata_from_eval_task(_load_first_task(rec))
+    assert meta.task_slice == "semantic_gap"
+    assert meta.world_seed == {"issues": [{"domain": "zwave_js", "issue_id": "fw"}]}
+    assert meta.expect_tools == ["repairs__get_issues"]
+    assert meta.forbid_mutations is True
+    assert meta.expect_response_groups == [["firmware", "zwave"]]
 
 
-def test_load_task_metadata_rejects_flat_string_response_groups(
+def test_task_metadata_rejects_flat_string_response_groups(
     tmp_path: pathlib.Path,
 ) -> None:
     """Flat string list in expect_response_groups raises ValueError instead of char-splitting."""
@@ -35,30 +65,7 @@ def test_load_task_metadata_rejects_flat_string_response_groups(
         "    expect_response_groups: ['firmware', 'backup']\n"
     )
     with pytest.raises(ValueError, match="list of strings"):
-        load_task_metadata(rec, "Check status")
-
-
-def test_load_task_metadata_deep_merges_world_seed(tmp_path: pathlib.Path) -> None:
-    """Record-level and test-level nested world_seed dicts merge recursively."""
-    rec = tmp_path / "merge.yaml"
-    rec.write_text(
-        "category: test\n"
-        "world_seed:\n"
-        "  entity_settings:\n"
-        "    light.a:\n"
-        "      name: Lamp A\n"
-        "tests:\n"
-        "  - sentences: ['Test']\n"
-        "    world_seed:\n"
-        "      entity_settings:\n"
-        "        light.a:\n"
-        "          labels: ['critical']\n"
-    )
-    meta = load_task_metadata(rec, "Test")
-    assert meta.world_seed["entity_settings"]["light.a"] == {
-        "name": "Lamp A",
-        "labels": ["critical"],
-    }
+        task_metadata_from_eval_task(_load_first_task(rec))
 
 
 @pytest.mark.parametrize(

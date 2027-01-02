@@ -386,7 +386,11 @@ def _grade_world_diff(
 
 def grade_model_output(model_output: ModelOutput) -> GradeResult:
     """Deterministically grade a collected ModelOutput offline."""
-    task = model_output.task or {}
+    raw_task = model_output.task or {}
+    raw_meta = raw_task.get("metadata")
+    task: dict[str, Any] = (
+        {**raw_meta, **raw_task} if isinstance(raw_meta, dict) else raw_task
+    )
     context = model_output.context or {}
     response = model_output.response or ""
 

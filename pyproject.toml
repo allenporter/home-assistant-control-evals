@@ -9,8 +9,7 @@ description = "Control and tool-search evaluation datasets built on home-assista
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "home-assistant-datasets[eval]",
-    "pyyaml>=6.0",
+    "home-assistant-datasets[eval]>=0.4.0",
 ]
 
 [project.optional-dependencies]

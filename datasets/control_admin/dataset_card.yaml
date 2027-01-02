@@ -11,6 +11,32 @@ urls:
 config_entry_options:
   llm_hass_api:
     - homeassistant
+components:
+  - llm
+  - config
+  - automation
+  - scene
+  - script
+  - search
+  - logger
+  - system_log
+  - system_health
+  - repairs
+  - trace
+  - persistent_notification
+  - person
+  - zone
+  - blueprint
+  - diagnostics
+  - http
+  - lovelace
+  - network
+  - update
+  - webhook
+  - backup
+  - calendar
+  - vacuum
 observe_state: entity_state
+collect_path: control_evals/collector
 eval_path: evals/control_admin
 count: 1

@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import logging
-import pathlib
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
-import yaml
+from home_assistant_datasets.datasets.assist_eval_task import EvalTask
 from homeassistant.config_entries import ConfigEntry, ConfigEntryDisabler
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
@@ -20,7 +19,7 @@ from homeassistant.helpers import label_registry as lr
 __all__ = [
     "ControlTaskMetadata",
     "async_apply_world_seed",
-    "load_task_metadata",
+    "task_metadata_from_eval_task",
 ]
 
 _SEVERITY_MAP: dict[str, ir.IssueSeverity] = {
@@ -73,7 +72,7 @@ class ControlTaskMetadata:
         return result
 
 
-def _parse_response_groups(raw_groups: Any, source: pathlib.Path) -> list[list[str]]:
+def _parse_response_groups(raw_groups: Any, source: str) -> list[list[str]]:
     if raw_groups is None:
         return []
     if not isinstance(raw_groups, list):
@@ -90,61 +89,22 @@ def _parse_response_groups(raw_groups: Any, source: pathlib.Path) -> list[list[s
     return groups
 
 
-def load_task_metadata(record_path: pathlib.Path, sentence: str) -> ControlTaskMetadata:
-    """Load optional control-eval metadata for a specific sentence in a record YAML."""
-    raw = yaml.safe_load(record_path.read_text())
-    if not isinstance(raw, dict):
-        return ControlTaskMetadata()
-
-    record_slice = raw.get("task_slice")
-    record_seed = raw.get("world_seed") or {}
-
-    matches: list[dict[str, Any]] = []
-    for test_entry in raw.get("tests") or []:
-        if not isinstance(test_entry, dict):
-            continue
-        sentences = test_entry.get("sentences") or []
-        if sentence in sentences:
-            matches.append(test_entry)
-
-    if len(matches) > 1:
-        raise ValueError(
-            f"{record_path}: duplicate sentence {sentence!r} across multiple test blocks"
-        )
-    if not matches:
-        return ControlTaskMetadata(
-            task_slice=record_slice, world_seed=dict(record_seed)
-        )
-
-    test_entry = matches[0]
-    merged_seed = _merge_seeds(record_seed, test_entry.get("world_seed") or {})
+def task_metadata_from_eval_task(eval_task: EvalTask) -> ControlTaskMetadata:
+    """Build `ControlTaskMetadata` directly from `EvalTask.metadata`."""
+    raw = eval_task.metadata or {}
+    source = str(eval_task.record_source.record_path)
     return ControlTaskMetadata(
-        task_slice=test_entry.get("task_slice") or record_slice,
-        world_seed=merged_seed,
-        expect_tools=list(test_entry.get("expect_tools") or []),
-        expect_world_diff=dict(test_entry.get("expect_world_diff") or {}),
-        forbid_mutations=bool(test_entry.get("forbid_mutations", False)),
-        expect_response_any=list(test_entry.get("expect_response_any") or []),
-        expect_response_all=list(test_entry.get("expect_response_all") or []),
+        task_slice=raw.get("task_slice"),
+        world_seed=dict(raw.get("world_seed") or {}),
+        expect_tools=list(raw.get("expect_tools") or []),
+        expect_world_diff=dict(raw.get("expect_world_diff") or {}),
+        forbid_mutations=bool(raw.get("forbid_mutations", False)),
+        expect_response_any=list(raw.get("expect_response_any") or []),
+        expect_response_all=list(raw.get("expect_response_all") or []),
         expect_response_groups=_parse_response_groups(
-            test_entry.get("expect_response_groups"), record_path
+            raw.get("expect_response_groups"), source
         ),
     )
-
-
-def _merge_seeds(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
-    """Recursively merge two world_seed dicts, concatenating list entries."""
-    merged = dict(base)
-    for key, value in override.items():
-        if key in merged and isinstance(merged[key], list) and isinstance(value, list):
-            merged[key] = [*merged[key], *value]
-        elif (
-            key in merged and isinstance(merged[key], dict) and isinstance(value, dict)
-        ):
-            merged[key] = _merge_seeds(merged[key], value)
-        else:
-            merged[key] = value
-    return merged
 
 
 async def async_apply_world_seed(hass: HomeAssistant, seed: dict[str, Any]) -> None:

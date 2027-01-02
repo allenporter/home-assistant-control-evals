@@ -1,33 +1,42 @@
-"""Tests for Home Assistant admin tool-pool loading and trace telemetry."""
+"""Tests for Home Assistant admin tool-pool snapshot and trace telemetry."""
 
 from __future__ import annotations
 
+import pathlib
+
 import pytest
+from home_assistant_datasets.datasets.dataset_card import read_dataset_card
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import llm
+from homeassistant.setup import async_setup_component
 
 from control_evals.tool_pool import (
-    ADMIN_COMPONENTS,
     ToolPoolSnapshot,
     async_create_admin_context,
-    async_setup_admin_components,
     async_snapshot_tool_pool,
     extract_trace_telemetry,
 )
 
 
-async def test_setup_admin_components_and_tool_pool(hass: HomeAssistant) -> None:
-    """Full realistic admin component set registers a large homeassistant tool pool."""
-    loaded = await async_setup_admin_components(hass)
-    assert set(ADMIN_COMPONENTS).issubset(set(loaded))
+async def test_dataset_card_components_and_tool_pool(hass: HomeAssistant) -> None:
+    """DatasetCard.components registers a large homeassistant admin tool pool."""
+    card = read_dataset_card(pathlib.Path("datasets/control_admin"))
+    assert card.components
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "conversation", {})
+    for component in card.components:
+        assert await async_setup_component(hass, component, {}), (
+            f"Failed to set up component {component!r}"
+        )
+    await hass.async_block_till_done()
 
     _, admin_ctx = await async_create_admin_context(hass)
     snapshot = await async_snapshot_tool_pool(
         hass,
         [llm.LLM_API_HOME_ASSISTANT],
         context=admin_ctx,
-        loaded_components=loaded,
+        loaded_components=["homeassistant", *card.components],
     )
 
     assert snapshot.api_ids == ["homeassistant"]
@@ -45,7 +54,8 @@ async def test_setup_admin_components_and_tool_pool(hass: HomeAssistant) -> None
 
 async def test_homeassistant_api_requires_admin_context(hass: HomeAssistant) -> None:
     """Calling the homeassistant LLM API without an admin user raises Unauthorized."""
-    await async_setup_admin_components(hass, ("homeassistant", "llm", "config"))
+    for component in ("homeassistant", "llm", "config"):
+        assert await async_setup_component(hass, component, {})
 
     with pytest.raises(Unauthorized):
         await async_snapshot_tool_pool(
@@ -281,60 +291,4 @@ def test_extract_trace_telemetry_deduplicates_final_billing_chunk_input_bump() -
         "output_tokens": 20 + 20 + 73,
         "cache_ratio": round((15951 + 16497) / (17957 + 18437 + 18990), 3),
         "llm_requests": 3,
-    }
-
-
-async def test_admin_context_wrapper_composes_with_mocked_device_id() -> None:
-    """Admin context injection works with positional args and MagicMock-wrapped async_converse."""
-    from unittest.mock import MagicMock
-
-    from control_evals.collector.conftest import (
-        _wrap_async_converse_with_admin_context,
-    )
-
-    captured: list[dict] = []
-
-    async def fake_real_converse(
-        hass,
-        text,
-        conversation_id,
-        context,
-        language=None,
-        agent_id=None,
-        device_id=None,
-    ):
-        captured.append({"context": context, "device_id": device_id, "text": text})
-        return "ok"
-
-    # Simulate pytest_scrape's patch_device_id wrapping async_converse in a MagicMock
-    async def add_device_id(*args, **kwargs):
-        kwargs["device_id"] = "dev_123"
-        return await fake_real_converse(*args, **kwargs)
-
-    mocked_by_device_id = MagicMock(side_effect=add_device_id)
-    admin_ctx = Context(user_id="admin-user-1")
-    wrapped = _wrap_async_converse_with_admin_context(mocked_by_device_id, admin_ctx)
-
-    # Positional userless Context (args[3])
-    await wrapped("hass", "hello", None, Context())
-    # Keyword missing Context
-    await wrapped("hass", "world", None, context=None)
-    # Existing authenticated Context is preserved
-    custom_ctx = Context(user_id="custom-user")
-    await wrapped("hass", "keep", None, custom_ctx)
-
-    assert captured[0] == {
-        "context": admin_ctx,
-        "device_id": "dev_123",
-        "text": "hello",
-    }
-    assert captured[1] == {
-        "context": admin_ctx,
-        "device_id": "dev_123",
-        "text": "world",
-    }
-    assert captured[2] == {
-        "context": custom_ctx,
-        "device_id": "dev_123",
-        "text": "keep",
     }
