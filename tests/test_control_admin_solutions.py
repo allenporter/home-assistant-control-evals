@@ -8,11 +8,8 @@ offline grading passes with zero unintended mutations.
 
 from __future__ import annotations
 
-import functools
-import importlib
 import pathlib
 from collections.abc import AsyncGenerator, Awaitable, Callable
-from types import ModuleType
 from typing import Any
 from unittest.mock import mock_open, patch
 
@@ -48,43 +45,6 @@ from control_evals.yaml_config import init_isolated_config_dir
 
 DATASET_DIR = pathlib.Path("datasets/control_admin")
 FIXTURE_PATH = DATASET_DIR / "admin_home" / "_fixtures.yaml"
-
-# Base components imported by HA's service.py _base_components() to validate
-# services.yaml enum references; optional deps (aiohasupervisor, numpy) are not
-# installed in the eval venv, so skip unimportable unused components.
-_BASE_SERVICE_COMPONENTS = (
-    "ai_task",
-    "alarm_control_panel",
-    "assist_satellite",
-    "calendar",
-    "camera",
-    "climate",
-    "cover",
-    "fan",
-    "humidifier",
-    "light",
-    "lock",
-    "media_player",
-    "notify",
-    "remote",
-    "siren",
-    "todo",
-    "update",
-    "vacuum",
-    "water_heater",
-)
-
-
-@functools.cache
-def _importable_base_components() -> dict[str, ModuleType]:
-    modules: dict[str, ModuleType] = {}
-    for name in _BASE_SERVICE_COMPONENTS:
-        try:
-            modules[name] = importlib.import_module(f"homeassistant.components.{name}")
-        except ModuleNotFoundError:
-            continue
-    return modules
-
 
 SolutionFn = Callable[[llm.APIInstance], Awaitable[tuple[str, list[str]]]]
 
@@ -376,11 +336,7 @@ async def admin_home_env_fixture(
         )
         api = await llm.async_get_api(hass, llm.LLM_API_HOME_ASSISTANT, llm_ctx)
         assert len(api.tools) >= 90
-        with patch(
-            "homeassistant.helpers.service._base_components",
-            _importable_base_components,
-        ):
-            yield config_entry, api
+        yield config_entry, api
         await hass.config_entries.async_unload(config_entry.entry_id)
 
 

@@ -10,6 +10,11 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "home-assistant-datasets[eval]>=0.4.0",
+    # Needed by HA's service._base_components() when homeassistant__search_actions
+    # validates services.yaml enum references (assist_satellite->hassio, camera->stream).
+    "PyTurboJPEG",
+    "aiohasupervisor",
+    "numpy",
 ]
 
 [project.optional-dependencies]
