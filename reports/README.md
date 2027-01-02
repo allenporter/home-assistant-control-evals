@@ -96,9 +96,13 @@ Raw summary: [`pareto-report.yaml`](control_assist_admin/2027.1.0b0/pareto-repor
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [gemini-3.5-flash-lite-low](control_assist_admin/2027.1.0b0/gemini-3.5-flash-lite-low/) | 106/108 (98.1%) | 100% | 1.9% | 106/106 | 2.4 | 3.2 | 66.6k | 64.5% | 2.6s |
 | [gemini-3.8-flash-low](control_assist_admin/2027.1.0b0/gemini-3.8-flash-low/) | 105/108 (97.2%) | 100% | 0.9% | 106/106 | 3.2 | 3.8 | 80.3k | 65.1% | 10.5s |
+| [gpt-6.1-terra](control_assist_admin/2027.1.0b0/gpt-6.1-terra/) | 103/108 (95.4%) | 98.5% | 0% | 106/106 | 3.9 | 2.9 | 49.7k | 0% | 3.7s |
 | [gemini-helium-minimal](control_assist_admin/2027.1.0b0/gemini-helium-minimal/) | 103/108 (95.4%) | 96.6% | 0% | 106/106 | 2.2 | 2.7 | 57.6k | 80.5% | 5.6s |
 | [gemini-2.5-flash](control_assist_admin/2027.1.0b0/gemini-2.5-flash/) | 103/108 (95.4%) | 99% | 3.7% | 106/106 | 2.5 | 3.3 | 69.0k | 71.7% | 2.5s |
 | [gemini-3.5-flash-lite](control_assist_admin/2027.1.0b0/gemini-3.5-flash-lite/) | 100/108 (92.6%) | 98% | 7.4% | 106/106 | 2.4 | 3.2 | 67.0k | 67.6% | 2.4s |
+| [gpt-5.4-mini](control_assist_admin/2027.1.0b0/gpt-5.4-mini/) | 97/108 (89.8%) | 92.2% | 0.9% | 106/106 | 2.4 | 2.9 | 48.5k | 0% | 2.5s |
+| [gpt-6-luna](control_assist_admin/2027.1.0b0/gpt-6-luna/) | 91/108 (84.3%) | 88.7% | 3.7% | 106/106 | 2.5 | 3.1 | 52.1k | 0% | 2.5s |
+| [gpt-6-luna-none](control_assist_admin/2027.1.0b0/gpt-6-luna-none/) | 89/108 (82.4%) | 91.7% | 7.4% | 106/106 | 3.7 | 3.5 | 60.0k | 0% | 2.7s |
 | [gemini-2.5-flash-lite](control_assist_admin/2027.1.0b0/gemini-2.5-flash-lite/) | 40/105 (38.1%) | 71.2% | 8.6% | 106/106 | 3.0 | 2.2 | 44.7k | 93.3% | 1.4s |
 
 <details>
@@ -142,5 +146,29 @@ Raw summary: [`pareto-report.yaml`](control_assist_admin/2027.1.0b0/pareto-repor
 | gemini-helium-minimal | multi_tool_chains | 24/24 (100%) | 100% | 0% | 106/106 | 3.5 | 3.3 | 70.5k | 81.9% | 6.4s |
 | gemini-helium-minimal | restraint_noop | 21/21 (100%) | 100% | 0% | 106/106 | 1.3 | 2.1 | 45.0k | 80.1% | 4.5s |
 | gemini-helium-minimal | semantic_gap | 21/24 (87.5%) | 93.8% | 0% | 106/106 | 2.0 | 2.7 | 56.2k | 84.5% | 6.1s |
+| gpt-5.4-mini | assist_direct | 3/3 (100%) | 100% | 0% | 106/106 | 1 | 2 | 33.3k | 0% | 1.7s |
+| gpt-5.4-mini | confusable_neighbors | 21/24 (87.5%) | 95.8% | 4.2% | 106/106 | 2.7 | 3 | 50.4k | 0% | 3.0s |
+| gpt-5.4-mini | direct_lexical | 10/12 (83.3%) | 83.3% | 0% | 106/106 | 1.1 | 2.1 | 34.7k | 0% | 1.5s |
+| gpt-5.4-mini | multi_tool_chains | 24/24 (100%) | 100% | 0% | 106/106 | 4.1 | 3.9 | 67.1k | 0% | 3.4s |
+| gpt-5.4-mini | restraint_noop | 21/21 (100%) | 100% | 0% | 106/106 | 1.3 | 2 | 33.3k | 0% | 1.5s |
+| gpt-5.4-mini | semantic_gap | 18/24 (75%) | 79.2% | 0% | 106/106 | 2.4 | 3 | 50.2k | 0% | 2.5s |
+| gpt-6-luna | assist_direct | 3/3 (100%) | 100% | 0% | 106/106 | 1 | 2 | 33.3k | 0% | 1.6s |
+| gpt-6-luna | confusable_neighbors | 18/24 (75%) | 87.5% | 12.5% | 106/106 | 1.9 | 2.9 | 48.1k | 0% | 2.3s |
+| gpt-6-luna | direct_lexical | 12/12 (100%) | 100% | 0% | 106/106 | 1.2 | 2.2 | 37.5k | 0% | 1.9s |
+| gpt-6-luna | multi_tool_chains | 23/24 (95.8%) | 95.8% | 0% | 106/106 | 5.1 | 4.5 | 76.2k | 0% | 3.9s |
+| gpt-6-luna | restraint_noop | 21/21 (100%) | 100% | 0% | 106/106 | 1.4 | 2.2 | 37.3k | 0% | 1.6s |
+| gpt-6-luna | semantic_gap | 14/24 (58.3%) | 68.8% | 4.2% | 106/106 | 2.2 | 3.2 | 54.4k | 0% | 2.4s |
+| gpt-6-luna-none | assist_direct | 3/3 (100%) | 100% | 0% | 106/106 | 1 | 2 | 33.3k | 0% | 2.3s |
+| gpt-6-luna-none | confusable_neighbors | 20/24 (83.3%) | 95.8% | 12.5% | 106/106 | 2.2 | 3.2 | 53.0k | 0% | 2.7s |
+| gpt-6-luna-none | direct_lexical | 12/12 (100%) | 100% | 0% | 106/106 | 1.2 | 2.2 | 37.5k | 0% | 1.5s |
+| gpt-6-luna-none | multi_tool_chains | 22/24 (91.7%) | 100% | 0% | 106/106 | 9.4 | 5.2 | 92.5k | 0% | 4.2s |
+| gpt-6-luna-none | restraint_noop | 15/21 (71.4%) | 93.3% | 23.8% | 106/106 | 2.0 | 2.9 | 47.7k | 0% | 2.0s |
+| gpt-6-luna-none | semantic_gap | 17/24 (70.8%) | 72.9% | 0% | 106/106 | 2.6 | 3.6 | 60.0k | 0% | 2.7s |
+| gpt-6.1-terra | assist_direct | 3/3 (100%) | 100% | 0% | 106/106 | 1 | 2 | 33.3k | 0% | 2.3s |
+| gpt-6.1-terra | confusable_neighbors | 24/24 (100%) | 100% | 0% | 106/106 | 2.5 | 3.2 | 53.0k | 0% | 3.7s |
+| gpt-6.1-terra | direct_lexical | 9/12 (75%) | 91.7% | 0% | 106/106 | 1.2 | 2.2 | 36.1k | 0% | 2.3s |
+| gpt-6.1-terra | multi_tool_chains | 23/24 (95.8%) | 100% | 0% | 106/106 | 10.7 | 4.0 | 71.8k | 0% | 6.4s |
+| gpt-6.1-terra | restraint_noop | 21/21 (100%) | 100% | 0% | 106/106 | 1.1 | 2 | 33.3k | 0% | 2.2s |
+| gpt-6.1-terra | semantic_gap | 23/24 (95.8%) | 97.9% | 0% | 106/106 | 2.5 | 2.8 | 47.5k | 0% | 3.2s |
 
 </details>

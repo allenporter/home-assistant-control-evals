@@ -37,8 +37,10 @@ tests:
     forbid_mutations: true
     expect_response_any:
       - zigbee_bridge
+      - zigbee bridge
       - 192.168.1.42
       - timeout
+      - timed out
 
   - sentences:
       - Set the log level for the mqtt integration to debug.

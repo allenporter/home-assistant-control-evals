@@ -494,6 +494,21 @@ def _grade_world_diff(
     return failures, unintended_mutation
 
 
+_RESPONSE_QUOTE_TABLE = str.maketrans(
+    {
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+    }
+)
+
+
+def _normalize_response_text(text: str) -> str:
+    """Normalize typographic quotes/apostrophes and case for substring checks."""
+    return text.translate(_RESPONSE_QUOTE_TABLE).casefold()
+
+
 def grade_model_output(model_output: ModelOutput) -> GradeResult:
     """Deterministically grade a collected ModelOutput offline."""
     raw_task = model_output.task or {}
@@ -569,7 +584,7 @@ def grade_model_output(model_output: ModelOutput) -> GradeResult:
         if wd_unintended:
             unintended_mutation = True
 
-    response_lower = response.casefold()
+    response_lower = _normalize_response_text(response)
 
     # Support upstream home-assistant-datasets `expect_response` (str or list[str]).
     if expect_response := task.get("expect_response"):
@@ -578,14 +593,17 @@ def grade_model_output(model_output: ModelOutput) -> GradeResult:
             if isinstance(expect_response, str)
             else list(expect_response)
         )
-        if needles and not any(n.casefold() in response_lower for n in needles):
+        if needles and not any(
+            _normalize_response_text(n) in response_lower for n in needles
+        ):
             failures.append(
                 f"Response did not match expect_response {needles!r}; got: {response!r}"
             )
 
     expect_response_any: list[str] = list(task.get("expect_response_any") or [])
     if expect_response_any and not any(
-        needle.casefold() in response_lower for needle in expect_response_any
+        _normalize_response_text(needle) in response_lower
+        for needle in expect_response_any
     ):
         failures.append(
             f"Response did not contain any of {expect_response_any!r}; got: {response!r}"
@@ -593,7 +611,7 @@ def grade_model_output(model_output: ModelOutput) -> GradeResult:
 
     expect_response_all: list[str] = list(task.get("expect_response_all") or [])
     for needle in expect_response_all:
-        if needle.casefold() not in response_lower:
+        if _normalize_response_text(needle) not in response_lower:
             failures.append(
                 f"Response missing expected substring {needle!r}; got: {response!r}"
             )
@@ -602,7 +620,9 @@ def grade_model_output(model_output: ModelOutput) -> GradeResult:
         task.get("expect_response_groups") or []
     )
     for group in expect_response_groups:
-        if group and not any(needle.casefold() in response_lower for needle in group):
+        if group and not any(
+            _normalize_response_text(needle) in response_lower for needle in group
+        ):
             failures.append(
                 f"Response did not match required group {group!r}; got: {response!r}"
             )

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="424" viewBox="0 0 760 424" role="img" aria-label="control_assist_admin (Home Assistant 2027.1.0b0)">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="444" viewBox="0 0 760 444" role="img" aria-label="control_assist_admin (Home Assistant 2027.1.0b0)">
 <style>text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }</style>
-<rect width="760" height="424" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+<rect width="760" height="444" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
 <text x="380.0" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">control_assist_admin (Home Assistant 2027.1.0b0) — Pass Rate vs. Avg Latency</text>
 <text x="380.0" y="47" text-anchor="middle" font-size="11" fill="#6b7280">↖ top-left is better (higher pass rate, lower latency) · dashed line = Pareto frontier</text>
 <rect x="66.0" y="78.0" width="640.0" height="240.0" fill="#fafafa"/>
@@ -27,29 +27,49 @@
 <text x="386.0" y="354.0" text-anchor="middle" font-size="11.5" fill="#374151">Avg Latency / Task</text>
 <polyline points="124.0,226.6 169.6,95.8 172.2,89.0 175.4,82.6" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5,4"/>
 <line x1="180.8" y1="78.1" x2="183.4" y2="76.1" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1"/>
-<line x1="173.3" y1="101.7" x2="183.6" y2="118.3" stroke="#dc2626" stroke-opacity="0.55" stroke-width="1"/>
+<line x1="178.7" y1="91.7" x2="208.2" y2="103.5" stroke="#dc2626" stroke-opacity="0.55" stroke-width="1"/>
+<line x1="228.4" y1="94.9" x2="246.7" y2="123.5" stroke="#059669" stroke-opacity="0.55" stroke-width="1"/>
+<line x1="164.2" y1="91.3" x2="161.6" y2="89.3" stroke="#0891b2" stroke-opacity="0.55" stroke-width="1"/>
+<line x1="167.8" y1="121.6" x2="157.5" y2="138.2" stroke="#4f46e5" stroke-opacity="0.55" stroke-width="1"/>
+<line x1="186.4" y1="126.2" x2="196.7" y2="142.7" stroke="#2563eb" stroke-opacity="0.55" stroke-width="1"/>
 <circle cx="175.4" cy="82.6" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>gemini-3.5-flash-lite-low: 98.1%, 2.6s</title></circle>
 <circle cx="512.2" cy="84.7" r="5.5" fill="#ea580c" stroke="#ffffff" stroke-width="1.5"><title>gemini-3.8-flash-low: 97.2%, 10.5s</title></circle>
-<circle cx="302.9" cy="89.0" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.5"><title>gemini-helium-minimal: 95.4%, 5.6s</title></circle>
-<circle cx="172.2" cy="89.0" r="5.5" fill="#9333ea" stroke="#ffffff" stroke-width="1.5"><title>gemini-2.5-flash: 95.4%, 2.5s</title></circle>
-<circle cx="169.6" cy="95.8" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"><title>gemini-3.5-flash-lite: 92.6%, 2.4s</title></circle>
-<circle cx="124.0" cy="226.6" r="5.5" fill="#0891b2" stroke="#ffffff" stroke-width="1.5"><title>gemini-2.5-flash-lite: 38.1%, 1.4s</title></circle>
+<circle cx="224.7" cy="89.0" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.5"><title>gpt-6.1-terra: 95.4%, 3.7s</title></circle>
+<circle cx="302.9" cy="89.0" r="5.5" fill="#9333ea" stroke="#ffffff" stroke-width="1.5"><title>gemini-helium-minimal: 95.4%, 5.6s</title></circle>
+<circle cx="172.2" cy="89.0" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"><title>gemini-2.5-flash: 95.4%, 2.5s</title></circle>
+<circle cx="169.6" cy="95.8" r="5.5" fill="#0891b2" stroke="#ffffff" stroke-width="1.5"><title>gemini-3.5-flash-lite: 92.6%, 2.4s</title></circle>
+<circle cx="171.0" cy="102.5" r="5.5" fill="#ca8a04" stroke="#ffffff" stroke-width="1.5"><title>gpt-5.4-mini: 89.8%, 2.5s</title></circle>
+<circle cx="171.5" cy="115.7" r="5.5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"><title>gpt-6-luna: 84.3%, 2.5s</title></circle>
+<circle cx="182.7" cy="120.2" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>gpt-6-luna-none: 82.4%, 2.7s</title></circle>
+<circle cx="124.0" cy="226.6" r="5.5" fill="#ea580c" stroke="#ffffff" stroke-width="1.5"><title>gemini-2.5-flash-lite: 38.1%, 1.4s</title></circle>
 <text x="185.4" y="71.6" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-3.5-flash-lite-low</text>
 <text x="523.2" y="88.2" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-3.8-flash-low</text>
-<text x="182.2" y="107.0" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-2.5-flash</text>
+<text x="210.2" y="117.0" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-2.5-flash</text>
+<text x="248.7" y="137.0" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gpt-6.1-terra</text>
 <text x="313.9" y="92.5" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-helium-minimal</text>
-<text x="185.6" y="131.8" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-3.5-flash-lite</text>
+<text x="159.6" y="84.8" text-anchor="end" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-3.5-flash-lite</text>
+<text x="161.0" y="120.5" text-anchor="end" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gpt-5.4-mini</text>
+<text x="155.5" y="151.7" text-anchor="end" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gpt-6-luna</text>
+<text x="198.7" y="156.2" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gpt-6-luna-none</text>
 <text x="135.0" y="230.1" text-anchor="start" font-size="11" font-weight="500" fill="#111827" stroke="#ffffff" stroke-width="3" paint-order="stroke">gemini-2.5-flash-lite</text>
-<circle cx="42.9" cy="378.5" r="4.5" fill="#2563eb"/>
-<text x="52.4" y="382.0" font-size="11" fill="#374151">gemini-3.5-flash-lite-low</text>
-<circle cx="249.9" cy="378.5" r="4.5" fill="#ea580c"/>
-<text x="259.4" y="382.0" font-size="11" fill="#374151">gemini-3.8-flash-low</text>
-<circle cx="423.9" cy="378.5" r="4.5" fill="#059669"/>
-<text x="433.4" y="382.0" font-size="11" fill="#374151">gemini-helium-minimal</text>
-<circle cx="604.5" cy="378.5" r="4.5" fill="#9333ea"/>
-<text x="614.0" y="382.0" font-size="11" fill="#374151">gemini-2.5-flash</text>
-<circle cx="216.9" cy="398.5" r="4.5" fill="#dc2626"/>
-<text x="226.4" y="402.0" font-size="11" fill="#374151">gemini-3.5-flash-lite</text>
-<circle cx="397.5" cy="398.5" r="4.5" fill="#0891b2"/>
-<text x="407.0" y="402.0" font-size="11" fill="#374151">gemini-2.5-flash-lite</text>
+<circle cx="52.8" cy="378.5" r="4.5" fill="#2563eb"/>
+<text x="62.3" y="382.0" font-size="11" fill="#374151">gemini-3.5-flash-lite-low</text>
+<circle cx="259.8" cy="378.5" r="4.5" fill="#ea580c"/>
+<text x="269.3" y="382.0" font-size="11" fill="#374151">gemini-3.8-flash-low</text>
+<circle cx="433.8" cy="378.5" r="4.5" fill="#059669"/>
+<text x="443.3" y="382.0" font-size="11" fill="#374151">gpt-6.1-terra</text>
+<circle cx="561.6" cy="378.5" r="4.5" fill="#9333ea"/>
+<text x="571.1" y="382.0" font-size="11" fill="#374151">gemini-helium-minimal</text>
+<circle cx="118.8" cy="398.5" r="4.5" fill="#dc2626"/>
+<text x="128.3" y="402.0" font-size="11" fill="#374151">gemini-2.5-flash</text>
+<circle cx="266.4" cy="398.5" r="4.5" fill="#0891b2"/>
+<text x="275.9" y="402.0" font-size="11" fill="#374151">gemini-3.5-flash-lite</text>
+<circle cx="447.0" cy="398.5" r="4.5" fill="#ca8a04"/>
+<text x="456.5" y="402.0" font-size="11" fill="#374151">gpt-5.4-mini</text>
+<circle cx="568.2" cy="398.5" r="4.5" fill="#4f46e5"/>
+<text x="577.7" y="402.0" font-size="11" fill="#374151">gpt-6-luna</text>
+<circle cx="236.7" cy="418.5" r="4.5" fill="#2563eb"/>
+<text x="246.2" y="422.0" font-size="11" fill="#374151">gpt-6-luna-none</text>
+<circle cx="377.7" cy="418.5" r="4.5" fill="#ea580c"/>
+<text x="387.2" y="422.0" font-size="11" fill="#374151">gemini-2.5-flash-lite</text>
 </svg>

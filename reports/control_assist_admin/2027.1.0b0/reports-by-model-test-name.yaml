@@ -29,4 +29,24 @@
   confidence_interval: 4.0%
   good: 103
   total: 108
+- model_id-task_name: gpt-5.4-mini-control_admin-test_control_admin_outcome
+  good_percent: 89.8%
+  confidence_interval: 5.7%
+  good: 97
+  total: 108
+- model_id-task_name: gpt-6-luna-control_admin-test_control_admin_outcome
+  good_percent: 84.3%
+  confidence_interval: 6.9%
+  good: 91
+  total: 108
+- model_id-task_name: gpt-6-luna-none-control_admin-test_control_admin_outcome
+  good_percent: 82.4%
+  confidence_interval: 7.2%
+  good: 89
+  total: 108
+- model_id-task_name: gpt-6.1-terra-control_admin-test_control_admin_outcome
+  good_percent: 95.4%
+  confidence_interval: 4.0%
+  good: 103
+  total: 108
 

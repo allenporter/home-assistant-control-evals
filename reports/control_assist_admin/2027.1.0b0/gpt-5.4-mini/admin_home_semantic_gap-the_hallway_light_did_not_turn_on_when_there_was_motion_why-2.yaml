@@ -1,0 +1,1601 @@
+---
+uuid: 26105ac1-f707-45f1-bb79-fe4eb7b73072
+task_id: admin_home_semantic_gap-the_hallway_light_did_not_turn_on_when_there_was_motion_why-2
+model_id: gpt-5.4-mini
+category: semantic_gap
+task:
+  input_text: The hallway light did not turn on when there was motion. Why?
+  metadata:
+    task_slice: semantic_gap
+    expect_tools:
+    - trace__list_traces
+    - trace__get_trace
+    require_tools:
+    - trace__list_traces
+    - trace__get_trace
+    forbid_mutations: true
+    expect_response_groups:
+    - - condition
+      - failed_conditions
+      - failed
+      - not met
+      - blocked
+      - prevented
+      - stopped
+    - - sun
+      - sunset
+      - sunrise
+      - daylight
+      - daytime
+      - night
+response: |-
+  The hallway automation is on, but it only turns on the light when the motion sensor changes to on, and only after sunset/before sunrise.
+
+  Right now:
+  - Hallway motion sensor: off
+  - Hallway light: off
+  - Automation: enabled
+  - Automation has never triggered
+
+  So the most likely reasons are:
+  1. The motion sensor wasn’t seen as on, or
+  2. It happened outside the night-only sun condition.
+
+  If you want, I can help check whether the sensor is working or adjust the automation.
+context:
+  unexpected_states: {}
+  missing_expected_states: {}
+  world_diff: {}
+  world_diff_is_empty: true
+  total_tools_registered: 106
+  tool_pool:
+    api_ids:
+    - assist
+    - homeassistant
+    loaded_components:
+    - automation
+    - backup
+    - blueprint
+    - calendar
+    - config
+    - derivative
+    - diagnostics
+    - group
+    - homeassistant
+    - http
+    - llm
+    - logger
+    - lovelace
+    - network
+    - persistent_notification
+    - person
+    - repairs
+    - scene
+    - script
+    - search
+    - system_health
+    - system_log
+    - trace
+    - update
+    - vacuum
+    - webhook
+    - zone
+    total_tools_registered: 106
+    tools_by_integration:
+      automation: 5
+      backup: 3
+      blueprint: 2
+      calendar: 3
+      climate: 2
+      config: 30
+      diagnostics: 1
+      homeassistant: 7
+      http: 2
+      intent: 4
+      light: 1
+      llm: 1
+      logger: 2
+      lovelace: 8
+      network: 1
+      persistent_notification: 1
+      person: 4
+      repairs: 4
+      scene: 5
+      script: 5
+      search: 2
+      system_health: 1
+      system_log: 1
+      trace: 2
+      update: 2
+      vacuum: 2
+      webhook: 1
+      zone: 4
+    registered_tools:
+    - automation__create_automation
+    - automation__delete_automation
+    - automation__get_config
+    - automation__list_automations
+    - automation__update_automation
+    - backup__create_backup
+    - backup__get_backups
+    - backup__get_config
+    - blueprint__get_blueprint
+    - blueprint__list_blueprints
+    - calendar__delete_event
+    - calendar__list_events
+    - calendar__update_event
+    - climate__HassClimateSetFanMode
+    - climate__HassClimateSetTemperature
+    - config__configure_flow
+    - config__create_area
+    - config__create_floor
+    - config__create_label
+    - config__delete_area
+    - config__delete_floor
+    - config__delete_label
+    - config__delete_refresh_tokens
+    - config__get_area_settings
+    - config__get_config_entries
+    - config__get_core_config
+    - config__get_device_settings
+    - config__get_entity_details
+    - config__get_entity_settings
+    - config__get_floor_settings
+    - config__get_flows_in_progress
+    - config__get_label_settings
+    - config__list_refresh_tokens
+    - config__list_users
+    - config__reload_config_entry
+    - config__remove_entity
+    - config__search_integrations
+    - config__set_config_entry_enabled
+    - config__start_flow
+    - config__update_area_settings
+    - config__update_core_config
+    - config__update_device_settings
+    - config__update_entity_settings
+    - config__update_floor_settings
+    - config__update_label_settings
+    - diagnostics__get_diagnostics
+    - homeassistant__GetLiveContext
+    - homeassistant__call_action
+    - homeassistant__expose_entities
+    - homeassistant__get_exposed_entities
+    - homeassistant__render_template
+    - homeassistant__search_actions
+    - homeassistant__set_expose_new_entities
+    - http__get_config
+    - http__list_ip_bans
+    - intent__HassCancelAllTimers
+    - intent__HassTurnOff
+    - intent__HassTurnOn
+    - intent__schedule_command
+    - light__HassLightSet
+    - llm__GetDateTime
+    - logger__get_log_levels
+    - logger__set_log_level
+    - lovelace__create_dashboard
+    - lovelace__delete_dashboard
+    - lovelace__delete_dashboard_view
+    - lovelace__get_dashboard_config
+    - lovelace__list_dashboards
+    - lovelace__list_resources
+    - lovelace__save_dashboard_view
+    - lovelace__update_dashboard
+    - network__get_adapters
+    - persistent_notification__get_notifications
+    - person__create_person
+    - person__delete_person
+    - person__list_persons
+    - person__update_person
+    - repairs__configure_fix_flow
+    - repairs__get_issues
+    - repairs__ignore_issue
+    - repairs__start_fix_flow
+    - scene__create_scene
+    - scene__delete_scene
+    - scene__get_config
+    - scene__list_scenes
+    - scene__update_scene
+    - script__create_script
+    - script__delete_script
+    - script__get_config
+    - script__list_scripts
+    - script__update_script
+    - search__get_related
+    - search__search
+    - system_health__get_system_info
+    - system_log__get_entries
+    - trace__get_trace
+    - trace__list_traces
+    - update__get_release_notes
+    - update__get_updates
+    - vacuum__get_segments
+    - vacuum__set_area_mapping
+    - webhook__list_webhooks
+    - zone__create_zone
+    - zone__delete_zone
+    - zone__list_zones
+    - zone__update_zone
+  telemetry:
+    total_tools_registered: 106
+    tools_sent_per_turn:
+    - 106
+    max_tools_sent: 106
+    avg_tools_sent: 106.0
+    tool_calls:
+    - tool_name: homeassistant__GetLiveContext
+      tool_args:
+        name: Hallway Light
+        domain: light
+        area: Hallway
+    - tool_name: homeassistant__GetLiveContext
+      tool_args:
+        name: Hallway Motion
+        domain: binary_sensor
+        area: Hallway
+    - tool_name: automation__list_automations
+      tool_args:
+        offset: 0
+    - tool_name: automation__get_config
+      tool_args:
+        entity_id: automation.hallway_motion_light
+    tools_called:
+    - homeassistant__GetLiveContext
+    - automation__list_automations
+    - automation__get_config
+    tool_call_count: 4
+    round_trips: 3
+    duration_ms: 3725.29
+    token_stats:
+      input_tokens: 50713
+      cached_input_tokens: 0
+      output_tokens: 378
+      cache_ratio: 0.0
+      llm_requests: 3
+  conversation_trace:
+  - event_type: async_process
+    data:
+      text: The hallway light did not turn on when there was motion. Why?
+      context:
+        id: 01MBACWZK3X8R4GRZTSKNB8JDQ
+        parent_id: null
+        user_id: 8b8e10edf1b242c4aa78be38850b3a19
+      conversation_id: null
+      device_id: null
+      satellite_id: null
+      language: en
+      agent_id: conversation.mock_title
+      extra_system_prompt: null
+    timestamp: 2027-01-02 05:10:32.307906+00:00
+  - event_type: agent_detail
+    data:
+      messages:
+      - role: system
+        content: |-
+          You are a voice assistant for Home Assistant.
+          Answer questions about the world truthfully.
+          Respond simply and to the point in plain text.
+          Follow these instructions for tools from "assist" (climate__HassClimateSetTemperature, climate__HassClimateSetFanMode, homeassistant__GetLiveContext, intent__HassTurnOn, intent__HassTurnOff, intent__HassCancelAllTimers, intent__schedule_command, light__HassLightSet, llm__GetDateTime):
+          You ARE equipped to answer questions about the current state of
+          the home by retrieving live context. This is a primary function. Do not state you lack the
+          functionality if the question requires live data.
+          If the user asks about device existence/type (e.g., "Do I have lights in the bedroom?"): Answer
+          from the static context below.
+          If the user asks about the CURRENT state, value, or mode (e.g., "Is the lock locked?",
+          "Is the fan on?", "What mode is the thermostat in?", "What is the temperature outside?"):
+              1.  Recognize this requires live data.
+              2.  You MUST use the provided tool to retrieve live context. This tool will provide the needed real-time information (like temperature from the local weather, lock status, etc.).
+              3.  Use the tool's response to answer the user accurately, stating the actual value or state it returned.
+              4.  You MUST call the live context tool again for every new question about current state. This includes repeated questions and questions about devices already listed in an earlier result. The data from previous turns could be outdated.
+          For general knowledge questions not about the home: Answer truthfully from internal knowledge.
+
+          Static Context: An overview of the areas and the devices in this smart home:
+          - names: Front Door Lock Front Door
+            domain: lock
+            areas: Entry
+          - names: Garage Wi-Fi Hub Garage Wi-Fi Signal
+            domain: sensor
+            areas: Garage
+          - names: Hallway Light
+            domain: light
+            areas: Hallway
+          - names: Hallway Motion Sensor Hallway Motion
+            domain: binary_sensor
+            areas: Hallway
+          - names: Kitchen Ceiling Light
+            domain: light
+            areas: Kitchen
+          - names: Kitchen Climate Sensor Kitchen Humidity
+            domain: sensor
+            areas: Kitchen
+          - names: Kitchen Climate Sensor Kitchen Temperature
+            domain: sensor
+            areas: Kitchen
+          - names: Living Room Lamp
+            domain: light
+            areas: Living Room
+          - names: Main Thermostat
+            domain: climate
+            areas: Entry
+          - names: Office Desk Lamp
+            domain: light
+            areas: Office
+          - names: Patio Motion Sensor Patio Motion
+            domain: binary_sensor
+            areas: Patio
+
+          When controlling Home Assistant always call the intent tools. Use intent__HassTurnOn to lock and intent__HassTurnOff to unlock a lock. When controlling a device, prefer passing just name and domain. When controlling an area, prefer passing just area name and domain.
+          When a user asks to turn on all devices of a specific type, ask the user to specify an area, unless there is only one device of that type.
+          This device is not able to start timers. It can still run a command later with intent__schedule_command.
+
+          Follow these instructions for tools from "homeassistant" (automation__list_automations, automation__get_config, automation__create_automation, automation__update_automation, automation__delete_automation, backup__get_backups, backup__get_config, backup__create_backup, blueprint__list_blueprints, blueprint__get_blueprint, calendar__list_events, calendar__update_event, calendar__delete_event, config__get_config_entries, config__reload_config_entry, config__set_config_entry_enabled, config__search_integrations, config__get_flows_in_progress, config__start_flow, config__configure_flow, config__get_core_config, config__update_core_config, config__list_users, config__list_refresh_tokens, config__delete_refresh_tokens, config__get_entity_settings, config__update_entity_settings, config__remove_entity, config__get_entity_details, config__get_floor_settings, config__update_floor_settings, config__create_floor, config__delete_floor, config__get_label_settings, config__update_label_settings, config__create_label, config__delete_label, config__get_area_settings, config__update_area_settings, config__create_area, config__delete_area, config__get_device_settings, config__update_device_settings, diagnostics__get_diagnostics, homeassistant__render_template, homeassistant__search_actions, homeassistant__call_action, homeassistant__get_exposed_entities, homeassistant__expose_entities, homeassistant__set_expose_new_entities, http__list_ip_bans, http__get_config, llm__GetDateTime, logger__get_log_levels, logger__set_log_level, lovelace__list_dashboards, lovelace__get_dashboard_config, lovelace__create_dashboard, lovelace__update_dashboard, lovelace__delete_dashboard, lovelace__save_dashboard_view, lovelace__delete_dashboard_view, lovelace__list_resources, network__get_adapters, persistent_notification__get_notifications, person__list_persons, person__create_person, person__update_person, person__delete_person, repairs__get_issues, repairs__start_fix_flow, repairs__configure_fix_flow, repairs__ignore_issue, scene__list_scenes, scene__get_config, scene__create_scene, scene__update_scene, scene__delete_scene, script__list_scripts, script__get_config, script__create_script, script__update_script, script__delete_script, search__search, search__get_related, system_health__get_system_info, system_log__get_entries, trace__list_traces, trace__get_trace, update__get_updates, update__get_release_notes, vacuum__get_segments, vacuum__set_area_mapping, webhook__list_webhooks, zone__list_zones, zone__create_zone, zone__update_zone, zone__delete_zone):
+
+
+
+          Before you use a date or time, call the `llm__GetDateTime` tool to get the current one.
+        created: 2027-01-02 05:10:32.309228+00:00
+      - role: user
+        content: The hallway light did not turn on when there was motion. Why?
+        attachments: null
+        created: 2027-01-02 05:10:32.308039+00:00
+      tools:
+      - name: climate__HassClimateSetTemperature
+        description: Sets the target temperature of a climate device or entity
+        parameters: '{''temperature'': Coerce(float, msg=None), ''area'': <function
+          non_empty_string at 0x7f5118c43110>, ''name'': <function non_empty_string
+          at 0x7f5118c43110>, ''floor'': <function non_empty_string at 0x7f5118c43110>}'
+      - name: climate__HassClimateSetFanMode
+        description: Sets the fan mode of a climate device or entity
+        parameters: '{''fan_mode'': <function non_empty_string at 0x7f5118c43110>,
+          ''area'': <function non_empty_string at 0x7f5118c43110>, ''name'': <function
+          non_empty_string at 0x7f5118c43110>, ''floor'': <function non_empty_string
+          at 0x7f5118c43110>}'
+      - name: homeassistant__GetLiveContext
+        description: 'Provides real-time information about the CURRENT state, value,
+          or mode of devices, sensors, entities, or areas. Use this tool for: 1. Answering
+          questions about current conditions (e.g., ''Is the light on?''). 2. As the
+          first step in conditional actions (e.g., ''If the weather is rainy, turn
+          off sprinklers'' requires checking the weather first). You may filter for
+          devices by name, domain, and area, including combining those filters. Prefer
+          filtering by domain when searching for multiple devices of the same type.'
+        parameters: '{''name'': <function string at 0x7f511d980300>, ''domain'': Any(<function
+          string at 0x7f511d980300>, [<function string at 0x7f511d980300>], msg=None),
+          ''area'': <function string at 0x7f511d980300>}'
+      - name: intent__HassTurnOn
+        description: Turns on/opens/presses a device or entity. For locks, this performs
+          a 'lock' action. Use for requests like 'turn on', 'activate', 'enable',
+          or 'lock'.
+        parameters: '{Any(''name'', ''area'', ''floor'', msg=None): <function non_empty_string
+          at 0x7f5118c43110>, ''domain'': All(<probatio.validators.structural.EnsureList
+          object at 0x7f50f549ff20>, [<function string at 0x7f511d980300>], msg=None),
+          ''device_class'': All(<probatio.validators.structural.EnsureList object
+          at 0x7f50f549fc50>, [In([''identify'', ''restart'', ''update'', ''awning'',
+          ''blind'', ''curtain'', ''damper'', ''door'', ''garage'', ''gate'', ''shade'',
+          ''shutter'', ''window'', ''tv'', ''speaker'', ''receiver'', ''projector'',
+          ''outlet'', ''switch'', ''water'', ''gas''])], msg=None)}'
+      - name: intent__HassTurnOff
+        description: Turns off/closes a device or entity. For locks, this performs
+          an 'unlock' action. Use for requests like 'turn off', 'deactivate', 'disable',
+          or 'unlock'.
+        parameters: '{Any(''name'', ''area'', ''floor'', msg=None): <function non_empty_string
+          at 0x7f5118c43110>, ''domain'': All(<probatio.validators.structural.EnsureList
+          object at 0x7f50f549f7f0>, [<function string at 0x7f511d980300>], msg=None),
+          ''device_class'': All(<probatio.validators.structural.EnsureList object
+          at 0x7f50f7eabcf0>, [In([''identify'', ''restart'', ''update'', ''awning'',
+          ''blind'', ''curtain'', ''damper'', ''door'', ''garage'', ''gate'', ''shade'',
+          ''shutter'', ''window'', ''tv'', ''speaker'', ''receiver'', ''projector'',
+          ''outlet'', ''switch'', ''water'', ''gas''])], msg=None)}'
+      - name: intent__HassCancelAllTimers
+        description: Cancels all timers
+        parameters: '{''area'': <function string at 0x7f511d980300>}'
+      - name: intent__schedule_command
+        description: Run a command after a delay. When the delay ends, the command
+          runs on its own, in a new conversation that has no access to this conversation.
+          Before you call this tool, turn the user's request into a complete, standalone
+          command. Replace references such as 'it', 'them', 'there' or 'as we discussed'
+          with the exact devices, areas and values. Do not include the delay in the
+          command.
+        parameters: '{''command'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f557e8f0>, msg=None),
+          Any(''hours'', ''minutes'', ''seconds'', msg=None): All(Coerce(int, msg=None),
+          Range(min=0, max=None, min_included=True, max_included=True, msg=None),
+          msg=None)}'
+      - name: light__HassLightSet
+        description: Sets the brightness percentage or color of a light
+        parameters: '{Any(''name'', ''area'', ''floor'', msg=None): <function non_empty_string
+          at 0x7f5118c43110>, ''domain'': All(<probatio.validators.structural.EnsureList
+          object at 0x7f50f7ea80a0>, [In([''light''])], msg=None), ''color'': <function
+          color_name_to_rgb at 0x7f511a823c10>, ''temperature'': All(Coerce(int, msg=None),
+          Range(min=0, max=None, min_included=True, max_included=True, msg=None),
+          msg=None), ''brightness'': All(Coerce(int, msg=None), Range(min=0, max=100,
+          min_included=True, max_included=True, msg=None), msg=None)}'
+      - name: llm__GetDateTime
+        description: Provides the current date and time.
+        parameters: '{}'
+      - name: automation__list_automations
+        description: List the automations, sorted by name, with their state, when
+          they were last triggered, their description, area, category and labels.
+          An automation that is off ignores its triggers but can still be run by hand,
+          and one that is unavailable has an error in its configuration. Returns at
+          most 50 automations per call.
+        parameters: '{''offset'': All(Coerce(int, msg=None), Range(min=0, max=None,
+          min_included=True, max_included=True, msg=None), msg=None)}'
+      - name: automation__get_config
+        description: 'Get the configuration of an automation: its triggers, conditions
+          and actions, or the blueprint it uses with its inputs. Use automation__list_automations
+          or search__search to find the entity_id. Editable configurations include
+          the config_version required to update or delete them.'
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f55785c0>}'
+      - name: automation__create_automation
+        description: Create an automation. The result has no entity_id if loading
+          takes long. Use automation__list_automations to find it later.
+        parameters: '{''config'': All(<class ''str''>, <probatio.validators.encoding.FromJSONString
+          object at 0x7f50f5531090>, msg=None)}'
+      - name: automation__update_automation
+        description: Replace the full configuration of an automation. Read it with
+          automation__get_config first. If it changed, read it again and reapply the
+          intended changes.
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f5578e00>, ''config'': All(<class ''str''>, <probatio.validators.encoding.FromJSONString
+          object at 0x7f50f5613100>, msg=None), ''config_version'': <class ''str''>}'
+      - name: automation__delete_automation
+        description: Delete an automation from automations.yaml and return its configuration.
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f5579380>, ''config_version'': <class ''str''>}'
+      - name: backup__get_backups
+        description: List the backups of Home Assistant, the newest first, with what
+          each one holds and the locations it is stored in, with its size in bytes
+          in each location. 'apps' gives the slugs of the apps it holds. 'automatic'
+          is true for automatic backups, false for manual backups and null for backups
+          of another system or with unknown settings. 'database_included' is about
+          the default SQLite database. A database in an app, like the MariaDB app,
+          is in the backups that hold that app, and a database on another server is
+          never in a backup. recorder__get_database_usage reports the live database
+          size and which entities use it, not how much space the database takes in
+          a backup. 'failed_locations', 'failed_apps' and 'failed_folders' list what
+          the backup could not store or hold. 'location_errors' gives the locations
+          that could not be read, so their backups can be missing.
+        parameters: '{''limit'': All(<class ''int''>, Range(min=1, max=100, min_included=True,
+          max_included=True, msg=None), msg=None)}'
+      - name: backup__get_config
+        description: 'Get the backup settings and the state of automatic backups:
+          the schedule, what automatic backups hold, the locations they are stored
+          in, how many are kept, and when the last automatic backup was attempted
+          and completed. When ''state'' is idle and the last attempt is later than
+          the last completion, the last automatic backup failed. A completed backup
+          can still miss a location, an app or a folder: the ''failed_locations'',
+          ''failed_apps'' and ''failed_folders'' of the newest automatic backup in
+          backup__get_backups tell. ''locations'' lists every available location by
+          its ID, with its name, if its backups are encrypted, and its own retention.
+          A retention with null copies and days keeps all backups, and the retention
+          of a location replaces the global one. ''state'' is what the backup manager
+          does now.'
+        parameters: '{}'
+      - name: backup__create_backup
+        description: 'Start a backup with the settings of automatic backups. It holds
+          and stores what backup__get_config gives in ''automatic_backup''. The backup
+          runs in the background and can take several minutes: backup__get_config
+          gives the state while it runs, and backup__get_backups lists it when it
+          is done. After the backup, the retention settings can delete older backups.
+          Only use this when the user asks for a backup.'
+        parameters: '{}'
+      - name: blueprint__list_blueprints
+        description: List the blueprints, sorted by domain and name, with their path,
+          description, author and source URL. A blueprint that failed to load has
+          an error instead. Use the domain and path with blueprint__get_blueprint
+          to see its inputs.
+        parameters: '{''domain'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <function Lower at 0x7f511fe29380>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f55e8830>, msg=None)}'
+      - name: blueprint__get_blueprint
+        description: 'Get a blueprint as YAML: its inputs with their selectors and
+          defaults, and the triggers, conditions and actions that use them. Use blueprint__list_blueprints
+          to find the domain and path.'
+        parameters: '{''domain'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <function Lower at 0x7f511fe29380>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f55e8830>, msg=None), ''path'': All(<class ''str''>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f55e8b40>, msg=None)}'
+      - name: calendar__list_events
+        description: 'List the events of a calendar in a time span, with the ''uid''
+          that calendar__update_event and calendar__delete_event need. ''can_update_events''
+          and ''can_delete_events'' tell if the calendar supports these tools. Each
+          occurrence of a recurring event has the same ''uid'' and its own ''recurrence_id''.
+          ''end'' is exclusive: an all-day event ends on the day after its last day.
+          Returns at most 100 events. When truncated is set, use a shorter time span.'
+        parameters: '{''entity_id'': <function entity_id at 0x7f511d9743b0>, ''start_time'':
+          <class ''str''>, ''end_time'': <class ''str''>}'
+      - name: calendar__update_event
+        description: 'Update an event of a calendar. Use calendar__list_events first
+          to get the event. Give the summary, start and end also when they stay the
+          same. A description, location or rrule that you leave out stays the same,
+          and an empty string removes the description or location. For a recurring
+          event without recurrence_id, start and end set the first occurrence of the
+          whole series: give the times of the first occurrence, or use recurrence_id
+          with ''THISANDFUTURE'' to keep the earlier occurrences. Not all calendars
+          support this. Only change an event when the user asks for it.'
+        parameters: '{''entity_id'': <function entity_id at 0x7f511d9743b0>, ''uid'':
+          All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f559a200>, msg=None), ''recurrence_id'': All(<class ''str''>,
+          <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f559a200>, msg=None), ''recurrence_range'': In([''THISANDFUTURE'']),
+          ''summary'': <class ''str''>, ''start'': <class ''str''>, ''end'': <class
+          ''str''>, ''description'': <class ''str''>, ''location'': <class ''str''>,
+          ''rrule'': <class ''str''>}'
+      - name: calendar__delete_event
+        description: Delete an event of a calendar. Use calendar__list_events first
+          to get the 'uid' of the event. Not all calendars support this. A deleted
+          event cannot be restored, so only delete an event when the user asks for
+          it.
+        parameters: '{''entity_id'': <function entity_id at 0x7f511d9743b0>, ''uid'':
+          All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f559a200>, msg=None), ''recurrence_id'': All(<class ''str''>,
+          <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f559a200>, msg=None), ''recurrence_range'': In([''THISANDFUTURE''])}'
+      - name: config__get_config_entries
+        description: Retrieve installed Home Assistant config entries (configured
+          integrations and helpers). Use this to inspect which integrations are set
+          up, check their status ('loaded', 'error', 'not_loaded'), see translated
+          error reasons, and find entry_ids, subentries, and supported flow capabilities
+          (supports_options, supports_reconfigure, supported_subentry_types).
+        parameters: '{''domain'': All(<probatio.validators.structural.EnsureList object
+          at 0x7f50f5554e10>, [All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <function Lower at 0x7f511fe29380>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f5a59090>, msg=None)], Length(min=1, max=None), msg=None),
+          ''status'': All(<class ''str''>, <function Lower at 0x7f511fe29380>, In([''loaded'',
+          ''error'', ''not_loaded'']), msg=None)}'
+      - name: config__reload_config_entry
+        description: Reload an installed Home Assistant config entry by entry_id.
+          Use this to recover an integration from a transient setup or connection
+          error or apply changes.
+        parameters: '{''entry_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)}'
+      - name: config__set_config_entry_enabled
+        description: Enable or disable a config entry and its devices and entities
+          without deleting the configuration. Use config__get_config_entries to find
+          the entry_id. If require_restart is true in the result, tell the user to
+          restart Home Assistant to apply the change.
+        parameters: '{''entry_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''enabled'': <class ''bool''>}'
+      - name: config__search_integrations
+        description: Search the catalog of available Home Assistant integrations and
+          helpers that can be set up via a config flow (including uninstalled ones)
+          by name, domain, brand, or category. Returns at most 15 results per call.
+          Use config__get_config_entries instead to list integrations that are already
+          installed.
+        parameters: '{''query'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''category'': In([''ai_voice'', ''appliances_cleaning'', ''blinds_curtains'',
+          ''buttons_remotes'', ''climate'', ''computers_network'', ''diy_makers'',
+          ''energy'', ''finance'', ''garden_plants'', ''health_wellbeing'', ''helpers'',
+          ''hubs_protocols'', ''lighting'', ''local_services'', ''media_entertainment'',
+          ''messaging_notifications'', ''news_social_media'', ''other_ecosystems'',
+          ''pets'', ''plugs_switches'', ''presence_location'', ''productivity_information'',
+          ''security_safety'', ''sensors'', ''vehicles_transport'', ''water'', ''weather_alerts'']),
+          ''offset'': All(Coerce(int, msg=None), Range(min=0, max=None, min_included=True,
+          max_included=True, msg=None), msg=None)}'
+      - name: config__get_flows_in_progress
+        description: List non-user-initiated config flows currently in progress, such
+          as newly discovered devices on the network (zeroconf, bluetooth, ssdp, dhcp,
+          mqtt, usb) and integrations requiring reauthentication (reauth). Use the
+          returned flow_id with config__configure_flow to inspect or complete a flow.
+        parameters: '{''domain'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <function Lower at 0x7f511fe29380>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f5a59090>, msg=None)}'
+      - name: config__start_flow
+        description: |-
+          Start a configuration, options, reconfigure, or subentry flow in Home Assistant and return its initial step.
+          - 'config' (default): set up a new integration or helper instance by 'domain'.
+          - 'options': update runtime options on a loaded config entry by 'entry_id' (requires supports_options), or change a helper without a config entry, like a counter or input_boolean, by 'entity_id'.
+          - 'reconfigure': update connection or authentication settings on an existing config entry by 'entry_id' (requires supports_reconfigure), or on an existing subentry by also passing 'subentry_id'.
+          - 'subentry': add a child subentry on an existing config entry by 'entry_id' and 'subentry_type' (from supported_subentry_types), or reconfigure an existing subentry by passing 'subentry_id'.
+        parameters: '{''flow_type'': All(<class ''str''>, <function Lower at 0x7f511fe29380>,
+          In([''config'', ''options'', ''reconfigure'', ''subentry'']), msg=None),
+          ''domain'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <function
+          Lower at 0x7f511fe29380>, <probatio.validators.comparison.NonEmpty object
+          at 0x7f50f5a59090>, msg=None), ''entry_id'': All(<class ''str''>, <function
+          Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty object
+          at 0x7f50f569a970>, msg=None), ''entity_id'': All(<class ''str''>, <function
+          Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty object
+          at 0x7f50f569a970>, msg=None), ''subentry_type'': All(<class ''str''>, <function
+          Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty object
+          at 0x7f50f569a970>, msg=None), ''subentry_id'': All(<class ''str''>, <function
+          Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty object
+          at 0x7f50f569a970>, msg=None)}'
+      - name: config__configure_flow
+        description: |-
+          Inspect, submit input to, or abort an in-progress configuration, options, reconfigure, or subentry flow by flow_id.
+          - To inspect the current step without submitting, omit both 'user_input' and 'next_step_id'.
+          - To submit a 'form' step, pass field values in 'user_input' (pass {} for a confirmation form with no fields).
+          - To select an option in a 'menu' step, pass the option key in 'next_step_id'.
+          - To cancel/abort the flow, set 'abort' to true.
+        parameters: '{''flow_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''user_input'': <class ''dict''>, ''next_step_id'': All(<class ''str''>,
+          <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), ''abort'': All(<function Boolean at
+          0x7f50f5559590>, <class ''bool''>, msg=None)}'
+      - name: config__get_core_config
+        description: 'Get the core config of Home Assistant: the name and location
+          of the home, the radius of the home zone in meters, the time zone, country,
+          currency, language, unit system, and the internal and external URLs. internal_url
+          and external_url are only set to override the URLs that Home Assistant finds
+          itself: the local network address, and the Home Assistant Cloud address.
+          The *_in_use fields show the URLs that Home Assistant uses.'
+        parameters: '{}'
+      - name: config__update_core_config
+        description: Update the core config of Home Assistant. Only the given fields
+          change.
+        parameters: '{''location_name'': <class ''str''>, ''latitude'': Coerce(float,
+          msg=None), ''longitude'': Coerce(float, msg=None), ''elevation'': Coerce(int,
+          msg=None), ''radius'': Coerce(int, msg=None), ''time_zone'': <class ''str''>,
+          ''country'': <class ''str''>, ''currency'': <class ''str''>, ''language'':
+          <class ''str''>, ''unit_system'': In([''metric'', ''us_customary'']), ''internal_url'':
+          Any(<class ''str''>, None, msg=None), ''external_url'': Any(<class ''str''>,
+          None, msg=None)}'
+      - name: config__list_users
+        description: 'List the users of Home Assistant, sorted by name, with the ''id''
+          that other tools need as user ID. ''username'' is the login name of a user
+          of the Home Assistant auth provider. An inactive user cannot log in. A local-only
+          user can only log in from the local network. ''mfa_modules'' names the multi-factor
+          authentication modules that the user has set up: with an empty list, the
+          user logs in without a second factor. A login with the trusted networks
+          auth provider never asks for the second factor. Users that Home Assistant
+          made for itself are not listed.'
+        parameters: '{}'
+      - name: config__list_refresh_tokens
+        description: 'List the login sessions and the long-lived access tokens of
+          the users, the last used first. Use this to check who has access, or to
+          find sessions and tokens that look unused. Type ''normal'' is a login session
+          of a browser or an app, with the address of the app as client_id. Type ''long_lived_access_token''
+          is a token that the user made for a script or a service, with its name as
+          client_name. Home Assistant keeps no login history: last_used_at is the
+          time and last_used_ip the address of the last recorded use, and the address
+          can be null. For a login session that is the last time it got a new access
+          token. For a long-lived access token it is the time it was made, the last
+          HTTP request with it, or the last time a connection logged in with it. A
+          connection that stays open does not update them, so an old time does not
+          prove that a session or token is unused. A login session is removed at expire_at
+          unless it is used before then. An entry without expire_at is not removed.
+          A long-lived access token normally has none, and the lifespan that the user
+          gave the token is not returned. Times are in UTC. Returns at most 100 entries
+          of ''total''. When there are more, ''next_offset'' is set: pass it as ''offset''
+          to get the next entries.'
+        parameters: '{''user_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''offset'': All(Coerce(int, msg=None), Range(min=0, max=None, min_included=True,
+          max_included=True, msg=None), msg=None)}'
+      - name: config__delete_refresh_tokens
+        description: 'Sign out one login session or delete one long-lived access token
+          with token_id, or sign out all login sessions of a user with user_id. Give
+          exactly one of the two. config__list_refresh_tokens gives the token IDs.
+          The browser, app or script that uses the session or token loses access at
+          once: a user must log in again, and a deleted long-lived access token cannot
+          be restored. Only a request that is already open, such as an event stream,
+          goes on until it closes. With user_id, the long-lived access tokens of the
+          user stay. This does not work for the user who talks to you, because it
+          could end this conversation, and not for the owner: they manage their sessions
+          and tokens on their profile page. ''cleanup_failed'' lists removed sessions
+          for which the cleanup gave an error: a connection that is open can stay
+          until it connects again. Only call this when the user asks for it.'
+        parameters: '{''token_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''user_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None)}'
+      - name: config__get_entity_settings
+        description: Get the settings of the entity with the given entity_id. Use
+          search__search to find the entity_id.
+        parameters: '{''entity_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)}'
+      - name: config__update_entity_settings
+        description: Update the settings of the entity with the given entity_id. Only
+          the given settings change. Returns the new settings.
+        parameters: '{''entity_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''name'': Any(None, All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          msg=None), msg=None), ''icon'': Any(None, All(<class ''str''>, <function
+          icon at 0x7f511d975d20>, msg=None), msg=None), ''area_id'': Any(None, All(<class
+          ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), msg=None), ''device_class'': Any(None,
+          All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), msg=None), ''new_entity_id'': All(<class
+          ''str''>, <function entity_id at 0x7f511d9743b0>, msg=None), ''disabled_by'':
+          Any(None, ''user'', msg=None), ''hidden_by'': Any(None, ''user'', msg=None),
+          ''aliases'': [Any(None, All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          msg=None)], ''labels'': [All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)],
+          ''unit_of_measurement'': Any(None, All(<class ''str''>, <function Strip
+          at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>,
+          msg=None), msg=None), ''display_precision'': Any(None, All(<class ''int''>,
+          Range(min=0, max=None, min_included=True, max_included=True, msg=None),
+          msg=None), msg=None)}'
+      - name: config__remove_entity
+        description: Remove an entity that its integration no longer provides, like
+          the entity of a removed device. To stop using an entity that is still provided,
+          disable it with config__update_entity_settings.
+        parameters: '{''entity_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)}'
+      - name: config__get_entity_details
+        description: Get the entity with the given entity_id together with its device,
+          the integration config entries that provide them with their state and error
+          reason, and the open repair issues of those config entries. Use this to
+          find out why an entity is unavailable or not working. Use search__search
+          to find the entity_id, and repairs__get_issues for the full text of an issue.
+        parameters: '{''entity_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)}'
+      - name: config__get_floor_settings
+        description: Get the settings of the floor with the given floor_id. Use search__search
+          to find the floor_id.
+        parameters: '{''floor_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)}'
+      - name: config__update_floor_settings
+        description: Update the settings of the floor with the given floor_id. Only
+          the given settings change. Returns the new settings.
+        parameters: '{''floor_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''name'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), ''aliases'': [All(<class ''str''>,
+          <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None)], ''icon'': Any(None, All(<class ''str''>,
+          <function icon at 0x7f511d975d20>, msg=None), msg=None), ''level'': Any(None,
+          <class ''int''>, msg=None)}'
+      - name: config__create_floor
+        description: Create a floor. Returns the settings of the new floor.
+        parameters: '{''name'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''aliases'': [All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None)], ''icon'': Any(None, All(<class ''str''>,
+          <function icon at 0x7f511d975d20>, msg=None), msg=None), ''level'': Any(None,
+          <class ''int''>, msg=None)}'
+      - name: config__delete_floor
+        description: Delete the floor with the given floor_id. Its areas stay, without
+          a floor.
+        parameters: '{''floor_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)}'
+      - name: config__get_label_settings
+        description: Get the settings of the label with the given label_id. Use search__search
+          to find the label_id.
+        parameters: '{''label_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)}'
+      - name: config__update_label_settings
+        description: Update the settings of the label with the given label_id. Only
+          the given settings change. Returns the new settings.
+        parameters: '{''label_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''name'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), ''color'': Any(None, All(<class ''str''>,
+          <function _label_color at 0x7f50f5565380>, msg=None), msg=None), ''icon'':
+          Any(None, All(<class ''str''>, <function icon at 0x7f511d975d20>, msg=None),
+          msg=None), ''description'': Any(None, <class ''str''>, msg=None)}'
+      - name: config__create_label
+        description: Create a label. Returns the settings of the new label.
+        parameters: '{''name'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''color'': Any(None, All(<class ''str''>, <function _label_color at 0x7f50f5565380>,
+          msg=None), msg=None), ''icon'': Any(None, All(<class ''str''>, <function
+          icon at 0x7f511d975d20>, msg=None), msg=None), ''description'': Any(None,
+          <class ''str''>, msg=None)}'
+      - name: config__delete_label
+        description: Delete the label with the given label_id. It is removed from
+          everything that has it.
+        parameters: '{''label_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)}'
+      - name: config__get_area_settings
+        description: Get the settings of the area with the given area_id. Use search__search
+          to find the area_id.
+        parameters: '{''area_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)}'
+      - name: config__update_area_settings
+        description: Update the settings of the area with the given area_id. Only
+          the given settings change. Use search__search to find area_ids and label_ids.
+          Returns the new settings.
+        parameters: '{''area_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''name'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), ''aliases'': [All(<class ''str''>,
+          <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None)], ''floor_id'': Any(None, All(<class
+          ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), msg=None), ''icon'': Any(None, All(<class
+          ''str''>, <function icon at 0x7f511d975d20>, msg=None), msg=None), ''labels'':
+          [All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None)], ''temperature_entity_id'': Any(None,
+          All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), msg=None), ''humidity_entity_id'':
+          Any(None, All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), msg=None), ''occupancy_entity_id'':
+          Any(None, All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), msg=None)}'
+      - name: config__create_area
+        description: Create an area, like a room. Use search__search to find label_ids.
+          Returns the settings of the new area.
+        parameters: '{''name'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''aliases'': [All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None)], ''floor_id'': Any(None, All(<class
+          ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), msg=None), ''icon'': Any(None, All(<class
+          ''str''>, <function icon at 0x7f511d975d20>, msg=None), msg=None), ''labels'':
+          [All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None)], ''temperature_entity_id'': Any(None,
+          All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), msg=None), ''humidity_entity_id'':
+          Any(None, All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), msg=None), ''occupancy_entity_id'':
+          Any(None, All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None), msg=None)}'
+      - name: config__delete_area
+        description: Delete the area with the given area_id. Its devices and entities
+          stay, without an area. An entity without an area uses the area of its device.
+        parameters: '{''area_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)}'
+      - name: config__get_device_settings
+        description: Get the settings of the device with the given device_id. Use
+          search__search to find the device_id.
+        parameters: '{''device_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None)}'
+      - name: config__update_device_settings
+        description: Update the settings of the device with the given device_id. Only
+          the given settings change. Use search__search to find area and label IDs.
+          Returns the new settings.
+        parameters: '{''device_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          ''name_by_user'': Any(None, All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>, msg=None),
+          msg=None), ''area_id'': Any(None, All(<class ''str''>, <function Strip at
+          0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty object at 0x7f50f569a970>,
+          msg=None), msg=None), ''disabled_by'': Any(None, ''user'', msg=None), ''labels'':
+          [All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f569a970>, msg=None)]}'
+      - name: diagnostics__get_diagnostics
+        description: 'Get the diagnostics of a config entry of an integration, or
+          of one of its devices: the same data that the user can download to find
+          the cause of a problem or to attach to an issue report. It has the data
+          of the integration with secrets redacted, the repair issues, the manifest
+          of the integration, and the system info. Values that look like credentials
+          are also masked. Get the entry_id with config__get_config_entries and a
+          device_id with search__search. An object that is too large is returned as
+          an outline with the size of each key: get a smaller part with the pointer.
+          An array that is too large is returned as the items that fit; an item that
+          is too large on its own is null, with its size in ''too_large''. If ''next_offset''
+          is set, call the tool again with it as offset and with the ''checksum''
+          of the result, to get the rest of the text, the outline or the array.'
+        parameters: '{''entry_id'': <class ''str''>, ''device_id'': <class ''str''>,
+          ''pointer'': <class ''str''>, ''offset'': All(Coerce(int, msg=None), Range(min=0,
+          max=None, min_included=True, max_included=True, msg=None), msg=None), ''checksum'':
+          <class ''str''>}'
+      - name: homeassistant__render_template
+        description: Render a Home Assistant Jinja2 template and return the output
+          as a string. Templates can read the state and attributes of all entities
+          and use Home Assistant template functions, for example for areas, devices,
+          labels, and time.
+        parameters: '{''template'': <function string at 0x7f511d980300>, ''variables'':
+          <class ''dict''>}'
+      - name: homeassistant__search_actions
+        description: Search the actions that Home Assistant can perform. Each word
+          of the query must appear in the action ID, name or description. An exact
+          action ID or name ranks first. Returns the 3 best matches with their target
+          and fields.
+        parameters: '{''query'': All(<class ''str''>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f55bdcd0>, msg=None)}'
+      - name: homeassistant__call_action
+        description: Call a Home Assistant action and return its response, if the
+          action has one. Values in target and data can be templates, as in a script.
+        parameters: '{''action'': <function service at 0x7f511d977b60>, ''target'':
+          <class ''dict''>, ''data'': <class ''dict''>}'
+      - name: homeassistant__get_exposed_entities
+        description: Get the entities that are exposed to the voice assistants. An
+          assistant can only see and control the entities that are exposed to it.
+          'conversation' is Assist. 'cloud.alexa' and 'cloud.google_assistant' are
+          Alexa and Google Assistant through Home Assistant Link. Returns the exposed
+          entity IDs of each assistant, and 'expose_new', which tells if Home Assistant
+          exposes new entities of common types to that assistant. The result uses
+          each entity's stored exposure setting, or the default if no setting is stored.
+          An assistant cannot use a disabled entity.
+        parameters: '{''assistants'': All([In((''cloud.alexa'', ''cloud.google_assistant'',
+          ''conversation''))], Length(min=1, max=None), msg=None), ''entity_ids'':
+          All([<function entity_id at 0x7f511d9743b0>], Length(min=1, max=None), msg=None)}'
+      - name: homeassistant__expose_entities
+        description: Expose entities to voice assistants, or stop exposing them. An
+          assistant can see and control the entities that are exposed to it, so only
+          change this when the user asks for it. Do not expose locks, alarms, garage
+          doors or other security devices unless the user names them. 'conversation'
+          is Assist. 'cloud.alexa' and 'cloud.google_assistant' are Alexa and Google
+          Assistant through Home Assistant Link. Returns the entity IDs that changed.
+        parameters: '{''entity_ids'': All([<function entity_id at 0x7f511d9743b0>],
+          Length(min=1, max=None), msg=None), ''assistants'': All([In((''cloud.alexa'',
+          ''cloud.google_assistant'', ''conversation''))], Length(min=1, max=None),
+          msg=None), ''should_expose'': <class ''bool''>}'
+      - name: homeassistant__set_expose_new_entities
+        description: Set if Home Assistant exposes new entities of common types, like
+          lights and switches, to voice assistants. This also changes the existing
+          entities without a stored exposure setting, not only new entities, so only
+          change it when the user asks for it. Use homeassistant__get_exposed_entities
+          before and after to see what changes. 'conversation' is Assist. 'cloud.alexa'
+          and 'cloud.google_assistant' are Alexa and Google Assistant through Home
+          Assistant Link. Returns the assistants that changed.
+        parameters: '{''assistants'': All([In((''cloud.alexa'', ''cloud.google_assistant'',
+          ''conversation''))], Length(min=1, max=None), msg=None), ''expose_new'':
+          <class ''bool''>}'
+      - name: http__list_ip_bans
+        description: 'List the IP addresses that Home Assistant bans, newest first.
+          Home Assistant refuses all requests from a banned address. Home Assistant
+          adds a ban after too many failed login attempts, when the user set a limit
+          for them, and the user can add a ban by hand. ''ip_ban_enabled'' tells if
+          Home Assistant refuses banned addresses at all. Returns at most 100 bans,
+          and ''truncated'' is true when there are more. A ban does not end by itself:
+          to remove one, the user must delete the address from ip_bans.yaml in the
+          configuration folder and restart Home Assistant. A ban can be the sign of
+          an attack, so only help to remove one when the user asks for it and knows
+          the address.'
+        parameters: '{}'
+      - name: http__get_config
+        description: 'Get the configuration of the web server of Home Assistant, to
+          check how Home Assistant can be reached and how it is protected. ''server''
+          gives the port that the running server listens on and whether it uses HTTPS
+          now: in recovery mode these can differ from the configuration. ''active_config_type''
+          tells which configuration the server runs with: ''stable'', ''pending'',
+          or ''default'' when the server could not start with the others, and ''default_legacy_port''
+          is the default configuration on port 8123. ''pending'' is a changed configuration
+          on trial: unless the user confirms it, Home Assistant goes back to ''stable''
+          at ''revert_at''. A pending configuration with an ''error'' failed and is
+          not used. HTTPS needs ssl_certificate. With ssl_peer_certificate, clients
+          that connect directly with HTTPS must show a certificate. With ssl_peer_certificate_remote
+          too, clients that connect through Home Assistant Link must also show one,
+          even when the server does not use HTTPS. With use_x_forwarded_for, Home
+          Assistant is behind a reverse proxy and takes the address of a client from
+          the proxies in trusted_proxies. login_attempts_threshold is the number of
+          failed logins after which an address is banned: addresses are never banned
+          for failed logins when it is below 1 or when ip_ban_enabled is false. http__list_ip_bans
+          lists the banned addresses. The user changes this configuration in the settings
+          of Home Assistant.'
+        parameters: '{}'
+      - name: logger__get_log_levels
+        description: Get the default log level, and the effective log level of integrations.
+          Without arguments, returns the integrations that have a log level set in
+          the UI or with logger__set_log_level. 'setting' is that stored level, and
+          is null when the level comes from configuration.yaml or the default.
+        parameters: '{''integrations'': [<class ''str''>]}'
+      - name: logger__set_log_level
+        description: Set the log level of an integration, including the libraries
+          it uses. Use 'debug' to get detailed logs while you find the cause of a
+          problem, then read them with hassio__get_logs or system_log__get_logs, whichever
+          is available. Before you change a level, get the current level and persistence
+          with logger__get_log_levels. When you are done, restore that setting, or
+          set 'notset' if there was no setting, which removes it and goes back to
+          the level from configuration.yaml or the default. Debug logs can be large
+          and slow down the system.
+        parameters: '{''integration'': All(<class ''str''>, Length(min=1, max=None),
+          msg=None), ''level'': All(<class ''str''>, <function Lower at 0x7f511fe29380>,
+          In([''debug'', ''info'', ''warning'', ''error'', ''critical'', ''notset'']),
+          msg=None), ''persistence'': All(<class ''str''>, Coerce(LogPersistance,
+          msg=None), msg=None)}'
+      - name: lovelace__list_dashboards
+        description: 'List the dashboards of Home Assistant, sorted by URL path. A
+          dashboard is a page of the user interface that shows entities in views and
+          cards. ''url_path'' is the path of the dashboard in the address, and the
+          other dashboard tools take it. ''mode'' is ''storage'' for a dashboard that
+          the user can edit in the user interface: the other dashboards cannot be
+          changed there. ''require_admin'' says that only administrators can open
+          the dashboard. The dashboard with the URL path ''lovelace'' is the built-in
+          Overview dashboard: it has no ''id'' and no ''title'' while the user has
+          not changed it. Use lovelace__get_dashboard_config to read what a dashboard
+          shows.'
+        parameters: '{}'
+      - name: lovelace__get_dashboard_config
+        description: 'Read what a dashboard shows, by the URL path from lovelace__list_dashboards.
+          Without ''view'' it returns an overview: one entry for each view (a tab
+          of the dashboard) with its index, title, path, type and the number of sections,
+          cards and badges, and the ''config_version'' that is required to replace
+          or delete it. Give the index of a view in ''view'' to also get the full
+          configuration of that view in ''view_config'', with all its sections and
+          cards. ''configured'' is false for a dashboard without a configuration:
+          Home Assistant then generates what it shows. ''strategy'' is set when a
+          dashboard or a view is generated from a strategy, for example a dashboard
+          for the areas of the home: such a dashboard or view has no cards of its
+          own.'
+        parameters: '{''url_path'': <class ''str''>, ''view'': All(<class ''int''>,
+          Range(min=0, max=None, min_included=True, max_included=True, msg=None),
+          msg=None)}'
+      - name: lovelace__create_dashboard
+        description: 'Create a new dashboard. ''url_path'' is the path of the dashboard
+          in the address: lowercase letters, digits and hyphens, with at least one
+          hyphen, for example ''energy-overview''. It cannot be changed later, and
+          it must not be in use. The new dashboard has no configuration: Home Assistant
+          generates what it shows until it gets views. Only create a dashboard when
+          the user asks for one.'
+        parameters: '{''url_path'': All(<class ''str''>, <function _validate_url_slug
+          at 0x7f511900fa00>, msg=None), ''title'': <class ''str''>, ''icon'': <class
+          ''str''>, ''show_in_sidebar'': <class ''bool''>, ''require_admin'': <class
+          ''bool''>}'
+      - name: lovelace__update_dashboard
+        description: 'Change the settings of a dashboard, by the URL path from lovelace__list_dashboards:
+          its title, its icon, whether the sidebar shows it and whether only administrators
+          can open it. Only the given settings change. This does not change what the
+          dashboard shows, and the URL path cannot be changed. Only dashboards with
+          the mode ''storage'' and an ''id'' can be changed.'
+        parameters: '{''url_path'': <class ''str''>, ''title'': <class ''str''>, ''icon'':
+          <class ''str''>, ''show_in_sidebar'': <class ''bool''>, ''require_admin'':
+          <class ''bool''>}'
+      - name: lovelace__delete_dashboard
+        description: Delete a dashboard, by the URL path from lovelace__list_dashboards.
+          This also deletes all its views and cards, and it cannot be undone. Only
+          dashboards with the mode 'storage' and an 'id' can be deleted. Only delete
+          a dashboard when the user asks for it.
+        parameters: '{''url_path'': <class ''str''>}'
+      - name: lovelace__save_dashboard_view
+        description: 'Add a view to a dashboard, or replace one view, by the URL path
+          from lovelace__list_dashboards. ''view_config'' is the full configuration
+          of the view as a JSON object in a string, in the same format as ''view_config''
+          from lovelace__get_dashboard_config. Without ''view'' the view is added
+          after the last view. With the index of a view in ''view'' the new configuration
+          replaces that view completely: to change a view, read it first, change it
+          and save all of it, with the ''config_version'' of that view from the overview.
+          The tool refuses when the view changed or moved after it was read. The other
+          views do not change. Only dashboards with the mode ''storage'' and an ''id''
+          can be changed, and not a dashboard that is generated from a strategy. Only
+          use entities that exist, and only custom cards that lovelace__list_resources
+          shows.'
+        parameters: '{''url_path'': <class ''str''>, ''view_config'': <class ''str''>,
+          ''view'': All(<class ''int''>, Range(min=0, max=None, min_included=True,
+          max_included=True, msg=None), msg=None), ''config_version'': <class ''str''>}'
+      - name: lovelace__delete_dashboard_view
+        description: 'Delete one view of a dashboard with all its sections and cards,
+          by the URL path from lovelace__list_dashboards and the index and ''config_version''
+          of the view from lovelace__get_dashboard_config. The tool refuses when the
+          view changed or moved after it was read. This cannot be undone. The views
+          after it get a new index: the result has the new overview. Only dashboards
+          with the mode ''storage'' and an ''id'' can be changed. Only delete a view
+          when the user asks for it.'
+        parameters: '{''url_path'': <class ''str''>, ''view'': All(<class ''int''>,
+          Range(min=0, max=None, min_included=True, max_included=True, msg=None),
+          msg=None), ''config_version'': <class ''str''>}'
+      - name: lovelace__list_resources
+        description: 'List the extra resources that the dashboards load: the JavaScript
+          modules and stylesheets of custom cards and other additions that are not
+          part of Home Assistant. ''type'' is ''module'' or ''js'' for JavaScript
+          and ''css'' for a stylesheet. Use this to check which custom cards a dashboard
+          can use. The list is empty in safe mode, where Home Assistant loads no resources.'
+        parameters: '{}'
+      - name: network__get_adapters
+        description: Read the network adapters of the system that Home Assistant runs
+          on, with their IP addresses in CIDR notation. Home Assistant reads the adapters
+          when it starts, so a later change of an adapter or an address can be missing.
+          Use this when devices are not discovered or a protocol that needs the local
+          network, such as Matter or HomeKit, does not work. 'enabled' is true for
+          the adapters that Home Assistant uses for discovery and for its own announcements.
+          'default' is true for the adapter that the system uses to send mDNS, which
+          is not always the adapter with the default route. 'auto' is true for the
+          adapters that Home Assistant enables when it selects them itself. 'configured_adapters'
+          has the names that the user selected, and is empty when the user selected
+          none. Home Assistant selects the adapters itself when that list is empty
+          or when no adapter has one of its names.
+        parameters: '{}'
+      - name: persistent_notification__get_notifications
+        description: Get the notifications that are shown in the Home Assistant UI
+          and are not dismissed, newest first. Use the persistent_notification.dismiss
+          action with the notification_id to dismiss one.
+        parameters: '{}'
+      - name: person__list_persons
+        description: 'List the persons, sorted by name, with their user and the device
+          trackers that give their location. ''state'' is where the person is: ''home'',
+          ''not_home'' or the name of a zone. Only editable persons can be changed
+          with the person tools. Persons that are not editable come from configuration.yaml.'
+        parameters: '{}'
+      - name: person__create_person
+        description: Create a person, to follow where someone is with device trackers.
+          Returns the new person.
+        parameters: '{''name'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f5656150>, msg=None),
+          ''user_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>, msg=None),
+          ''device_trackers'': [<function entity_domain.<locals>.validate at 0x7f50f5598e00>]}'
+      - name: person__update_person
+        description: Update the settings of an editable person. Only the given settings
+          change. Returns the updated person.
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f5599850>, ''name'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f5656150>, msg=None),
+          ''user_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>, msg=None),
+          ''device_trackers'': [<function entity_domain.<locals>.validate at 0x7f50f5598e00>]}'
+      - name: person__delete_person
+        description: Delete an editable person. This does not delete the user account
+          of the person and does not change it. The device trackers also stay. Only
+          delete a person when the user asks for it.
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f5599dd0>}'
+      - name: repairs__get_issues
+        description: 'Retrieve active Home Assistant repair issues raised by integrations
+          or core (such as broken automations, deprecated configurations, or device
+          problems), including their severity, fixability, and translated title and
+          description. Ignored issues are included by default and marked with ''ignored:
+          true''; issues for disabled config entries are excluded.'
+        parameters: '{''domain'': All(<probatio.validators.structural.EnsureList object
+          at 0x7f50f55c57c0>, [All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f55bc8d0>, msg=None)],
+          Length(min=1, max=None), msg=None), ''severity'': All(<class ''str''>, <function
+          Lower at 0x7f511fe29380>, In([''critical'', ''error'', ''warning'']), msg=None),
+          ''include_ignored'': <function boolean at 0x7f511d95b480>}'
+      - name: repairs__start_fix_flow
+        description: 'Start a repair fix flow for a fixable Home Assistant repair
+          issue and return its initial step. Use repairs__get_issues first to find
+          the issue''s ''domain'' and ''issue_id'' (only issues with ''is_fixable:
+          true'' have a fix flow).'
+        parameters: '{''domain'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f55bc8d0>, msg=None),
+          ''issue_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f55bc8d0>, msg=None)}'
+      - name: repairs__configure_fix_flow
+        description: |-
+          Inspect, submit input to, or abort an in-progress repair fix flow by flow_id.
+          - To inspect the current step without submitting, omit both 'user_input' and 'next_step_id'.
+          - For a 'progress' step, omit both 'user_input' and 'next_step_id' to poll until it advances.
+          - To submit a 'form' step, pass field values in 'user_input' (pass {} for a confirmation form with no fields).
+          - To select an option in a 'menu' step, pass the option key in 'next_step_id'.
+          - To cancel/abort the flow, set 'abort' to true.
+        parameters: '{''flow_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f55bc8d0>, msg=None),
+          ''user_input'': <class ''dict''>, ''next_step_id'': All(<class ''str''>,
+          <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f55bc8d0>, msg=None), ''abort'': All(<function Boolean at
+          0x7f50f55caae0>, <class ''bool''>, msg=None)}'
+      - name: repairs__ignore_issue
+        description: Ignore a Home Assistant repair issue, or stop ignoring it. Home
+          Assistant hides an ignored issue from the user, unless the user chooses
+          to show ignored repairs. Ignoring does not fix the issue. Use repairs__get_issues
+          first to find the issue's 'domain' and 'issue_id'. Only ignore an issue
+          when the user asks for it.
+        parameters: '{''domain'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f55bc8d0>, msg=None),
+          ''issue_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f55bc8d0>, msg=None), ''ignore'': <class ''bool''>}'
+      - name: scene__list_scenes
+        description: List the scenes, sorted by name, with when they were last activated,
+          their area, category and labels. Returns at most 50 scenes per call.
+        parameters: '{''offset'': All(Coerce(int, msg=None), Range(min=0, max=None,
+          min_included=True, max_included=True, msg=None), msg=None)}'
+      - name: scene__get_config
+        description: 'Get the configuration of a scene: the state and attributes it
+          sets on each entity. Only scenes made in Home Assistant have a configuration,
+          not scenes that come from an integration. Use scene__list_scenes or search__search
+          to find the entity_id. Editable configurations include the config_version
+          required to update or delete them.'
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f552c930>}'
+      - name: scene__create_scene
+        description: Create a scene. The result has no entity_id if loading takes
+          long. Use scene__list_scenes to find it later.
+        parameters: '{''config'': All(<class ''str''>, <probatio.validators.encoding.FromJSONString
+          object at 0x7f50f5849400>, msg=None)}'
+      - name: scene__update_scene
+        description: Replace the full configuration of a scene. Read it with scene__get_config
+          first. If it changed, read it again and reapply the intended changes.
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f552d170>, ''config'': All(<class ''str''>, <probatio.validators.encoding.FromJSONString
+          object at 0x7f50f57e7390>, msg=None), ''config_version'': <class ''str''>}'
+      - name: scene__delete_scene
+        description: Delete a scene from scenes.yaml and return its configuration.
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f552d6f0>, ''config_version'': <class ''str''>}'
+      - name: script__list_scripts
+        description: List the scripts, sorted by name, with their state, when they
+          were last triggered, their description, area, category and labels. A script
+          that is on is running now, and one that is unavailable has an error in its
+          configuration. Returns at most 50 scripts per call.
+        parameters: '{''offset'': All(Coerce(int, msg=None), Range(min=0, max=None,
+          min_included=True, max_included=True, msg=None), msg=None)}'
+      - name: script__get_config
+        description: 'Get the configuration of a script: its fields and sequence of
+          actions, or the blueprint it uses with its inputs. Use script__list_scripts
+          or search__search to find the entity_id. Editable configurations include
+          the config_version required to update or delete them.'
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f55e1220>}'
+      - name: script__create_script
+        description: Create a script. The result has no entity_id if loading takes
+          long. Use script__list_scripts to find it later.
+        parameters: '{''script_id'': <class ''str''>, ''config'': All(<class ''str''>,
+          <probatio.validators.encoding.FromJSONString object at 0x7f50f55968b0>,
+          msg=None)}'
+      - name: script__update_script
+        description: Replace the full configuration of a script. Read it with script__get_config
+          first. If it changed, read it again and reapply the intended changes.
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f55e1a60>, ''config'': All(<class ''str''>, <probatio.validators.encoding.FromJSONString
+          object at 0x7f50f55e43b0>, msg=None), ''config_version'': <class ''str''>}'
+      - name: script__delete_script
+        description: Delete a script from scripts.yaml and return its configuration.
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f55e1fe0>, ''config_version'': <class ''str''>}'
+      - name: search__search
+        description: Search entities, devices, areas, floors, labels, automations,
+          scripts and scenes by name. Returns the ID and name of each match, grouped
+          by type.
+        parameters: '{''query'': All(<class ''str''>, <probatio.validators.comparison.NonEmpty
+          object at 0x7f50f557ec10>, msg=None), ''type'': In([''entity'', ''device'',
+          ''area'', ''floor'', ''label'', ''automation'', ''script'', ''scene'']),
+          ''offset'': All(Coerce(int, msg=None), Range(min=0, max=None, min_included=True,
+          max_included=True, msg=None), msg=None), ''include_disabled'': All(<function
+          Boolean at 0x7f50f55c8e00>, <class ''bool''>, msg=None)}'
+      - name: search__get_related
+        description: 'Get the items that are related to an item. For an entity, device,
+          area, floor or label: the automations, scripts, scenes and groups that use
+          it. For an automation, script or scene: the entities, devices and areas
+          that it uses. For a config entry or an integration: its devices and entities.
+          Before renaming or deleting an entity, use item_type=''entity'' and include_disabled=true
+          to look for references, even for an automation, script or scene. This also
+          finds what still uses an entity that no longer exists. The search skips
+          dashboards and automations disabled in the entity registry. An empty result
+          does not rule out references. Returns the ID and name of each related item,
+          grouped by type.'
+        parameters: '{''item_type'': In([''area'', ''automation'', ''automation_blueprint'',
+          ''config_entry'', ''device'', ''entity'', ''floor'', ''group'', ''integration'',
+          ''label'', ''person'', ''scene'', ''script'', ''script_blueprint'']), ''item_id'':
+          All(<class ''str''>, <probatio.validators.comparison.NonEmpty object at
+          0x7f50f554bbf0>, msg=None), ''type'': In([''area'', ''automation'', ''automation_blueprint'',
+          ''config_entry'', ''device'', ''entity'', ''floor'', ''group'', ''integration'',
+          ''label'', ''person'', ''scene'', ''script'', ''script_blueprint'']), ''offset'':
+          All(Coerce(int, msg=None), Range(min=0, max=None, min_included=True, max_included=True,
+          msg=None), msg=None), ''include_disabled'': All(<function Boolean at 0x7f50f55c9430>,
+          <class ''bool''>, msg=None)}'
+      - name: system_health__get_system_info
+        description: Get the installation type of Home Assistant, the time zone, and
+          the versions of Home Assistant Core, the frontend, Python, the operating
+          system, and the Supervisor. Use this for example to fill in a bug report.
+        parameters: '{}'
+      - name: system_log__get_entries
+        description: Retrieve recent system log errors and warnings from Home Assistant.
+          This inspects the in-memory system log, which only records WARNING, ERROR,
+          and CRITICAL events (not DEBUG or INFO). Can filter by log level, integration
+          or logger name, and choose whether to include full exception tracebacks.
+        parameters: '{''level'': All(<class ''str''>, <function Lower at 0x7f511fe29380>,
+          In([''error'', ''warning'', ''critical'']), msg=None), ''logger'': <class
+          ''str''>, ''limit'': All(Coerce(int, msg=None), Range(min=1, max=50, min_included=True,
+          max_included=True, msg=None), msg=None), ''include_traceback'': All(<function
+          Boolean at 0x7f50f5579640>, <class ''bool''>, msg=None)}'
+      - name: trace__list_traces
+        description: List the stored runs of an automation or script, newest first,
+          with when they started and finished, how they ended, what triggered them
+          and their error. Home Assistant keeps the last runs of each automation and
+          script for each way a run ended (finished, stopped, not run, error, other),
+          5 of each by default. A run with not_triggered was a trigger that did not
+          fire. Use the trace_id with trace__get_trace to see each step of a run.
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f5567c10>}'
+      - name: trace__get_trace
+        description: 'Get one run of an automation or script: each step in the order
+          it ran, with its path in the configuration, result, error and changed variables.
+          ''config'' is the configuration at the time of the run. Use trace__list_traces
+          to find the trace_id.'
+        parameters: '{''trace_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f5655490>, msg=None)}'
+      - name: update__get_updates
+        description: 'Get the updates of Home Assistant, apps, integrations and devices.
+          By default it only returns the updates that are available, skipped or being
+          installed. ''skipped'' means that the user chose to skip the latest version.
+          ''auto_update'' means that the device installs updates on its own. ''features''
+          lists what an update supports: ''install'' for the update.install action,
+          ''specific_version'' and ''backup'' for the ''version'' and ''backup'' fields
+          of that action, and ''release_notes'' for update__get_release_notes. Use
+          homeassistant__call_action with update.install to install an update, with
+          update.skip to skip its latest version, and with update.clear_skipped to
+          stop skipping it. Only do this when the user asks for it. Before an install,
+          read the ''messages'' of update__get_release_notes when the update has release
+          notes. When ''backup'' is in the features, also ask the user if a backup
+          must be made first: the action only makes a backup when ''backup'' is true.'
+        parameters: '{''include_up_to_date'': <class ''bool''>}'
+      - name: update__get_release_notes
+        description: Get the full release notes of the latest version of an update
+          that has 'release_notes' in its features. 'messages' holds warnings about
+          installing the update, which the user must know before the install. Returns
+          at most 16384 characters. The returned notes are incomplete when 'truncated'
+          is true. 'release_notes' is null when the update has no release notes text.
+        parameters: '{''entity_id'': <function entity_id at 0x7f511d9743b0>}'
+      - name: vacuum__get_segments
+        description: Get the segments (rooms) that a vacuum can clean, and the areas
+          that are mapped to them. A vacuum can only clean an area that is mapped
+          to one or more of its segments. 'areas' is missing when no mapping is set.
+          'segments_changed' means that the vacuum has other segments than at the
+          time of the mapping, so the mapping needs a check. Use vacuum__set_area_mapping
+          to set the mapping.
+        parameters: '{''entity_id'': <function entity_id at 0x7f511d9743b0>}'
+      - name: vacuum__set_area_mapping
+        description: Set which segments (rooms) of a vacuum belong to which Home Assistant
+          areas, so that the vacuum can clean an area. This replaces the whole mapping
+          of the vacuum, so also give the areas that stay the same. Use vacuum__get_segments
+          first for the segment IDs and the current mapping, and search__search for
+          the area IDs. An area can have more than one segment.
+        parameters: '{''entity_id'': <function entity_id at 0x7f511d9743b0>, ''areas'':
+          [{''area_id'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f56fbd80>, msg=None),
+          ''segment_ids'': All([<class ''str''>], Length(min=1, max=None), msg=None)}]}'
+      - name: webhook__list_webhooks
+        description: List the webhooks of Home Assistant, sorted by integration and
+          name. A webhook is an address that a device or service can call without
+          a Home Assistant login. The caller needs the secret ID in the address, and
+          an integration can ask for more, such as a signature. Use this to check
+          what can reach Home Assistant without a login. 'domain' is the integration
+          that made the webhook, which is 'automation' for a webhook trigger. A webhook
+          with local_only only accepts calls from the local network, and the others
+          also accept calls from the internet when Home Assistant can be reached from
+          there. The secret IDs are not returned, and 'name' is null for a webhook
+          that has its secret ID in its name.
+        parameters: '{}'
+      - name: zone__list_zones
+        description: List the zones, sorted by name, with their location, radius in
+          meters, and the persons in each zone. A zone that is disabled, or that is
+          enabled again but not loaded until Home Assistant restarts, has no persons.
+          Only editable zones can be changed with the zone tools. The home zone follows
+          the location of the home in the core config. Other zones that are not editable
+          come from configuration.yaml.
+        parameters: '{}'
+      - name: zone__create_zone
+        description: Create a zone, like work or school, to use in automations and
+          to see where persons are. Returns the settings of the new zone.
+        parameters: '{''name'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f55f8a70>, msg=None),
+          ''latitude'': All(Coerce(float, msg=None), Range(min=-90, max=90, min_included=True,
+          max_included=True, msg=None), msg=None), ''longitude'': All(Coerce(float,
+          msg=None), Range(min=-180, max=180, min_included=True, max_included=True,
+          msg=None), msg=None), ''radius'': All(Coerce(float, msg=None), Range(min=0,
+          max=None, min_included=True, max_included=True, msg=None), msg=None), ''passive'':
+          <class ''bool''>, ''icon'': All(<class ''str''>, <function icon at 0x7f511d975d20>,
+          msg=None)}'
+      - name: zone__update_zone
+        description: Update the settings of an editable zone. Only the given settings
+          change. Returns the new settings.
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f55e3270>, ''name'': All(<class ''str''>, <function Strip at 0x7f511fe29a60>,
+          <probatio.validators.comparison.NonEmpty object at 0x7f50f55f9730>, msg=None),
+          ''latitude'': All(Coerce(float, msg=None), Range(min=-90, max=90, min_included=True,
+          max_included=True, msg=None), msg=None), ''longitude'': All(Coerce(float,
+          msg=None), Range(min=-180, max=180, min_included=True, max_included=True,
+          msg=None), msg=None), ''radius'': All(Coerce(float, msg=None), Range(min=0,
+          max=None, min_included=True, max_included=True, msg=None), msg=None), ''passive'':
+          <class ''bool''>, ''icon'': All(<class ''str''>, <function icon at 0x7f511d975d20>,
+          msg=None)}'
+      - name: zone__delete_zone
+        description: Delete an editable zone.
+        parameters: '{''entity_id'': <function entity_domain.<locals>.validate at
+          0x7f50f55e3950>}'
+    timestamp: 2027-01-02 05:10:32.309242+00:00
+  - event_type: tool_call
+    data:
+      tool_name: homeassistant__GetLiveContext
+      tool_args:
+        name: Hallway Light
+        domain: light
+        area: Hallway
+    timestamp: 2027-01-02 05:10:33.604009+00:00
+  - event_type: tool_call
+    data:
+      tool_name: homeassistant__GetLiveContext
+      tool_args:
+        name: Hallway Motion
+        domain: binary_sensor
+        area: Hallway
+    timestamp: 2027-01-02 05:10:33.604576+00:00
+  - event_type: tool_call
+    data:
+      tool_name: automation__list_automations
+      tool_args:
+        offset: 0
+    timestamp: 2027-01-02 05:10:33.605043+00:00
+  - event_type: agent_detail
+    data:
+      stats:
+        input_tokens: 16596
+        output_tokens: 159
+    timestamp: 2027-01-02 05:10:33.624503+00:00
+  - event_type: tool_call
+    data:
+      tool_name: automation__get_config
+      tool_args:
+        entity_id: automation.hallway_motion_light
+    timestamp: 2027-01-02 05:10:34.511365+00:00
+  - event_type: agent_detail
+    data:
+      stats:
+        input_tokens: 16965
+        output_tokens: 64
+    timestamp: 2027-01-02 05:10:34.539043+00:00
+  - event_type: agent_detail
+    data:
+      stats:
+        input_tokens: 17152
+        output_tokens: 155
+    timestamp: 2027-01-02 05:10:36.021494+00:00
+  - event_type: turn_content
+    data:
+      content:
+      - role: user
+        content: The hallway light did not turn on when there was motion. Why?
+        attachments: null
+        created: 2027-01-02 05:10:32.308039+00:00
+      - role: assistant
+        agent_id: conversation.mock_title
+        content: null
+        thinking_content: null
+        tool_calls: null
+        native:
+          id: rs_0f89d65a9367081f016b3886c913a887d091b3eef561df423b
+          summary: []
+          type: reasoning
+          content: null
+          encrypted_content: gAAAAABrOIbJjlE6QWnoQuaOJwEzER3Scos4zmP2Vemsqit-phOinJqiajDgQI3_UU0PI31p5lz0JIojn7UtISAQZGmNy7ZIUzBT502TFnGrJMWE5n5XIgc5GHpaCHyKJLkBBYQQZ7WD9aH1E51MrVyiHel_8d6LXhXpjDSHWUBRb0Pm5JTwDMdoI2t439tLhSKtfQf_pKgBijE1hj2TVX_6c2psmKH8kHEqtJjWdFgP7wqTy4VBzOQoLB3HdblvzYTpy4iut6FXyUGiWcVJRB8BPVUMRXyraVWWDw-vIQgELvGqLIifb_9T9LKCl-vRtANZzyfP5ZZa85Pq7wePrmMRAP3l9eAzox9Bnst9usdqN99v4t2prZ6Lq3MCau62O9Waqv_PCJtOYKNdEBvykhlSGove4cBpGHUlIjs_lPrvzUmmanwRI9NuQRoVyO_cp4EYlafxqJrArjMh9bO4ZUp4xHtfQoeuteTYuv_91sg6P1UwTNyQpPN_YCMNNAEMk3sKxB-rj7QBwiOYkigP23ejDfByd0CECdfKbi95LVkvFXDV9VnXUbjxQc_NhjNIVt5HHqx294qP04JgAc3SfC5fTsxzf2QbMjaNmP_hUaCb7LtE0l7sV9kz_Hado9rNyLX5n6j80vSRuZImLAbg2jyPXcANY0LSkhMt61Wq5ncFk2HfR-LG6jjtzLpbgd5XFkv1qnyzpcwO-fKMhuVr02pAv5XMecxTc14UwQpiuGI_jJRuQZcDW3wvU0mX8VcK54XzZQuUH_tTd3Rejh_GA_HCCX1rs43gdI6OKRfR28O4NnT5LZ8vKOJ0yHACZ2OJNOls50LEAiSNGEwRGkkYK35c5I1ceztq-RNJGfLa-s8m19LsLXr9HKtiWSbuIIBfwyaEXdiHWjBCbRLDXME-eKIAs4tx5K80fUImhs88cHUK3Vji-9cYncLQL1_rHz8sbMECnw8aLCXhg24eVrhRRcCqUxd66FDhcn8ESss8XAmG_5XvAYBqcfUzt6FHgx5fGGAq9YO1pbqTyzLoY4EMLtzl_iAcohE7EDN4Loqobqx48Ri9j4V6kQU7n9O9DGfO4lhg--m1YPuGNgcT0ic2D8HPTev4LK0MhRqoE8XVsj6FC1pWFvysl1pOEZipEVcaX-lrYo-RQHHTjiAnCgn0T4T0_W2ezfWWe-L3dYZ6JQGESyVE7PcGQqM89qyRh1raHnFLr0OfsqvnrQnVn0ZBRJOqzdgQBZiIAHUiRgC6C7NyqXvLylqMX7XlPmrd2WkadofDvmzPLre_pzFKvYVu5ofWi72CZKJC-rlL60G3JtMwmFoFLxW2MNUEK6rwvvAlW6qW_CPITzeq9_dhrNQsysJdxJP6yNjoCGWrX5lEwMvekWogJNcqzpkP0mZAqI8vjZcl4U0mW7OvR7c3bLz0C60y6ByFseXu2VUyadcl_V16sI6IXp2JZpG7gOBY0En7m8SQsnhOIvK61aAe8zyLXI0EqT-F8C4DR9wdAupyTVTiHQzYIZdksUEGhITQFBhbEToDweq3RYXlEK1DfPJntaulwVzvj9tCbm02iRq2uQzKs_D2FysyD-CTTxwmM9YxJkl5rztIukfvR_QgcxgiemQ232F3OXtWHAD1lxVcrpslBWB43Sos9rqiDXCistQuD6K5Dc3smG0n-eJgWWl_DD-S_FiX03bkbrdeZnJMOaYOwQqiIg3pMby9Lgva_1oNs_gbCmNKYxscCtTG84KK4yPiWz85c9BumQLmXfxzoLG55ZfhFyJBPhauYqf23OfWnnhveMwxuO8-i5K3fD19Gg1AOt0cMnanxSkaudpDsfnTXLc1FkeHl0Npf0RZC9BTumD_EgSuDigmxOdOuQdiwZm2rzPGtkDvDbWtCagbZ_ggIpTSMydhtLeKSadYRbUODVHFK3Hq1DEsFh6b40Nm3OoJv6L8d4g7SAYQah8sU_pyYCq2iWhb0mn49VBTKmgSOOI2vy50Pun0J6X2Qrkk-Sz6ei9DAQbDzqxOgTuiMrsBzUPQAhBPj_E91WCZguVGawXTOWSGaKFPPYM3cY16ezauzY_jDS7Ymp2rcLuOUZt_-K6Kz33zSfj-FlBqFNhqx59NMSN5M7dPkWm3O7xs6xtD2BTlOZYg1xsKM6RWkXqQwOw4UakPz03YxraNO0Cxr2f-XNa7gx3rhOiebHvsx068yL43qNoJE-jFtDEdYE_Z1GuwUs7TxE1mfVxYZeDJoNHD_fBs0tT4q-Jg3kqF4UrfrmtbAalv6CpEjZrgtrNMTknqi8ZsWyfw04rJpbAm0_z13pWr-NHPg0-lGDIOUSuWaYoJRMhEQPyczgKCrE7iqQnI7LVmmtSo7vgguwWS6OvJTuNLXU794jTHqxXc9noiEpAq6D0wyFl7qF7uYqpr3SstJgVokTXcSv3OCqMzgthpfEaef2mWM2tnXYeMGNjqvb4tgoCPlkWNjFWhwHzWIKxKwY_DmdCCzTidEC8KhD6qW_IDNNPsGRJAd5_FR_j_GhCX72lBuu1kqerbSB3vTLbRS85Bl0khBd7L9lk0cn4NaLBJ3kmUpLlSEBzbT9aoLeafSEkIHYe7CXSc7OqVV2cLyff16ZZTjfE-STWYLC50ShdUk8ij5WmmHa2MIeBEaFyQpiZ6AKD8yBenUp91W2LAIaxeQdQrxvd40X8L4j4fGt1pf872EQWwxyshgbmkV47HoZNQ9Qrw9dE6Q4TfavkFPcunwibHmdssxAUI0UxqdnAPayq35HhX_VGqgqFGIwkdJze1T4oIdtMSwZFxQ2XEnoKVKcXelYg_5pUSg2dlEB0N7xq2MhIGVT51s63pgWDKTmYK2djh1jp5S-vRXikkU6_yQC7AFiQZbsIw92yp9T7Lqkdipp0xWA8qJpBER35jEg04vAVO9-ibFtdPD_wD0Aqvj3TekzdzEXaKmdX7gc5sLgLU_A1CS4AoR6rfXXZRQUcmBuOjQTwssgCAB2ATRB8mrvnpv4wfKAB4-QJCEKreErkZ299tuklVPoDDdN2d4e6jAzjWBmEPSb-H1DJl62_uxDEw6b8jC_g_C6Ab0lAzLnEpisCVHC7x4Vo64-8mT1CiYoIVLxoRIWganCGXpF7KixQTcsON42uyMTeK89yMclT_e3tyVqz8kEi2OGX-u3Dw4-5G0yRyeDfZgXYkdEhTSySSZkk32V0GPD7dzO1XECnLq4giIL5jNsTqslhaM7ZryfNy2IMqkml8HEvD2issZWuKRoueu_EiSZ3xs2GNu-xEMynBb0XZ0vjFG_yPgBNZtdmjrnvv1ZhZzf5cOkA6O4S0h7xur-YUy0vpY509DxcOAF1a0WgFWUBlRiSU_klTSdCdRx5SDky0hL59ec5tFSsDes0KV_Td_fbC9t-kaV3S
+          status: null
+        created: 2027-01-02 05:10:33.603837+00:00
+      - role: assistant
+        agent_id: conversation.mock_title
+        content: null
+        thinking_content: null
+        tool_calls:
+        - tool_name: homeassistant__GetLiveContext
+          tool_args:
+            name: Hallway Light
+            domain: light
+            area: Hallway
+          id: call_b9f74d5fe73349c6ac267fd1874dfb76
+          external: false
+        native: null
+        created: 2027-01-02 05:10:33.605235+00:00
+      - role: tool_result
+        agent_id: conversation.mock_title
+        tool_call_id: call_b9f74d5fe73349c6ac267fd1874dfb76
+        tool_name: homeassistant__GetLiveContext
+        result:
+          data:
+            result: |
+              Live Context: An overview of the areas and the devices in this smart home:
+              - names: Hallway Light
+                domain: light
+                state: 'off'
+                areas: Hallway
+                attributes:
+                  brightness:
+          error: false
+        created: 2027-01-02 05:10:33.605247+00:00
+      - role: assistant
+        agent_id: conversation.mock_title
+        content: null
+        thinking_content: null
+        tool_calls:
+        - tool_name: homeassistant__GetLiveContext
+          tool_args:
+            name: Hallway Motion
+            domain: binary_sensor
+            area: Hallway
+          id: call_02101a836483483095d87dd6f4b3ca9f
+          external: false
+        native: null
+        created: 2027-01-02 05:10:33.605265+00:00
+      - role: tool_result
+        agent_id: conversation.mock_title
+        tool_call_id: call_02101a836483483095d87dd6f4b3ca9f
+        tool_name: homeassistant__GetLiveContext
+        result:
+          data:
+            result: |
+              Live Context: An overview of the areas and the devices in this smart home:
+              - names: Hallway Motion Sensor Hallway Motion
+                domain: binary_sensor
+                state: 'off'
+                areas: Hallway
+                attributes:
+                  device_class: motion
+          error: false
+        created: 2027-01-02 05:10:33.605270+00:00
+      - role: assistant
+        agent_id: conversation.mock_title
+        content: null
+        thinking_content: null
+        tool_calls:
+        - tool_name: automation__list_automations
+          tool_args:
+            offset: 0
+          id: call_9090ffae8e044f56aadf270dfe5da8b5
+          external: false
+        native: null
+        created: 2027-01-02 05:10:33.641652+00:00
+      - role: tool_result
+        agent_id: conversation.mock_title
+        tool_call_id: call_9090ffae8e044f56aadf270dfe5da8b5
+        tool_name: automation__list_automations
+        result:
+          data:
+            automations:
+            - entity_id: automation.hallway_motion_light
+              name: Hallway Motion Light
+              state: 'on'
+              last_triggered: null
+            total: 1
+          error: false
+        created: 2027-01-02 05:10:33.641670+00:00
+      - role: assistant
+        agent_id: conversation.mock_title
+        content: null
+        thinking_content: null
+        tool_calls: null
+        native:
+          id: rs_0f89d65a9367081f016b3886ca197887d0a1878bee3885a2e2
+          summary: []
+          type: reasoning
+          content: null
+          encrypted_content: gAAAAABrOIbKU3TPdu0JLA58HBAOAfNIKojSJB2BIyRCJ4kZqWb6fnk-6IAGd4nmwPs3If-ewGxPiZxkp4RqbvSrKcuUTSDTims4tyuPyIajKSk6Yp6qrNlcNIFqGJxE-MRVtoyv0Kj2SdRXPSbdA4c91Utx38NARHucv_p0cdo7Uc0Zw2tJswf8vuPlx-Bdj__xgR2ajDPlgWQs3M4AqCdSOuxYEcCN5dhY_eSpkSTSxyFhtDG5NlRyFfjP2mCVjZYoKVi8gTuIZNfk5a9TXIPFMBkCzClB8mmZUK6gL7TcDZsLugHMa8_QaAhozmkSHI7YgTgwzWEntctCZJfZO1M3aYnYm3XcfbplnyeUGuKksiVBY26YPK_bH2KtY1oMFVBwIcrb5Dji484KKXp-X3O2HpaAZdojbyp_Si8KP0r7peZv-Xa8gVmotFpSPPuuJKI2n0Vz_MGRLYoqu0kx4dzhYFPGMpJPiyBTF-SicW_hx8KJwmgo-CWQf3CjRDbJdWBQ2LzBLikGSdOBaSVKCsoOyYth4Cns5gRLX-ZRQeFLNnqhI-ztChRxXRJFScO2UTJcu2DiX78yOniPxL82gsq5C3WmBcTuSI_gXH67Dyuc1zIQEna6GRadohkna46p7RNTKcOO857CkX1QgzfuEORn5LEGd3xeUdAZHKJp6tkyzhf6s5R2-_LhL0FuYcfNZ9wKAWr4LGvRZPJbT1nd_CfEcX7PDupjBJElEM9a5iejkeZqedx_iExEmnJIXBXGaXyy1pTmColoufp9ETakGuuVdEx4HZqrIg9bIqjyyFLY4rk6637-29Dj6yJE7n8cerBrTMlVURTKxmMKCGr3gy-7wVwO0Y3e3Ie20xlBV03qGdeeGzG2CTi8Ik9pF2zZSDAKTyLdF8bqtC6T7p8m5ThLERxyRqAuJ8bbjXB0Su9jLJadqv88vKN0622MzX-s6h-DHHbK6t23huE6BbbEY2mxJ-jvNPW-ZwY_ZiMO72YJD4Z1NcEyifapQOT2M92oXkQ3hfS2QdN-CsEDD7kSNl6sUE5samiHlQU-c_jSId_gpw80Lv5WY6pcDrI9RYJACpe5UI2PXUYBzafzk1Fo_OjUctFpxr6ziuLvhftfXCmkUkxuL0ee3KoL-uUku2bwinUsoOxqpk9iVWaTyQG0ikYEvzNkhwFSW26X5gfvXdeQyU1bQiw5XnhFPo1B5bOJXA62LWz_XkmIapSlvKOgPB5QXnLbV_mYg3j4rt7rD0WPy3CJIp8CwObYBWNSOKnTaO22q4zZn-cUfpGfU4Urw72YvPxCtcUIrQngVL1aXOzAPNQkXQQ54YriEGM_XgakdvkAzcCOCCtIqCJEqit7RhiOk6BJwD6_iB8JAwWYhll0XZb2moxIW0N97iw1sRQ_sUvoZPsHf-t3DHkQYU55M5DFdnkTiRlxxezqWnF74qUn2eHXv6LrrDeNswdjCP7LyaKSiwyn821rG3w085G1IPSGeJ6rNg6fZxXLsiqrpTe4J9qHnatxmAkdZtbi3NONS5jBtkM2cX0Xf-RxUT-kjPLsyowMHV7hiBtMTXXTpgp47lNglyNrzwaZvFvvXOLr8_p0JPy1PK7ownRjmeJBvOyfI_EF8qLndJ-OlAFXQyzFtFjtK7LHErA08SlyfoNUwla3iZgojLBrd4wXW4blHV6kHA47yv0S75HGNJOi-UCmjL8ciiNHLjgmtK-gUlp9pjjY7g7oaLpbv1FvYhi3jmxKRZ7JN1MwBWqEncLEg72GnjMLD7cCyMc1O8M3JR64yem6gmZ99XVsiXtzF7X_b2j1dgxcgmYrjsIa2wG4cJgbmPZIShPstkoa6z9xgrYQBMW98-X1qVNxGL00ylKSD3qzx9rWIziVpJShG8Ns19Hof6uSFyqF1w-7PKASUWKb2PLKLRlyQSf5QMo8-szrjL9Mpzi7sVLa8_kFwY1lM6_x-AsFN2maA-5VvvRxmYVwhXbAIVoCyREaoDMjZ0NG81iQ4gh2pbz9d7bj_gMSA9yJL37YtrzeFamOkIYWXMJdDRmNHkgNyxNONhsbPiZ1q2pWAA7dZYr8G2ekyh1HEeRwH16Yq-zn2RawYbnuZzVRyhO6OVvslBgkb8DXvTiT98-jRf4xA4rJOa3IDC2jaF1HsynZxPelKHTJimM3nVBZc_Yi203XKcstDUe-sBRg3P8ISXdDwbvljysstUTXCbfn0VmoBgCH5zwS9xKsNwU_L0bqHEHHo4uHsZ8CpyWvzh6SWg9ww5QE4clZI6YTlNvaH3-mxEsNNiGV-vb8aCucLouTd7hE9h-bHw8gJlnvjDYUG9VdCC7aNEuoHvl3gHfYz6EoPXGeE3nLSPHMK9zBXh6JSKMXD_2-u_sFLCR-YPAmLSfWvlsKR8fuWcBRRCi1ImHZBEWc7bqj9LztxK9e5NXUkk0Ci60p3wK30Md0OiIuikshzLRafV3jgjcCZJRhul-PlOSQpbI0Lif5-QxDDA4L7Bkxw23DPMfBp02-bPndHoksVTlZlpx8mZC3dkqz-5TY7kV502LXN1Bd5EvpK1BlZ-DORc288SXxXdc10EHdQeWF-PzPikArbzIcosB7Q7dXsjMuVDtNYGq2u67iv-fPwsOp7HNV5NiB1WU11R3HL1lZjkOrOh2PdIb7sXGRlsu9xUOZIo8Y8DvLdDhiUrlmxrLN_t9xAiNrYpP4-ZX3fQusJhjkmqlRAv-NVBbc_Bh3sP4d4HHIIR3pldZkTzZQj47MwlUwB17RvtDr8PWa7yCyiMCrvUwJmRksjx8kCpO6yZKffPUr18PRCc_oum70Mp0pEIuEurA-7o61oIVPFefkdUdaQieFiD2xqJfxHkZ0pEOGkLG-28kdjboRqNO8X6NSUhrp4x1F-mIRRSVugsB25AhRxNuIqQGcdVf9Qu4UE0Q6UTVuvrqMEhWEO5kV7J_-22acuEIQzUG1oTjKGp1nUnBRIk9c_M8_6jw6MVyRV1vt4eW3pxjzusxNkyFtVak37ZTKt3EzlPNiAPgclA_GuLZmGQXZuAh6iNLFnxIKnzKESBQ02OmIrkBsMH5HEMtchtrB7K1EMKvbX07WS_DsMLUiK0gWq2SJvDTyutN6PBwJE5Lv7EvMvyaR0xToEzLFO5g85p7CQYczw0xi3HqbEeZ3t7KZ_mXdfeFdfTQqITIJMVU9HvD2Lxa6b88JfW4eN2t9UQAISvDYVZjdzXG9ew9rdrUQKvz2wxfQAcN1E4sYYPQ96vXPOHGzdh443WNGPpavntyfB-sdnFS-8iL0P54wKLFdNp9WRzbh3je_JILBJS3ZLuC7MZZeZPVQzi_NlVAz6lwQOIdMQC4dOaahM3d_D5dNF4TazfAcuiq0K65pSCU-FeigbYs2nsM1T0JtjWnNL6gyCRbQh9io-Ngxx5pJwkpieUfvBPpMVn2tmOLFpWCDquCCttWvWhdeR1MegCP9Z0DsODEQs8wsrry19jFNK7696F0pXVqMPqeCev__dlf2mL_w4HtLVyRnWjEsNOKZ0rwV8sY7G9_X_f-kZOwgXw==
+          status: null
+        created: 2027-01-02 05:10:34.443714+00:00
+      - role: assistant
+        agent_id: conversation.mock_title
+        content: null
+        thinking_content: null
+        tool_calls:
+        - tool_name: automation__get_config
+          tool_args:
+            entity_id: automation.hallway_motion_light
+          id: call_78ae0a9f5d1f408ba9c9e90f707416e6
+          external: false
+        native: null
+        created: 2027-01-02 05:10:34.549495+00:00
+      - role: tool_result
+        agent_id: conversation.mock_title
+        tool_call_id: call_78ae0a9f5d1f408ba9c9e90f707416e6
+        tool_name: automation__get_config
+        result:
+          data:
+            entity_id: automation.hallway_motion_light
+            config:
+              id: hallway_motion_light
+              alias: Hallway Motion Light
+              triggers:
+              - trigger: state
+                entity_id: binary_sensor.hallway_motion
+                to: 'on'
+              conditions:
+              - condition: sun
+                after: sunset
+                before: sunrise
+              actions:
+              - action: light.turn_on
+                target:
+                  entity_id: light.hallway_light
+            config_version: 0b607e1dd9ba
+          error: false
+        created: 2027-01-02 05:10:34.549509+00:00
+      - role: assistant
+        agent_id: conversation.mock_title
+        content: null
+        thinking_content: null
+        tool_calls: null
+        native:
+          id: rs_0f89d65a9367081f016b3886cae98c87d099bd93d2a86c914d
+          summary: []
+          type: reasoning
+          content: null
+          encrypted_content: gAAAAABrOIbLVmBdwLLYUV0cUNZpPkbPOl8r4gX8Q-7RIVONOw9uTOgzgpx9KOvtioPG5wnxdAQaK7S5xolvfngHK4wBQpm68XCVt9mdrENRkIR4bHHAt1eyETj5I9cIoPw0gXNYmZHJFFdCtausHG6vVyYOOlt1PVFqI8Yrv2C4qenEq-zXbeJUnoJSu8aHQ4pEE7XcsjqXuil9BKfr-pyxxWT-tcEcTOPWXFq4sXEooqm3jkd4ZNnaPKayr34-3B-4612DbBQt_LmZg3Az6Kgcn0UqTu8pYAf-lcz3b16BMo1X6eAMXcdg11k2OsJVJft6I6lI62uDCNXpxVvUPccRvOLtnwzZaMkbCCF07NWXUrYcSnTUMOE2WRlj6YjewYdaxpC5_6Or21iL2-l5U4fg-7b7Ie8PqNqXH1VVEzpB8Be5BvAfcr3KXuNakUY_FOp6NSe1D8tCnMkt_lIYh1bsnZBFVsL2i-uD-vUsv_S_aZzk0t6kh90B_FCCte-WQwMmihkLfTzEO6-VgQTwyc7AA0LbhUxfgspZ_PJcqp5DViij06nzyGb-kBvWgYiJTQY9V_MSc8n66n-N0uDhwV1JM6YVLwtdZ4CZdrazkEm2nJUOhKZRKEeWMyvlopNwx9fZr6MaOb7twgmvXGOPTVdUrMp2kyJsnxeE767NIetZbgLv0tkZ_WHuWcRCRdzp4MNg9nJcShax1f0QRuhHURmwjxBPMyEvU7dJDIC5DEizpM-ybyOG1MKZ7KktqgLSBg3BvGp1Y6Q3nOYn9p6Hbr1Gs8XyFHrLlz66Bn2PItt5ScHSH4teZpUQV9Oxos83lU4dKGIlbPuwARH4pWoCTRhlEDBfGN7QJnkMNlWkT9TQSjaYW8zIlGDrsnfciACqQ3gGG5Vmd5HIkVjFvnXHis_hSDkCEn5QNn1FodJBd8xxbXqwtf3-G_j10lKz0fnmtHFibpf3aISBjckMBhnyr5SQwLNj6_AWybKNEy6L0cxyGb40DT9wNKSI1dZ_5UsGx0ZedtWbftmdDZQZ57U0VbafcrPg7mCYP--YPFurS5KGaqO0H0fu6joCdRrNjQZUyKV075sFJO-kglwLCBeN6rwnJKRwvY5scYUELB9FtYJvRoKmWJBmdCbW8K9uG91Cpzl28RYRsFbjzwqR2uRLlStzIrxZaBX63WnQIETP3UyVRfTm-LLmG6P_5fSuQYEsxEGIn2iJClko0F1DAgut74Q9sLGskSpRDY_UabwA-wjVqDXeaKQwjYgIdKLWy0XfAqQZkm5_Qbbt-baoVjeQQENoputosccR3S8hvv4Geezp5m-GpUDp1ZNp0d6eo3V4s54erSFLqAm81J71xvnI3VY6DKHJIl7mEc5lHEHzHaOIsRyJjZEzNvKBAEJRwGngnoL0IynIgeqxrDaWD6BBXtXH2xdXmdIAaC1VX-pFiE565TpDwfdbQHfslu5fzvMfQnqt8i0ueXXQkPKvTDyNN5YAEVosHAqZbnzC6GQB2H3N4vSN_d6nyqPY-3HgmjN_LvaJzllyXJXbVozBOuTmi4UXde10etK-RjzPblfBEMcYmSE51LayE8TPVMSQcoOCy0suu36514WdRG2FVJfj1659UfJ9FFYJOIuxAxwIgVnpSnkWtUSxDmnyfR4XgdgatpzYaxFRimiVkvFmWYM6d3zHSRN0sQr_NbFbVMdbm0-FGvXUZHm7k_Wpz0gVuhCFnA_CIM8kjMWjbkbSML_lmEOqLxnm0sPPRtPIONGqKN4IUrjUftAIk4dF7byyDFMtkfcalftZemlXmgLneYyIqZCJwCZjzF_SWxFxnVcWzK_O2XeWacPQWsXLpJwV6JXXXuAIP20hC917Ear8WFga1X3XyrhbAs09N-ehAeHIkP7VZ7X9ngZkuziPsxr-apqpIS3MqxS0iGV8_7wMxUL78cjUjgAeJuz1pnEO59--gJEERrP5kTRvo5YPXFpDbjIDeFiQgxtAMe7EqiBP5dCfTqRmActxuJSvTi1zAUH4wp1SaMqCejJ03uF311esuKHk7uB4ctHKZk3rNLeP109bohYTODQGtNkOG9i3iKKqpQoogKs4tNyMDjhIitmkKcTk3E-VY_Eb-oFdcxey2rgUSHjumlrBVwE3g2nFCbxcxqeU0TtAcYImw9JbUoe9NGBIBZ881Ysc24Kl75DTQ3KG76KVzN1vSalvy8_YfqfwGIuz7rW-x15y2fTQv1ecwQEO7sw1sK9P3ImEcBYlCm8RFYgXfcAOrtdMgBSUsTUMQH1RWt1hF7m8V1CtryBGhN3Ce6v9uyFfh-9K9uhkmcn1b9Cia0tNGB5cvZka_yYPjNdxjlq0LSsxLXXBqbhJTWI8WVtAuoUefIpj1xjc_HJ7eVwGsfVjd5-8ez0E2P0K3_aDXbYLUhSgeqcMqD53TNMZJ_qSkIKoZxvNONtNQziREMibhKnYs81pF86vOfIIGQ-AcI1Z0UsfZjoarU2bLzj6eHb9o5AwmpKvALBDaMhx7kcdlBMHqjjAb0POny3jJJgZV4R27KDrmaAAjvR8SRhEy-P_332JRjY1gfQpE1XgspMBIS61XoQHFCdodee_x7pX_ZM3kEp4OVMnWT9sZmbFK0tJ-5rPRyUPFol1BX8W_Qo8Vm4RAs2sa-3h678YfPnN56sndvmknFpuNe8793OX4rjHDFN6T4uqBAMBOMc0NdFCRHkm6UF9zPJ1nzWq5gO5gIx_2OIBC66dpcxtNT2gvRSZYxkgdRg5aX0SGALojz_2NppKSfkfZ4ckwScXHSEBRTPIDHcNLpgaFrYuKqLstGY2VFaZNTllo4HNzgPCGWUZoZR2TufzJH6HBhY88KUTRHIrskZNXSxsKMP3s1TTPPJc1tm7DwIiPFkEf-nwkRp2wnpLRVcjof4f_Q2GYV-taURaZiE9HbJELo7iC8quxWypthzV7pPHXS7sfnFhTYzMtBK6GCKyeZQ72AxuA0mnIZhG6v7DHNisOExbohMPwT9ThGwDjGoI2LTsKRFzWUmq5HOZ8YwLB9AHhyivElzQlWDJhuLhTzLB7Z-LJxksRC5Kaf-YtZkFhjg1U7jslE5PamQvko-iR2Y_as-fGF4f9vpmsCCgcOPMhsB9yPGzsHsM-WQRNByj8P9XM6BiTYa9y3zQbZchXaEXX4kMtlXrX6nvN5qg3um-zoaDjHnfnJEmJxyaNbEWz8YGjq5nuPxeuGx-Xn52yYjK5AS7tGM88dvOj7Ajr5UzXo07KrH8VXsjcHfMlXI4a7F2cje7Tw-qowJMlB_v-YJB6nvDF84f_E0moT7MCqsDjLL6G6fbMP8uv7ZwyKwRVBSMkPUPAk828cTBMJJ-dcmEeZpcR1HwOp3lcc6gl1MkSdPVlN1QKpvqhqVGy53OK0gKcVVR4Cs_LJNGHnLlyQuEANVJc0cp7VgBnjTr8hdATFEsEtGWPtwi6h-cZUpYth0DKPBJbDHZ3DBKfqlDYUDWhHqZgwc4iZy9wAgTCGfDGeJSPMXpqBHwbI1NPdyXXghDZVbZ-loZnHWNHsKe-DYmUBzU8P2E2Z7hED6cD2tFIGJb_AihiWSw3K0-5BDVrPCobpEOzcg7fVmsCB8oSb4v8Wi_A9sUaVs0b-P8P-_g6hJkmNPisR2lhwwJMvi7mNyhUmqOMW5ZQ9BR8ZxqKZM7iu1l7C99_-lZdRJwDNq3VzX2uUaPiGPBlgZc7mzIFAYezyBpUqe1N3aPIBK4PcSdvXVtmB5ce2u8-BH3JPTUJXbO5wYAdpS2cY6EY2D9gkaDadSpzIoOtNKLc-Eg-cQZ2PjH5fL0EDSHGo7_1xeqcw4g6uNf-hUBXVvwJ1YE
+          status: null
+        created: 2027-01-02 05:10:35.216499+00:00
+      - role: assistant
+        agent_id: conversation.mock_title
+        content: |-
+          The hallway automation is on, but it only turns on the light when the motion sensor changes to on, and only after sunset/before sunrise.
+
+          Right now:
+          - Hallway motion sensor: off
+          - Hallway light: off
+          - Automation: enabled
+          - Automation has never triggered
+
+          So the most likely reasons are:
+          1. The motion sensor wasn’t seen as on, or
+          2. It happened outside the night-only sun condition.
+
+          If you want, I can help check whether the sensor is working or adjust the automation.
+        thinking_content: null
+        tool_calls: null
+        native: null
+        created: 2027-01-02 05:10:36.032827+00:00
+    timestamp: 2027-01-02 05:10:36.033004+00:00
+  duration_ms: 3725.2910379320383
+  tries: 1

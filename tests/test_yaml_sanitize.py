@@ -98,6 +98,25 @@ def test_sanitize_yaml_value_normalizes_subclasses_and_preserves_dates() -> None
     }
 
 
+def test_sanitize_yaml_value_converts_pydantic_models() -> None:
+    """Pydantic-like SDK objects (e.g. OpenAI ResponseReasoningItem) dump cleanly."""
+
+    class _FakeReasoningItem:
+        def model_dump(self) -> dict[str, Any]:
+            return {
+                "id": "rs_123",
+                "type": "reasoning",
+                "summary": [],
+                "status": _Color.RED,
+            }
+
+    sanitized = sanitize_yaml_value({"native": _FakeReasoningItem()})
+    assert sanitized == {
+        "native": {"id": "rs_123", "type": "reasoning", "summary": [], "status": "red"}
+    }
+    assert yaml.safe_load(yaml_dump(sanitized)) == sanitized
+
+
 @pytest.fixture(name="hass_config_dir")
 def hass_config_dir_fixture(hass_tmp_config_dir: str) -> str:
     """Provide an isolated per-test config directory wired for YAML reloads."""
