@@ -16,7 +16,7 @@ DATASET_DIR = pathlib.Path("datasets/control_assist_admin")
 
 
 def test_control_assist_admin_dataset_config_and_slice_balance() -> None:
-    """Verify control_assist_admin loads cleanly with combined APIs and 36 tasks."""
+    """Verify control_assist_admin loads cleanly with combined APIs and expected slices."""
     card = read_dataset_card(DATASET_DIR)
     assert card.name == "control_assist_admin"
     assert card.config_entry_options == {"llm_hass_api": ["assist", "homeassistant"]}

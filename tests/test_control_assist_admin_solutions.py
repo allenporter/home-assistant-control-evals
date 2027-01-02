@@ -1,10 +1,10 @@
 """Solution benchmark verifying every control_assist_admin task via real HA tools.
 
-For each of the 36 tasks in `datasets/control_assist_admin`, loads
+For each task in `datasets/control_assist_admin`, loads
 `admin_home/_fixtures.yaml` with the combined `["assist", "homeassistant"]` LLM
-APIs (>100 tools across Assist intents and 27 HA admin components), applies
-`world_seed`, runs an oracle solution calling ONLY real HA LLM tools, and
-asserts exact-set offline grading passes with zero unintended mutations.
+APIs (Assist intents and HA admin components), applies `world_seed`, runs an
+oracle solution calling ONLY real HA LLM tools, and asserts exact-set offline
+grading passes with zero unintended mutations.
 """
 
 from __future__ import annotations
