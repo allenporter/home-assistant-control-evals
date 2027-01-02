@@ -1,0 +1,7 @@
+---
+- model_id: gemini-3.5-flash-lite
+  good_percent: 92.6%
+  confidence_interval: 4.9%
+  good: 100
+  total: 108
+
