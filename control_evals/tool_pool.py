@@ -64,6 +64,7 @@ async def async_snapshot_tool_pool(
     *,
     context: Context | None = None,
     loaded_components: Sequence[str] | None = None,
+    agent_id: str | None = None,
 ) -> ToolPoolSnapshot:
     """Inspect all tools registered on the specified LLM API(s)."""
     if context is None:
@@ -75,6 +76,7 @@ async def async_snapshot_tool_pool(
         language="en",
         assistant="conversation",
         device_id=None,
+        agent_id=agent_id,
     )
     api_list = list(api_ids)
     api_instance = await llm.async_get_api(hass, api_list, llm_context)

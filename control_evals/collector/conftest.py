@@ -59,6 +59,7 @@ async def tool_pool_snapshot_fixture(
     hass: HomeAssistant,
     configure_prerequisites: Any,
     conversation_context: Context | None,
+    conversation_agent_id: str,
     merged_model_config: ModelConfig,
     dataset_card: DatasetCard,
 ) -> ToolPoolSnapshot:
@@ -74,6 +75,7 @@ async def tool_pool_snapshot_fixture(
         api_ids,
         context=conversation_context,
         loaded_components=loaded_components,
+        agent_id=conversation_agent_id,
     )
 
 

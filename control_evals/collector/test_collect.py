@@ -25,6 +25,7 @@ from control_evals.world_seed import (
     async_apply_world_seed,
     task_metadata_from_eval_task,
 )
+from control_evals.yaml_config import sanitize_yaml_value
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -104,9 +105,9 @@ async def test_collect_control(
         model_id=model_id,
         task_id=eval_task.task_id,
         category=eval_task.category,
-        task=task,
-        response=response,
-        context=context,
+        task=sanitize_yaml_value(task),
+        response=response if type(response) is str else str(response),
+        context=sanitize_yaml_value(context),
     )
     _LOGGER.debug(
         "Collected control output %s (world_diff_empty=%s, tools=%d)",

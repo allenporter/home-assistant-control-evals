@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
-from enum import Enum
 from typing import Any
 
 from homeassistant.config import (
@@ -29,7 +28,11 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
 
-from control_evals.yaml_config import load_yaml_dict, load_yaml_list
+from control_evals.yaml_config import (
+    load_yaml_dict,
+    load_yaml_list,
+    sanitize_yaml_value,
+)
 
 __all__ = [
     "BUCKET_IDENTITY_FIELDS",
@@ -325,28 +328,6 @@ def _snapshot_notifications(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
     }
 
 
-def _normalize_yaml_value(value: Any) -> Any:
-    """Recursively normalize values to plain YAML-serializable Python types."""
-    if isinstance(value, Enum):
-        return _normalize_yaml_value(value.value)
-    if isinstance(value, Mapping):
-        return {
-            _normalize_yaml_value(k): _normalize_yaml_value(v) for k, v in value.items()
-        }
-    if isinstance(value, (set, frozenset)):
-        normalized = [_normalize_yaml_value(v) for v in value]
-        try:
-            return sorted(normalized)
-        except TypeError:
-            return sorted(normalized, key=lambda v: (type(v).__name__, repr(v)))
-    if isinstance(value, (list, tuple)):
-        return [_normalize_yaml_value(v) for v in value]
-    # HA's load_yaml returns annotatedyaml subclasses (e.g. NodeStrClass) rejected by safe_dump.
-    if isinstance(value, str) and type(value) is not str:
-        return str(value)
-    return value
-
-
 async def _snapshot_id_based_yaml(
     hass: HomeAssistant, domain: str, config_path: str
 ) -> dict[str, dict[str, Any]]:
@@ -366,7 +347,7 @@ async def _snapshot_id_based_yaml(
         item_id = str(raw_id)
         if item_id in snapshot:
             raise ValueError(f"{config_path} contains duplicate id {item_id!r}")
-        snapshot[item_id] = _normalize_yaml_value(item)
+        snapshot[item_id] = sanitize_yaml_value(item)
     return snapshot
 
 
@@ -378,7 +359,7 @@ async def _snapshot_scripts_yaml(hass: HomeAssistant) -> dict[str, dict[str, Any
         load_yaml_dict, hass.config.path(SCRIPT_CONFIG_PATH)
     )
     return {
-        str(script_id): _normalize_yaml_value(cfg) for script_id, cfg in scripts.items()
+        str(script_id): sanitize_yaml_value(cfg) for script_id, cfg in scripts.items()
     }
 
 
@@ -475,7 +456,7 @@ def snapshot_world(hass: HomeAssistant) -> WorldSnapshot:
             "state": entry.state.value,
             "pref_disable_new_entities": entry.pref_disable_new_entities,
             "pref_disable_polling": entry.pref_disable_polling,
-            "options": _normalize_yaml_value(entry.options),
+            "options": sanitize_yaml_value(entry.options),
         }
         for entry in hass.config_entries.async_entries()
     }
