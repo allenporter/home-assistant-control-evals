@@ -21,6 +21,7 @@ from control_evals.grader import grade_model_output
 from control_evals.tool_pool import extract_trace_telemetry
 
 __all__ = [
+    "ModelCostRates",
     "ParetoSummaryRow",
     "build_pareto_report",
     "build_reports_readme",
@@ -29,6 +30,15 @@ __all__ = [
     "load_model_outputs",
     "main",
 ]
+
+
+@dataclass(frozen=True)
+class ModelCostRates:
+    """Per-1M-token USD pricing rates for a model card."""
+
+    input_per_1m: float
+    cached_input_per_1m: float
+    output_per_1m: float
 
 
 @dataclass(frozen=True)
@@ -64,11 +74,11 @@ _SecretIgnoringLoader.add_constructor(
 )
 
 
-def load_model_costs(models_dir: pathlib.Path) -> dict[str, tuple[float, float]]:
-    """Return `{model_id: (input_per_1m, output_per_1m)}` from model cards."""
+def load_model_costs(models_dir: pathlib.Path) -> dict[str, ModelCostRates]:
+    """Return `{model_id: ModelCostRates}` from model cards."""
     if not models_dir.is_dir():
         return {}
-    costs: dict[str, tuple[float, float]] = {}
+    costs: dict[str, ModelCostRates] = {}
     for card_path in sorted(models_dir.glob("**/*.yaml")):
         if "archive" in card_path.relative_to(models_dir).parts:
             continue
@@ -81,8 +91,16 @@ def load_model_costs(models_dir: pathlib.Path) -> dict[str, tuple[float, float]]
             continue
         in_rate = cost.get("input_tokens")
         out_rate = cost.get("output_tokens")
+        cached_rate = cost.get("cached_input_tokens")
         if _is_number(in_rate) and _is_number(out_rate):
-            costs[model_id] = (float(in_rate), float(out_rate))
+            eff_cached = (
+                float(cached_rate) if _is_number(cached_rate) else float(in_rate)
+            )
+            costs[model_id] = ModelCostRates(
+                input_per_1m=float(in_rate),
+                cached_input_per_1m=eff_cached,
+                output_per_1m=float(out_rate),
+            )
     return costs
 
 
@@ -132,7 +150,7 @@ def _aggregate_group(
     slice_name: str,
     items: list[ModelOutput],
     *,
-    model_cost: tuple[float, float] | None = None,
+    model_cost: ModelCostRates | None = None,
 ) -> ParetoSummaryRow:
     passed = 0
     unintended = 0
@@ -201,13 +219,20 @@ def _aggregate_group(
     )
 
     avg_in = _mean(input_tokens_vals)
+    avg_cached_in = _mean(cached_tokens_vals) or 0.0
     avg_out = _mean(output_tokens_vals)
     avg_cost_per_100: float | None = None
     if model_cost is not None and avg_in is not None:
-        in_rate, out_rate = model_cost
-        # List price per 100 tasks (USD): (100 * tokens) / 1_000_000 * rate_per_1M
+        cached_in = min(avg_cached_in, avg_in)
+        uncached_in = max(0.0, avg_in - cached_in)
+        # Cache-adjusted USD per 100 tasks: (100 * tokens) / 1_000_000 * rate_per_1M
         avg_cost_per_100 = round(
-            (avg_in * in_rate + (avg_out or 0.0) * out_rate) / 10_000.0,
+            (
+                uncached_in * model_cost.input_per_1m
+                + cached_in * model_cost.cached_input_per_1m
+                + (avg_out or 0.0) * model_cost.output_per_1m
+            )
+            / 10_000.0,
             3,
         )
 
@@ -235,7 +260,7 @@ def _aggregate_group(
 def build_pareto_report(
     outputs: list[ModelOutput],
     *,
-    model_costs: Mapping[str, tuple[float, float]] | None = None,
+    model_costs: Mapping[str, ModelCostRates] | None = None,
 ) -> tuple[list[ParetoSummaryRow], list[ParetoSummaryRow]]:
     """Return `(overall_rows, by_slice_rows)` sorted by model_id and slice."""
     by_model: dict[str, list[ModelOutput]] = {}
@@ -423,8 +448,9 @@ def build_reports_readme(
         "",
         (
             "_Note: `Tools` shows `avg tools sent per turn / total registered pool`. "
-            "`$/100` is estimated list-price USD per 100 tasks from logged tokens "
-            "(excluding prompt-cache discounts and unlogged reasoning/thinking tokens). "
+            "`$/100` is estimated cache-adjusted USD per 100 tasks from logged tokens "
+            "(applying each model's cached-input read rate where reported; OpenAI cache "
+            "hits and unlogged reasoning/thinking tokens are not yet exposed by HA). "
             "Output tokens are tracked in `pareto-report.yaml` but omitted here until HA "
             "exposes reasoning/thinking token counts._"
         ),

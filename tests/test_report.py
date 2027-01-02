@@ -356,24 +356,29 @@ def test_render_pareto_svg_broken_y_and_family_legend() -> None:
 
 
 def test_render_cost_pareto_svg_and_load_model_costs(tmp_path: pathlib.Path) -> None:
-    """load_model_costs parses model cards without secrets.yaml and renders cost SVG."""
+    """load_model_costs parses model cards without secrets.yaml and renders cache-adjusted cost SVG."""
     import xml.etree.ElementTree as ET
 
     from control_evals.chart import render_cost_pareto_svg
-    from control_evals.report import load_model_costs
+    from control_evals.report import ModelCostRates, load_model_costs
 
     costs = load_model_costs(pathlib.Path("models"))
-    assert costs["gemini-3.5-flash-lite-low"] == (0.30, 2.50)
-    assert costs["gpt-6.2-sol"] == (2.00, 10.00)
-    assert costs["claude-opus-5-6-tool-search"] == (4.00, 20.00)
+    assert costs["gemini-3.5-flash-lite-low"] == ModelCostRates(0.30, 0.03, 2.50)
+    assert costs["gemini-helium"] == ModelCostRates(1.50, 0.075, 7.50)
+    assert costs["gpt-6.2-sol"] == ModelCostRates(2.00, 0.10, 10.00)
+    assert costs["claude-opus-5-6-tool-search"] == ModelCostRates(4.00, 0.20, 20.00)
 
+    rates = ModelCostRates(1.0, 0.1, 5.0)
     overall, _ = build_pareto_report(
         _sample_outputs(),
-        model_costs={"full-tools": (1.0, 5.0), "tool-search": (1.0, 5.0)},
+        model_costs={"full-tools": rates, "tool-search": rates},
     )
     by_id = {row.model_id: row for row in overall}
-    assert by_id["full-tools"].avg_cost_per_100_usd == 1.24
-    assert by_id["tool-search"].avg_cost_per_100_usd == 0.275
+    # full-tools: (6000 * 1.0 + 6000 * 0.1 + 80 * 5.0) / 10_000 = 0.70
+    assert by_id["full-tools"].avg_cost_per_100_usd == 0.7
+    # tool-search: avg in=2300, avg cached=1750, uncached=550, avg out=90
+    # (550 * 1.0 + 1750 * 0.1 + 90 * 5.0) / 10_000 = 0.1175
+    assert by_id["tool-search"].avg_cost_per_100_usd == 0.117
 
     svg_cost = render_cost_pareto_svg(overall, title="Cost Test")
     assert ET.fromstring(svg_cost).tag.endswith("svg")
@@ -387,7 +392,7 @@ def test_render_cost_pareto_svg_and_load_model_costs(tmp_path: pathlib.Path) -> 
     models_dir.mkdir()
     for mid in ("full-tools", "tool-search"):
         (models_dir / f"{mid}.yaml").write_text(
-            f"model_id: {mid}\ncost:\n  input_tokens: 1.0\n  output_tokens: 5.0\n"
+            f"model_id: {mid}\ncost:\n  input_tokens: 1.0\n  cached_input_tokens: 0.1\n  output_tokens: 5.0\n"
         )
     run_dir = tmp_path / "reports" / "control_assist_admin" / "2027.1.0b0"
     for output in _sample_outputs():

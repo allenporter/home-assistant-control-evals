@@ -24,8 +24,8 @@ _FAMILIES: tuple[tuple[str, tuple[str, ...], str], ...] = (
 )
 _DEFAULT_FAMILY: tuple[str, str] = ("Other", "#7c3aed")
 
-# Conservative character width (px) for 11px sans-serif font.
-_CHAR_WIDTH = 6.3
+# Conservative character width (px) for 11px sans-serif font (incl. bold).
+_CHAR_WIDTH = 6.6
 _DOT_RADIUS = 5.0
 _DOT_CLEARANCE = _DOT_RADIUS + 2.5
 
@@ -284,8 +284,8 @@ def _label_box(
     anchor: str,
     text: str,
     *,
-    pad_x: float = 2.5,
-    pad_y: float = 2.0,
+    pad_x: float = 3.0,
+    pad_y: float = 2.5,
 ) -> Box:
     """Return conservative bounding box (x0, y0, x1, y1) for an SVG text element.
 
@@ -427,6 +427,8 @@ def _place_labels(
         (-24.0, 116.0, "end", 77.0),
         (24.0, 132.0, "start", 86.0),
         (-24.0, 132.0, "end", 87.0),
+        (24.0, 148.0, "start", 96.0),
+        (-24.0, 148.0, "end", 97.0),
     )
 
     choice: list[tuple[float, float, str, Box, tuple[Point, ...]] | None] = [None] * n
@@ -446,13 +448,13 @@ def _place_labels(
 
         # Hard plot boundary constraints (labels never cross axes)
         if box[0] < min_x:
-            score += 200_000.0 + (min_x - box[0]) * 200.0
+            score += 400_000.0 + (min_x - box[0]) * 400.0
         if box[2] > max_x:
-            score += 200_000.0 + (box[2] - max_x) * 200.0
+            score += 400_000.0 + (box[2] - max_x) * 400.0
         if box[1] < min_y:
-            score += 200_000.0 + (min_y - box[1]) * 200.0
+            score += 400_000.0 + (min_y - box[1]) * 400.0
         if box[3] > max_y:
-            score += 200_000.0 + (box[3] - max_y) * 200.0
+            score += 400_000.0 + (box[3] - max_y) * 400.0
 
         # Avoid covering the axis-break band
         if avoid_band is not None:
@@ -991,7 +993,7 @@ def render_cost_pareto_svg(
         legend_model_ids=[p[0] for p in valid_points],
         title=title,
         title_suffix="Pass Rate vs. Est. Cost / 100 Tasks",
-        subtitle="↖ top-left is better · log cost (list price, excl. cache & thinking) · dashed line & bold = Pareto frontier",
+        subtitle="↖ top-left is better · log cost (cache-adjusted where logged; excl. unlogged thinking) · dashed line & bold = Pareto frontier",
         x_axis_label="Est. Cost / 100 Tasks (USD, log scale)",
         fmt_x=_fmt_usd_axis,
         bound_candidates=_COST_BOUND_CANDIDATES,
