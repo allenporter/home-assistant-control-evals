@@ -35,4 +35,8 @@ def test_all_model_cards_load_cleanly() -> None:
         "gemini-helium",
         "gemini-helium-minimal",
         "gemini-helium-low",
+        "gpt-6-luna",
+        "gpt-6-luna-none",
+        "gpt-5.4-mini",
+        "gpt-6.1-terra",
     }.issubset(set(ids))

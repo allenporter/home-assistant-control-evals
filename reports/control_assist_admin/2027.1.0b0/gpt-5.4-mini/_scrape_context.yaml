@@ -1,0 +1,26 @@
+---
+uuid: ba5794c2-9617-4c2b-96dd-92e28859e5b7
+timestamp: '2027-01-02T05:05:16.130505'
+scrape_config:
+  dataset: control_assist_admin
+  dataset_path: datasets/control_assist_admin
+  dataset_version: v0
+  model_id: gpt-5.4-mini
+  model_output_path: reports/control_assist_admin/2027.1.0b0
+version: 2027.1.0b0
+context:
+  user: vscode
+  argv:
+  - /workspaces/home-assistant-control-evals/.venv/lib/python3.14/site-packages/pytest/__main__.py
+  - -p
+  - no:respx
+  - -o
+  - asyncio_mode=auto
+  - -o
+  - asyncio_default_fixture_loop_scope=function
+  - control_evals/collector
+  - --models=gpt-5.4-mini
+  - --dataset=datasets/control_assist_admin
+  - --model_output_dir=reports/control_assist_admin/2027.1.0b0
+  - --models_dir=models
+notes: ''

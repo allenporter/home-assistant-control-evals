@@ -119,4 +119,84 @@
     tools_sent_per_turn_avg: 106.0
     max_tools_sent_avg: 106.0
     total_tools_registered_avg: 106.0
+- model_id: gpt-5.4-mini
+  token_avg:
+    input_tokens: 48540.72
+    cached_input_tokens: 0.0
+    output_tokens: 177.89
+    duration_ms: 2461.6
+    n_count: 2.88
+  token_sum:
+    input_tokens: 5242398
+    cached_input_tokens: 0
+    output_tokens: 19212
+    duration_ms: 265853.0100211501
+    n_count: 311
+  token_input_cache_ratio: 0.0
+  tool_stats:
+    round_trips_avg: 2.88
+    tool_calls_avg: 2.44
+    tools_sent_per_turn_avg: 106.0
+    max_tools_sent_avg: 106.0
+    total_tools_registered_avg: 106.0
+- model_id: gpt-6-luna
+  token_avg:
+    input_tokens: 52057.5
+    cached_input_tokens: 0.0
+    output_tokens: 114.32
+    duration_ms: 2473.77
+    n_count: 3.09
+  token_sum:
+    input_tokens: 5622210
+    cached_input_tokens: 0
+    output_tokens: 12347
+    duration_ms: 267167.0270189643
+    n_count: 334
+  token_input_cache_ratio: 0.0
+  tool_stats:
+    round_trips_avg: 3.09
+    tool_calls_avg: 2.49
+    tools_sent_per_turn_avg: 106.0
+    max_tools_sent_avg: 106.0
+    total_tools_registered_avg: 106.0
+- model_id: gpt-6-luna-none
+  token_avg:
+    input_tokens: 60032.94
+    cached_input_tokens: 0.0
+    output_tokens: 128.65
+    duration_ms: 2736.02
+    n_count: 3.51
+  token_sum:
+    input_tokens: 6483558
+    cached_input_tokens: 0
+    output_tokens: 13894
+    duration_ms: 295489.74746465683
+    n_count: 379
+  token_input_cache_ratio: 0.0
+  tool_stats:
+    round_trips_avg: 3.51
+    tool_calls_avg: 3.7
+    tools_sent_per_turn_avg: 106.0
+    max_tools_sent_avg: 106.0
+    total_tools_registered_avg: 106.0
+- model_id: gpt-6.1-terra
+  token_avg:
+    input_tokens: 49722.26
+    cached_input_tokens: 0.0
+    output_tokens: 131.52
+    duration_ms: 3718.86
+    n_count: 2.92
+  token_sum:
+    input_tokens: 5370004
+    cached_input_tokens: 0
+    output_tokens: 14204
+    duration_ms: 401636.442579329
+    n_count: 315
+  token_input_cache_ratio: 0.0
+  tool_stats:
+    round_trips_avg: 2.92
+    tool_calls_avg: 3.85
+    tools_sent_per_turn_avg: 106.0
+    max_tools_sent_avg: 106.0
+    total_tools_registered_avg: 106.0
 

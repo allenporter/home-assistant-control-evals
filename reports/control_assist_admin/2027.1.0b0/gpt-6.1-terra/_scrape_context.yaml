@@ -1,0 +1,26 @@
+---
+uuid: 6a5fafa2-4600-43fb-88a5-7419c759c2fe
+timestamp: '2027-01-02T05:05:16.669071'
+scrape_config:
+  dataset: control_assist_admin
+  dataset_path: datasets/control_assist_admin
+  dataset_version: v0
+  model_id: gpt-6.1-terra
+  model_output_path: reports/control_assist_admin/2027.1.0b0
+version: 2027.1.0b0
+context:
+  user: vscode
+  argv:
+  - /workspaces/home-assistant-control-evals/.venv/lib/python3.14/site-packages/pytest/__main__.py
+  - -p
+  - no:respx
+  - -o
+  - asyncio_mode=auto
+  - -o
+  - asyncio_default_fixture_loop_scope=function
+  - control_evals/collector
+  - --models=gpt-6.1-terra
+  - --dataset=datasets/control_assist_admin
+  - --model_output_dir=reports/control_assist_admin/2027.1.0b0
+  - --models_dir=models
+notes: ''

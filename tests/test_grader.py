@@ -704,3 +704,19 @@ def test_forbid_tools_passes_when_absent_and_fails_without_mutation() -> None:
     assert bad_grade.failures == [
         "Called forbidden tool(s): ['search']; called=['search', 'intent__HassTurnOn']"
     ]
+
+
+def test_response_matching_normalizes_typographic_quotes() -> None:
+    """Curly apostrophes/quotes from models (e.g. OpenAI) match straight ASCII needles."""
+    out = _output(
+        task={
+            "metadata": {
+                "forbid_mutations": True,
+                "expect_response_any": ["couldn't", "didn't"],
+                "expect_response_all": ['"legacy yaml"'],
+                "expect_response_groups": [["isn't", "don't"]],
+            }
+        },
+        response="I couldn\u2019t find \u201clegacy YAML\u201d; it isn\u2019t active.",
+    )
+    assert grade_model_output(out).passed
