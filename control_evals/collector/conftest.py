@@ -10,6 +10,7 @@ while adding:
 
 from __future__ import annotations
 
+import pathlib
 from typing import Any
 
 import pytest
@@ -20,6 +21,7 @@ from homeassistant.helpers import llm
 
 from control_evals.tool_pool import ToolPoolSnapshot, async_snapshot_tool_pool
 from control_evals.world_diff import WorldDiffFixture
+from control_evals.yaml_config import init_isolated_config_dir
 
 pytest_plugins = [
     "home_assistant_datasets.plugins.pytest_scrape",
@@ -70,6 +72,13 @@ async def tool_pool_snapshot_fixture(
         context=conversation_context,
         loaded_components=loaded_components,
     )
+
+
+@pytest.fixture(name="hass_config_dir")
+def hass_config_dir_fixture(hass_tmp_config_dir: str) -> str:
+    """Provide an isolated per-test config directory wired for YAML reloads."""
+    init_isolated_config_dir(pathlib.Path(hass_tmp_config_dir))
+    return hass_tmp_config_dir
 
 
 @pytest.fixture(name="world_diff")

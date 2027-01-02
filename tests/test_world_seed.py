@@ -13,11 +13,14 @@ from home_assistant_datasets.datasets.assist_eval_task import (
     generate_assist_eval_tasks,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.setup import async_setup_component
 
 from control_evals.world_seed import (
     async_apply_world_seed,
     task_metadata_from_eval_task,
 )
+from control_evals.world_seed_runtime import expand_automation_entries
+from control_evals.yaml_config import init_isolated_config_dir
 
 
 def _load_first_task(yaml_file: pathlib.Path):
@@ -112,5 +115,178 @@ async def test_apply_world_seed_fails_fast(
     hass: HomeAssistant, seed: dict, match: str
 ) -> None:
     """Invalid seeds or unloaded target components raise ValueError immediately."""
+    with pytest.raises(ValueError, match=match):
+        await async_apply_world_seed(hass, seed)
+
+
+def test_expand_automation_entries_preserves_jinja_braces() -> None:
+    """Repeat templates substitute only {i}/{i:<fmt>} and leave Jinja {{ }} intact."""
+    expanded = expand_automation_entries(
+        [
+            {"id": "explicit", "alias": "Explicit"},
+            {
+                "repeat": 2,
+                "template": {
+                    "id": "filler_{i:02d}",
+                    "alias": "Filler {i}",
+                    "actions": [
+                        {
+                            "action": "notify.test",
+                            "data": {
+                                "message": "Auto {i}: {{ trigger.id }} {{i}}",
+                            },
+                        }
+                    ],
+                },
+            },
+        ]
+    )
+    assert [item["id"] for item in expanded] == ["explicit", "filler_01", "filler_02"]
+    assert (
+        expanded[1]["actions"][0]["data"]["message"] == "Auto 1: {{ trigger.id }} {{i}}"
+    )
+    assert (
+        expanded[2]["actions"][0]["data"]["message"] == "Auto 2: {{ trigger.id }} {{i}}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("raw_items", "match"),
+    [
+        ([{"repeat": 0, "template": {}}], "positive integer"),
+        ([{"repeat": True, "template": {}}], "positive integer"),
+        ([{"repeat": 2, "template": {}, "extra": 1}], "only 'repeat' and 'template'"),
+    ],
+)
+def test_expand_automation_entries_rejects_invalid_repeat(
+    raw_items: list, match: str
+) -> None:
+    """Malformed repeat blocks raise ValueError."""
+    with pytest.raises(ValueError, match=match):
+        expand_automation_entries(raw_items)
+
+
+def test_expand_automation_entries_rejects_non_mapping_template() -> None:
+    """Non-mapping repeat template raises TypeError."""
+    with pytest.raises(TypeError, match="must be a mapping"):
+        expand_automation_entries([{"repeat": 2, "template": "bad"}])
+
+
+@pytest.mark.parametrize(
+    ("content", "match"),
+    [
+        (
+            "automation: []\nscript: !include scripts.yaml\nscene: !include scenes.yaml\n",
+            "automation: !include automations.yaml",
+        ),
+        (
+            "# automation: !include automations.yaml\nscript: !include scripts.yaml\nscene: !include scenes.yaml\n",
+            "automation: !include automations.yaml",
+        ),
+        (
+            "automation: !include other.yaml\nscript: !include scripts.yaml\nscene: !include scenes.yaml\n",
+            "automation: !include automations.yaml",
+        ),
+    ],
+)
+def test_init_isolated_config_dir_validates_includes(
+    tmp_path: pathlib.Path, content: str, match: str
+) -> None:
+    """Existing configuration.yaml must contain exact !include directives without writing stubs."""
+    (tmp_path / "configuration.yaml").write_text(content, encoding="utf-8")
+    with pytest.raises(ValueError, match=match):
+        init_isolated_config_dir(tmp_path)
+    assert not (tmp_path / "automations.yaml").exists()
+
+
+@pytest.mark.parametrize(
+    ("seed", "match"),
+    [
+        ({"automations": [{"id": "a", "alias": "A"}]}, "automation"),
+        ({"scripts": {"s": {"alias": "S", "sequence": []}}}, "script"),
+        ({"scenes": [{"id": "sc", "name": "Sc", "entities": {}}]}, "scene"),
+        ({"traces": [{"domain": "automation", "item_id": "a"}]}, "trace"),
+        (
+            {"config_entries": [{"domain": "group", "title": "G", "setup": True}]},
+            "not loaded",
+        ),
+        (
+            {"flows_in_progress": [{"domain": "hue", "source": "user"}]},
+            "invalid source",
+        ),
+        (
+            {"flows_in_progress": [{"domain": "hue", "source": "reconfigure"}]},
+            "invalid source",
+        ),
+        ({"flows_in_progress": [{"source": "reauth"}]}, "domain"),
+        ({"users": [{"is_admin": True}]}, "name"),
+        ({"users": [{"name": "Disabled Owner", "is_active": False}]}, "owner"),
+    ],
+)
+async def test_apply_world_seed_runtime_fails_fast(
+    hass: HomeAssistant, seed: dict, match: str
+) -> None:
+    """New runtime seeders fail fast on invalid schemas or unloaded components."""
+    with pytest.raises(ValueError, match=match):
+        await async_apply_world_seed(hass, seed)
+
+
+@pytest.mark.parametrize(
+    ("seed", "match"),
+    [
+        (
+            {
+                "automations": [
+                    {"id": "dup", "alias": "A", "triggers": [], "actions": []},
+                    {"id": "dup", "alias": "B", "triggers": [], "actions": []},
+                ]
+            },
+            "duplicate id",
+        ),
+        (
+            {"scripts": {"reload": {"alias": "Bad", "sequence": []}}},
+            "invalid script_id",
+        ),
+        (
+            {"scripts": {"Not-A-Slug": {"alias": "Bad", "sequence": []}}},
+            "invalid script_id",
+        ),
+        (
+            {
+                "traces": [
+                    {
+                        "domain": "automation",
+                        "item_id": "a",
+                        "steps": [],
+                        "trace": {},
+                    }
+                ]
+            },
+            "both 'steps' and 'trace'",
+        ),
+        (
+            {"traces": [{"domain": "automation", "item_id": "a", "run_id": "12"}]},
+            "at least 4 characters",
+        ),
+        (
+            {
+                "flows_in_progress": [
+                    {"domain": "hue", "source": "reauth", "entry_title": "Missing"}
+                ]
+            },
+            "matched 0 entries",
+        ),
+    ],
+)
+async def test_seed_validation_for_loaded_components(
+    hass: HomeAssistant, tmp_path: pathlib.Path, seed: dict, match: str
+) -> None:
+    """Seeders reject invalid script IDs, duplicate IDs, bad traces, and ambiguous flows."""
+    init_isolated_config_dir(tmp_path)
+    hass.config.config_dir = str(tmp_path)
+    for comp in ("automation", "script", "scene", "trace"):
+        assert await async_setup_component(hass, comp, {})
+    await hass.async_block_till_done()
+
     with pytest.raises(ValueError, match=match):
         await async_apply_world_seed(hass, seed)

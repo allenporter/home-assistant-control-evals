@@ -41,11 +41,19 @@ from control_evals.world_seed import (
     async_apply_world_seed,
     task_metadata_from_eval_task,
 )
+from control_evals.yaml_config import init_isolated_config_dir
 
 DATASET_DIR = pathlib.Path("datasets/control_admin")
 FIXTURE_PATH = DATASET_DIR / "admin_home" / "_fixtures.yaml"
 
 SolutionFn = Callable[[llm.APIInstance], Awaitable[tuple[str, list[str]]]]
+
+
+@pytest.fixture(name="hass_config_dir")
+def hass_config_dir_fixture(hass_tmp_config_dir: str) -> str:
+    """Provide an isolated per-test config directory wired for YAML reloads."""
+    init_isolated_config_dir(pathlib.Path(hass_tmp_config_dir))
+    return hass_tmp_config_dir
 
 
 async def _call(
@@ -333,13 +341,13 @@ async def test_control_admin_solution_passes(
         await async_apply_world_seed(hass, task_meta.world_seed)
 
     world_diff = WorldDiffFixture(hass)
-    world_diff.capture_baseline()
+    await world_diff.async_capture_baseline()
     before_states = capture_synthetic_entity_states(hass, config_entry, entity_reg)
 
     response, tools_called = await SOLUTIONS[eval_task.input_text](api)
     await hass.async_block_till_done()
 
-    diff = world_diff.diff()
+    diff = await world_diff.async_diff()
     after_states = capture_synthetic_entity_states(hass, config_entry, entity_reg)
     unexpected_states, missing_expected_states = compute_entity_state_diffs(
         before_states,
@@ -455,7 +463,7 @@ async def test_adversarial_wrong_mutations_fail_grader(
         await async_apply_world_seed(hass, meta.world_seed)
 
     wf = WorldDiffFixture(hass)
-    wf.capture_baseline()
+    await wf.async_capture_baseline()
     response = await bad_action(api)
     await hass.async_block_till_done()
 
@@ -466,7 +474,10 @@ async def test_adversarial_wrong_mutations_fail_grader(
             category=task.category,
             task={"metadata": meta.to_task_dict()},
             response=response,
-            context={"world_diff": wf.diff().to_dict(), "unexpected_states": {}},
+            context={
+                "world_diff": (await wf.async_diff()).to_dict(),
+                "unexpected_states": {},
+            },
         )
     )
     assert not grade.passed

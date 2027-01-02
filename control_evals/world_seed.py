@@ -4,17 +4,25 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from types import MappingProxyType
 from typing import Any
 
 from home_assistant_datasets.datasets.assist_eval_task import EvalTask
-from homeassistant.config_entries import ConfigEntry, ConfigEntryDisabler
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
+
+from control_evals.world_seed_runtime import (
+    seed_automations,
+    seed_config_entries,
+    seed_flows_in_progress,
+    seed_scenes,
+    seed_scripts,
+    seed_traces,
+    seed_users,
+)
 
 __all__ = [
     "ControlTaskMetadata",
@@ -210,22 +218,8 @@ async def async_apply_world_seed(hass: HomeAssistant, seed: dict[str, Any]) -> N
                 hass, assistant, exposure_cfg["entity_id"], should_expose
             )
 
-    for entry_cfg in seed.get("config_entries") or []:
-        disabled_by = entry_cfg.get("disabled_by")
-        entry = ConfigEntry(
-            version=int(entry_cfg.get("version", 1)),
-            minor_version=int(entry_cfg.get("minor_version", 1)),
-            domain=entry_cfg["domain"],
-            title=entry_cfg["title"],
-            data=dict(entry_cfg.get("data") or {}),
-            options=dict(entry_cfg.get("options") or {}),
-            source=str(entry_cfg.get("source", "user")),
-            unique_id=entry_cfg.get("unique_id"),
-            discovery_keys=MappingProxyType({}),
-            subentries_data=None,
-            disabled_by=ConfigEntryDisabler(disabled_by) if disabled_by else None,
-        )
-        hass.config_entries._entries[entry.entry_id] = entry
+    if entry_cfgs := seed.get("config_entries"):
+        await seed_config_entries(hass, entry_cfgs)
 
     for issue_cfg in seed.get("issues") or []:
         severity_str = str(issue_cfg.get("severity", "warning")).lower()
@@ -271,6 +265,9 @@ async def async_apply_world_seed(hass: HomeAssistant, seed: dict[str, Any]) -> N
                 title=notif_cfg.get("title"),
                 notification_id=notif_cfg.get("notification_id"),
             )
+
+    if users := seed.get("users"):
+        await seed_users(hass, users)
 
     if persons := seed.get("persons"):
         from homeassistant.components.person import DATA_PERSON
@@ -336,5 +333,20 @@ async def async_apply_world_seed(hass: HomeAssistant, seed: dict[str, Any]) -> N
                     type=LogSettingsType.INTEGRATION,
                 ),
             )
+
+    if automations := seed.get("automations"):
+        await seed_automations(hass, automations)
+
+    if scripts := seed.get("scripts"):
+        await seed_scripts(hass, scripts)
+
+    if scenes := seed.get("scenes"):
+        await seed_scenes(hass, scenes)
+
+    if traces := seed.get("traces"):
+        await seed_traces(hass, traces)
+
+    if flows := seed.get("flows_in_progress"):
+        await seed_flows_in_progress(hass, flows)
 
     await hass.async_block_till_done()
