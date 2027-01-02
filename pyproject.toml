@@ -17,6 +17,8 @@ dependencies = [
     "numpy",
     # Required by HA's openai_conversation integration.
     "openai[realtime]>=3.76.1",
+    # Required by HA's anthropic integration.
+    "anthropic>=2.3.0",
 ]
 
 [project.optional-dependencies]

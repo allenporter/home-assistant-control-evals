@@ -1,0 +1,40 @@
+---
+model_id: claude-haiku-5-5
+domain: anthropic
+description: Anthropic integration using claude-haiku-5-5 (low effort, adaptive thinking, automatic prompt caching)
+urls:
+  - https://www.anthropic.com/claude/haiku
+categories:
+  - anthropic
+  - cloud
+version: 2
+minor_version: 5
+config_entry_data:
+  api_key: !secret anthropic_api_key
+subentries_data:
+  - subentry_type: ai_task_data
+    title: Mock Title
+    data:
+      chat_model: claude-haiku-5-5
+      llm_hass_api:
+        - homeassistant
+      max_tokens: 3000
+      effort: low
+      thinking_type: adaptive
+      prompt_caching: automatic
+      tool_search: false
+  - subentry_type: conversation
+    title: Mock Title
+    data:
+      chat_model: claude-haiku-5-5
+      llm_hass_api:
+        - homeassistant
+      max_tokens: 3000
+      effort: low
+      thinking_type: adaptive
+      prompt_caching: automatic
+      tool_search: false
+rpm: 50
+cost:
+  input_tokens: 0.10
+  output_tokens: 0.50

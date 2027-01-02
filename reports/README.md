@@ -95,10 +95,13 @@ Raw summary: [`pareto-report.yaml`](control_assist_admin/2027.1.0b0/pareto-repor
 | Model | Pass | Recall | Unint. | Tools | Calls | Turns | In Tok | Cache | Latency |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [gemini-3.5-flash-lite-low](control_assist_admin/2027.1.0b0/gemini-3.5-flash-lite-low/) | 106/108 (98.1%) | 100% | 1.9% | 106/106 | 2.4 | 3.2 | 66.6k | 64.5% | 2.6s |
+| [claude-sonnet-5-6](control_assist_admin/2027.1.0b0/claude-sonnet-5-6/) | 105/108 (97.2%) | 99% | 0% | 106/106 | 3.8 | 2.8 | 93.6k | 87.8% | 4.8s |
 | [gemini-3.8-flash-low](control_assist_admin/2027.1.0b0/gemini-3.8-flash-low/) | 105/108 (97.2%) | 100% | 0.9% | 106/106 | 3.2 | 3.8 | 80.3k | 65.1% | 10.5s |
+| [claude-haiku-5-5](control_assist_admin/2027.1.0b0/claude-haiku-5-5/) | 104/108 (96.3%) | 98% | 0% | 106/106 | 3.2 | 2.7 | 88.6k | 87.3% | 3.7s |
 | [gpt-6.1-terra](control_assist_admin/2027.1.0b0/gpt-6.1-terra/) | 103/108 (95.4%) | 98.5% | 0% | 106/106 | 3.9 | 2.9 | 49.7k | 0% | 3.7s |
 | [gemini-helium-minimal](control_assist_admin/2027.1.0b0/gemini-helium-minimal/) | 103/108 (95.4%) | 96.6% | 0% | 106/106 | 2.2 | 2.7 | 57.6k | 80.5% | 5.6s |
 | [gemini-2.5-flash](control_assist_admin/2027.1.0b0/gemini-2.5-flash/) | 103/108 (95.4%) | 99% | 3.7% | 106/106 | 2.5 | 3.3 | 69.0k | 71.7% | 2.5s |
+| [claude-sonnet-5-6-tool-search](control_assist_admin/2027.1.0b0/claude-sonnet-5-6-tool-search/) | 102/108 (94.4%) | 96.6% | 0% | 106/106 | 3.7 | 2.8 | 24.4k | 83.6% | 7.1s |
 | [gemini-3.5-flash-lite](control_assist_admin/2027.1.0b0/gemini-3.5-flash-lite/) | 100/108 (92.6%) | 98% | 7.4% | 106/106 | 2.4 | 3.2 | 67.0k | 67.6% | 2.4s |
 | [gpt-5.4-mini](control_assist_admin/2027.1.0b0/gpt-5.4-mini/) | 97/108 (89.8%) | 92.2% | 0.9% | 106/106 | 2.4 | 2.9 | 48.5k | 0% | 2.5s |
 | [gpt-6-luna](control_assist_admin/2027.1.0b0/gpt-6-luna/) | 91/108 (84.3%) | 88.7% | 3.7% | 106/106 | 2.5 | 3.1 | 52.1k | 0% | 2.5s |
@@ -110,6 +113,24 @@ Raw summary: [`pareto-report.yaml`](control_assist_admin/2027.1.0b0/pareto-repor
 
 | Model | Slice | Pass | Recall | Unint. | Tools | Calls | Turns | In Tok | Cache | Latency |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| claude-haiku-5-5 | assist_direct | 3/3 (100%) | 100% | 0% | 106/106 | 1 | 2 | 65.8k | 100% | 1.8s |
+| claude-haiku-5-5 | confusable_neighbors | 24/24 (100%) | 100% | 0% | 106/106 | 2.1 | 2.8 | 92.5k | 87.6% | 3.9s |
+| claude-haiku-5-5 | direct_lexical | 12/12 (100%) | 100% | 0% | 106/106 | 1 | 2 | 65.7k | 83.2% | 2.2s |
+| claude-haiku-5-5 | multi_tool_chains | 23/24 (95.8%) | 100% | 0% | 106/106 | 8.5 | 3.5 | 119.4k | 89.4% | 5.5s |
+| claude-haiku-5-5 | restraint_noop | 21/21 (100%) | 100% | 0% | 106/106 | 1.1 | 2 | 65.8k | 83.1% | 2.9s |
+| claude-haiku-5-5 | semantic_gap | 21/24 (87.5%) | 91.7% | 0% | 106/106 | 2.2 | 2.7 | 88.2k | 87.1% | 3.5s |
+| claude-sonnet-5-6 | assist_direct | 3/3 (100%) | 100% | 0% | 106/106 | 1 | 2 | 65.7k | 83.3% | 2.3s |
+| claude-sonnet-5-6 | confusable_neighbors | 24/24 (100%) | 100% | 0% | 106/106 | 2.8 | 3.1 | 103.4k | 89% | 4.9s |
+| claude-sonnet-5-6 | direct_lexical | 12/12 (100%) | 100% | 0% | 106/106 | 1.2 | 2.2 | 74.0k | 85% | 3.1s |
+| claude-sonnet-5-6 | multi_tool_chains | 21/24 (87.5%) | 95.8% | 0% | 106/106 | 9.4 | 3.3 | 111.4k | 89.4% | 6.9s |
+| claude-sonnet-5-6 | restraint_noop | 21/21 (100%) | 100% | 0% | 106/106 | 1.6 | 2.3 | 75.4k | 85.2% | 3.6s |
+| claude-sonnet-5-6 | semantic_gap | 24/24 (100%) | 100% | 0% | 106/106 | 2.8 | 2.9 | 95.3k | 88% | 4.7s |
+| claude-sonnet-5-6-tool-search | assist_direct | 3/3 (100%) | 100% | 0% | 106/106 | 1 | 2 | 7.6k | 99.9% | 3.4s |
+| claude-sonnet-5-6-tool-search | confusable_neighbors | 24/24 (100%) | 100% | 0% | 106/106 | 2.6 | 3.0 | 30.4k | 84.6% | 7.5s |
+| claude-sonnet-5-6-tool-search | direct_lexical | 11/12 (91.7%) | 91.7% | 0% | 106/106 | 1.1 | 2.1 | 15.3k | 83.3% | 4.6s |
+| claude-sonnet-5-6-tool-search | multi_tool_chains | 21/24 (87.5%) | 93.8% | 0% | 106/106 | 9.2 | 3.3 | 29.0k | 82.9% | 9.3s |
+| claude-sonnet-5-6-tool-search | restraint_noop | 21/21 (100%) | 100% | 0% | 106/106 | 2.0 | 2.3 | 20.9k | 81.5% | 6.3s |
+| claude-sonnet-5-6-tool-search | semantic_gap | 22/24 (91.7%) | 95.8% | 0% | 106/106 | 2.3 | 2.9 | 23.6k | 84.2% | 6.7s |
 | gemini-2.5-flash | assist_direct | 3/3 (100%) | 100% | 0% | 106/106 | 1 | 2 | 41.1k | 90.2% | 1.5s |
 | gemini-2.5-flash | confusable_neighbors | 21/24 (87.5%) | 100% | 12.5% | 106/106 | 2.2 | 3.1 | 64.6k | 63.7% | 2.4s |
 | gemini-2.5-flash | direct_lexical | 12/12 (100%) | 100% | 0% | 106/106 | 1 | 2 | 41.2k | 75.2% | 1.6s |
