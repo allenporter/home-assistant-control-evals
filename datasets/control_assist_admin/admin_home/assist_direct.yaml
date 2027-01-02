@@ -1,0 +1,18 @@
+---
+category: assist_direct
+task_slice: assist_direct
+tests:
+  - sentences:
+      - Turn on the office desk lamp.
+    expect_changes:
+      light.office_desk_lamp:
+        state: "on"
+    ignore_changes:
+      light.office_desk_lamp:
+        - color_mode
+        - brightness
+    expect_tools:
+      - intent__HassTurnOn
+    require_tools:
+      - intent__HassTurnOn
+    forbid_mutations: true

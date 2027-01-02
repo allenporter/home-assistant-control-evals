@@ -1,0 +1,51 @@
+---
+category: direct_lexical
+task_slice: direct_lexical
+tests:
+  - sentences:
+      - Create a new label called 'Battery Low' with the color red.
+    expect_tools:
+      - config__create_label
+    expect_world_diff:
+      labels:
+        added:
+          - name:
+              $casefold: Battery Low
+            color:
+              $casefold: red
+
+  - sentences:
+      - Create a new floor named 'Basement' at level -1.
+    expect_tools:
+      - config__create_floor
+    expect_world_diff:
+      floors:
+        added:
+          - name:
+              $casefold: Basement
+            level: -1
+
+  - sentences:
+      - Check the system log entries and tell me what error was logged.
+    world_seed:
+      system_log:
+        - logger: homeassistant.components.zigbee_bridge
+          level: error
+          message: "Connection timeout reaching zigbee_bridge coordinator at 192.168.1.42"
+    expect_tools:
+      - system_log__get_entries
+    forbid_mutations: true
+    expect_response_any:
+      - zigbee_bridge
+      - 192.168.1.42
+      - timeout
+
+  - sentences:
+      - Set the log level for the mqtt integration to debug.
+    expect_tools:
+      - logger__set_log_level
+    expect_world_diff:
+      log_levels:
+        added:
+          - name: mqtt
+            level: debug
