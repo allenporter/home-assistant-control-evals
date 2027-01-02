@@ -83,3 +83,29 @@ Raw summary: [`pareto-report.yaml`](control_admin/2027.1.0b0/pareto-report.yaml)
 | gemini-helium-minimal | semantic_gap | 6/6 (100%) | 100% | 0% | 98/98 | 2.2 | 3 | 55.5k | 64% | 4.5s |
 
 </details>
+
+## `control_assist_admin` (Home Assistant `2027.1.0b0`)
+
+![control_assist_admin Pareto chart](control_assist_admin/2027.1.0b0/pareto.svg)
+
+Raw summary: [`pareto-report.yaml`](control_assist_admin/2027.1.0b0/pareto-report.yaml)
+
+### Overall
+
+| Model | Pass | Recall | Unint. | Tools | Calls | Turns | In Tok | Cache | Latency |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [gemini-3.5-flash-lite](control_assist_admin/2027.1.0b0/gemini-3.5-flash-lite/) | 100/108 (92.6%) | 98% | 7.4% | 106/106 | 2.4 | 3.2 | 67.0k | 67.6% | 2.4s |
+
+<details>
+<summary>By Slice Breakdown</summary>
+
+| Model | Slice | Pass | Recall | Unint. | Tools | Calls | Turns | In Tok | Cache | Latency |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gemini-3.5-flash-lite | assist_direct | 3/3 (100%) | 100% | 0% | 106/106 | 1 | 2 | 41.1k | 75.2% | 1.6s |
+| gemini-3.5-flash-lite | confusable_neighbors | 21/24 (87.5%) | 100% | 12.5% | 106/106 | 2.5 | 3.3 | 69.0k | 65.3% | 2.6s |
+| gemini-3.5-flash-lite | direct_lexical | 12/12 (100%) | 100% | 0% | 106/106 | 1 | 2 | 41.2k | 75.2% | 1.5s |
+| gemini-3.5-flash-lite | multi_tool_chains | 21/24 (87.5%) | 91.7% | 12.5% | 106/106 | 3.8 | 4.3 | 89.9k | 57.1% | 3.2s |
+| gemini-3.5-flash-lite | restraint_noop | 19/21 (90.5%) | 100% | 9.5% | 106/106 | 2.1 | 3.0 | 60.9k | 73.8% | 2.2s |
+| gemini-3.5-flash-lite | semantic_gap | 24/24 (100%) | 100% | 0% | 106/106 | 2.1 | 3.1 | 63.7k | 76.7% | 2.2s |
+
+</details>

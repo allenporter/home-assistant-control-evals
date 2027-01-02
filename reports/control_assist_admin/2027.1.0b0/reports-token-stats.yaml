@@ -1,0 +1,22 @@
+---
+- model_id: gemini-3.5-flash-lite
+  token_avg:
+    input_tokens: 163547.08
+    cached_input_tokens: 45271.78
+    output_tokens: 209.27
+    duration_ms: 2428.18
+    n_count: 7.88
+  token_sum:
+    input_tokens: 17663085
+    cached_input_tokens: 4889352
+    output_tokens: 22601
+    duration_ms: 262243.60376410186
+    n_count: 851
+  token_input_cache_ratio: 0.28
+  tool_stats:
+    round_trips_avg: 7.88
+    tool_calls_avg: 2.4
+    tools_sent_per_turn_avg: 106.0
+    max_tools_sent_avg: 106.0
+    total_tools_registered_avg: 106.0
+
