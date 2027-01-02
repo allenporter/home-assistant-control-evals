@@ -326,7 +326,7 @@ def _snapshot_notifications(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
 
 
 def _normalize_yaml_value(value: Any) -> Any:
-    """Recursively normalize MappingProxyType, Enum, set, tuple, and annotatedyaml subclasses."""
+    """Recursively normalize values to plain YAML-serializable Python types."""
     if isinstance(value, Enum):
         return _normalize_yaml_value(value.value)
     if isinstance(value, Mapping):
