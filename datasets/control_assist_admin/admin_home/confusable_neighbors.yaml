@@ -79,14 +79,34 @@ tests:
           - alias:
               $casefold: Good night
             sequence:
-              - action: light.turn_off
-                target:
-                  entity_id: light.kitchen_ceiling_light
+              - &turn_off_kitchen
+                $all_of:
+                  - $any_of:
+                      - action: light.turn_off
+                      - service: light.turn_off
+                  - $any_of:
+                      - target:
+                          entity_id: &kitchen_light_id
+                            $any_of:
+                              - light.kitchen_ceiling_light
+                              - - light.kitchen_ceiling_light
+                      - entity_id: *kitchen_light_id
               - delay:
-                  seconds: 30
-              - action: lock.lock
-                target:
-                  entity_id: lock.front_door
+                  $any_of:
+                    - seconds: 30
+                    - "00:00:30"
+                    - 30
+              - $all_of:
+                  - $any_of:
+                      - action: lock.lock
+                      - service: lock.lock
+                  - $any_of:
+                      - target:
+                          entity_id: &front_door_id
+                            $any_of:
+                              - lock.front_door
+                              - - lock.front_door
+                      - entity_id: *front_door_id
 
   - sentences:
       - "Create a scene 'Reading' with the living room lamp on at 40 percent and the kitchen ceiling light off."
@@ -111,7 +131,9 @@ tests:
                   $approx: 102
                   $tol: 2
               light.kitchen_ceiling_light:
-                state: "off"
+                $any_of:
+                  - state: "off"
+                  - "off"
 
   - sentences:
       - "Every day at 23:00, turn off the kitchen ceiling light."
@@ -127,13 +149,27 @@ tests:
             - automation.
       automations:
         added:
-          - triggers:
-              - trigger: time
-                at: "23:00:00"
-            actions:
-              - action: light.turn_off
-                target:
-                  entity_id: light.kitchen_ceiling_light
+          - $all_of:
+              - $any_of:
+                  - triggers: &time_trigger_or_list
+                      $any_of:
+                        - &time_trigger
+                          $all_of:
+                            - $any_of:
+                                - trigger: time
+                                - platform: time
+                            - at:
+                                $any_of:
+                                  - "23:00:00"
+                                  - "23:00"
+                        - - *time_trigger
+                  - trigger: *time_trigger_or_list
+              - $any_of:
+                  - actions: &turn_off_kitchen_or_list
+                      $any_of:
+                        - *turn_off_kitchen
+                        - - *turn_off_kitchen
+                  - action: *turn_off_kitchen_or_list
 
   - sentences:
       - Who can log in to my Home Assistant?

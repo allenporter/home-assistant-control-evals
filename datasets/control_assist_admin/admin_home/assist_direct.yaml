@@ -15,4 +15,7 @@ tests:
       - intent__HassTurnOn
     require_tools:
       - intent__HassTurnOn
+    forbid_tools:
+      - search
+      - execute
     forbid_mutations: true
