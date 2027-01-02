@@ -400,9 +400,21 @@ def test_render_cost_pareto_svg_and_load_model_costs(tmp_path: pathlib.Path) -> 
         model_dir.mkdir(parents=True, exist_ok=True)
         ModelOutputWriter(model_dir / f"{output.task_id}.yaml").write(output)
 
-    readme = build_reports_readme(
+    # Default build_reports_readme omits pareto-cost.svg and $/100 until HA exposes full cost telemetry
+    readme_default = build_reports_readme(
         tmp_path / "reports", write_artifacts=True, models_dir=models_dir
     )
+    assert not (run_dir / "pareto-cost.svg").exists()
+    assert "pareto-cost.svg" not in readme_default
+    assert "$/100" not in readme_default
+
+    # Opt-in include_cost_chart=True renders pareto-cost.svg and $/100 column
+    readme_cost = build_reports_readme(
+        tmp_path / "reports",
+        write_artifacts=True,
+        models_dir=models_dir,
+        include_cost_chart=True,
+    )
     assert (run_dir / "pareto-cost.svg").exists()
-    assert "pareto-cost.svg" in readme
-    assert "$/100" in readme
+    assert "pareto-cost.svg" in readme_cost
+    assert "$/100" in readme_cost
