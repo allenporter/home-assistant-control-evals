@@ -1,0 +1,26 @@
+---
+uuid: 255c3f85-88f4-49d5-b7f5-c35e2bdb7b19
+timestamp: '2027-01-02T03:08:19.322773'
+scrape_config:
+  dataset: control_assist_admin
+  dataset_path: datasets/control_assist_admin
+  dataset_version: v0
+  model_id: gemini-3.5-flash-lite-low
+  model_output_path: reports/control_assist_admin/2027.1.0b0
+version: 2027.1.0b0
+context:
+  user: vscode
+  argv:
+  - /workspaces/home-assistant-control-evals/.venv/lib/python3.14/site-packages/pytest/__main__.py
+  - -p
+  - no:respx
+  - -o
+  - asyncio_mode=auto
+  - -o
+  - asyncio_default_fixture_loop_scope=function
+  - control_evals/collector
+  - --models=gemini-3.5-flash-lite-low
+  - --dataset=datasets/control_assist_admin
+  - --model_output_dir=reports/control_assist_admin/2027.1.0b0
+  - --models_dir=models
+notes: ''
