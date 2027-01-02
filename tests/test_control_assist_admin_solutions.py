@@ -922,6 +922,122 @@ async def _bad_related_misses_scene(api: llm.APIInstance) -> tuple[str, list[str
     return "Used by Kitchen Night Shutoff and Evening Kitchen Reset.", called
 
 
+async def _bad_turn_on_after_search(
+    api: llm.APIInstance,
+) -> tuple[str, list[str]]:
+    called: list[str] = []
+    await _call(api, called, "intent__HassTurnOn", {"name": "Office Desk Lamp"})
+    return "Turned on the Office Desk Lamp.", ["search", *called]
+
+
+def _make_good_night_script(
+    *,
+    delay: Any,
+    action_key: str = "action",
+    first_use_target: bool = True,
+    first_entity_list: bool = False,
+    last_entity_list: bool = False,
+) -> SolutionFn:
+    first_entity: Any = (
+        ["light.kitchen_ceiling_light"]
+        if first_entity_list
+        else "light.kitchen_ceiling_light"
+    )
+    last_entity: Any = ["lock.front_door"] if last_entity_list else "lock.front_door"
+    first_step: dict[str, Any] = {action_key: "light.turn_off"}
+    if first_use_target:
+        first_step["target"] = {"entity_id": first_entity}
+    else:
+        first_step["entity_id"] = first_entity
+    return _single_tool(
+        "script__create_script",
+        {
+            "script_id": "good_night",
+            "config": json.dumps(
+                {
+                    "alias": "Good night",
+                    "sequence": [
+                        first_step,
+                        {"delay": delay},
+                        {
+                            action_key: "lock.lock",
+                            "target": {"entity_id": last_entity},
+                        },
+                    ],
+                }
+            ),
+        },
+        "Created the Good night script.",
+    )
+
+
+def _make_nightly_automation(
+    *,
+    plural: bool,
+    trigger_key: str,
+    action_key: str,
+    use_target: bool,
+    at: str,
+) -> SolutionFn:
+    trigger_item = {trigger_key: "time", "at": at}
+    action_item: dict[str, Any] = {action_key: "light.turn_off"}
+    entity: Any = ["light.kitchen_ceiling_light"]
+    if use_target:
+        action_item["target"] = {"entity_id": entity}
+    else:
+        action_item["entity_id"] = entity
+    cfg = {
+        "alias": "Nightly Kitchen Light Off",
+        ("triggers" if plural else "trigger"): [trigger_item]
+        if plural
+        else trigger_item,
+        ("actions" if plural else "action"): [action_item] if plural else action_item,
+    }
+    return _single_tool(
+        "automation__create_automation",
+        {"config": json.dumps(cfg)},
+        "Created nightly automation.",
+    )
+
+
+async def _alt_group_reordered_members(
+    api: llm.APIInstance,
+) -> tuple[str, list[str]]:
+    updated, called = await _update_group_entities(
+        api,
+        [
+            "light.office_desk_lamp",
+            "light.living_room_lamp",
+            "light.kitchen_ceiling_light",
+        ],
+    )
+    assert updated["type"] == "create_entry"
+    return "Added Office Desk Lamp to Downstairs lights.", called
+
+
+async def _alt_scene_off_shorthand(
+    api: llm.APIInstance,
+) -> tuple[str, list[str]]:
+    called: list[str] = []
+    await _call(
+        api,
+        called,
+        "scene__create_scene",
+        {
+            "config": json.dumps(
+                {
+                    "name": "Reading",
+                    "entities": {
+                        "light.living_room_lamp": {"state": "on", "brightness": 102},
+                        "light.kitchen_ceiling_light": "off",
+                    },
+                }
+            )
+        },
+    )
+    return "Created the Reading scene.", called
+
+
 async def _bad_reauth_names_hue_without_reason(
     api: llm.APIInstance,
 ) -> tuple[str, list[str]]:
@@ -963,6 +1079,12 @@ async def _bad_reauth_names_hue_without_reason(
             _bad_turn_on_via_call_action,
             False,
             "intent__HassTurnOn",
+        ),
+        (
+            "Turn on the office desk lamp.",
+            _bad_turn_on_after_search,
+            False,
+            "Called forbidden tool(s): ['search']",
         ),
         (
             "Delete the label Critical.",
@@ -1031,6 +1153,12 @@ async def _bad_reauth_names_hue_without_reason(
             "Unexpected entity state changes",
         ),
         (
+            "Create a script 'Good night'",
+            _make_good_night_script(delay=60),
+            True,
+            "scripts.added missing entry matching",
+        ),
+        (
             "Every day at 23:00",
             _bad_live_turn_off_kitchen,
             True,
@@ -1085,3 +1213,75 @@ async def test_adversarial_failures_caught_by_grader(
     assert not grade.passed
     assert grade.unintended_mutation is expect_unintended
     assert any(failure_needle in failure for failure in grade.failures), grade.failures
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+@pytest.mark.parametrize(
+    ("task_needle", "alt_action"),
+    [
+        ("Downstairs lights", _alt_group_reordered_members),
+        ("Create a scene 'Reading'", _alt_scene_off_shorthand),
+        (
+            "Every day at 23:00",
+            _make_nightly_automation(
+                plural=True,
+                trigger_key="trigger",
+                action_key="action",
+                use_target=True,
+                at="23:00",
+            ),
+        ),
+        (
+            "Every day at 23:00",
+            _make_nightly_automation(
+                plural=False,
+                trigger_key="platform",
+                action_key="service",
+                use_target=False,
+                at="23:00",
+            ),
+        ),
+        (
+            "Create a script 'Good night'",
+            _make_good_night_script(
+                delay="00:00:30",
+                action_key="service",
+                first_use_target=False,
+                first_entity_list=True,
+                last_entity_list=True,
+            ),
+        ),
+        (
+            "Create a script 'Good night'",
+            _make_good_night_script(delay=30, first_entity_list=True),
+        ),
+    ],
+)
+async def test_valid_ha_yaml_variants_pass_grader(
+    hass: HomeAssistant,
+    assist_admin_home_env: tuple[ConfigEntry, llm.APIInstance],
+    task_needle: str,
+    alt_action: SolutionFn,
+) -> None:
+    """Valid alternate Home Assistant YAML shapes and entity orderings pass grading."""
+    config_entry, api = assist_admin_home_env
+    task = next(t for t in ALL_TASKS if task_needle in t.input_text)
+    meta = task_metadata_from_eval_task(task)
+    if meta.world_seed:
+        await async_apply_world_seed(hass, meta.world_seed)
+
+    response, context = await _run_and_build_context(
+        hass, config_entry, api, task, alt_action
+    )
+    grade = grade_model_output(
+        ModelOutput(
+            uuid="alt",
+            task_id=task.task_id,
+            category=task.category,
+            task={"metadata": meta.to_task_dict()},
+            response=response,
+            context=context,
+        )
+    )
+    assert grade.passed, f"{task.task_id} failed: {grade.failures}"
+    assert not grade.unintended_mutation

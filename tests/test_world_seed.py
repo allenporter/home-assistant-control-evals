@@ -92,6 +92,26 @@ def test_task_metadata_round_trips_require_tools(tmp_path: pathlib.Path) -> None
     assert "require_tools" not in empty_meta.to_task_dict()
 
 
+def test_task_metadata_round_trips_forbid_tools(tmp_path: pathlib.Path) -> None:
+    """forbid_tools is parsed from EvalTask.metadata and omitted from to_task_dict when empty."""
+    rec = tmp_path / "forbid.yaml"
+    rec.write_text(
+        "category: test\n"
+        "tests:\n"
+        "  - sentences: ['Turn on the lamp']\n"
+        "    forbid_tools: ['search', 'execute']\n"
+    )
+    meta = task_metadata_from_eval_task(_load_first_task(rec))
+    assert meta.forbid_tools == ["search", "execute"]
+    assert meta.to_task_dict()["forbid_tools"] == ["search", "execute"]
+
+    empty_rec = tmp_path / "no_forbid.yaml"
+    empty_rec.write_text("category: test\ntests:\n  - sentences: ['No forbids']\n")
+    empty_meta = task_metadata_from_eval_task(_load_first_task(empty_rec))
+    assert empty_meta.forbid_tools == []
+    assert "forbid_tools" not in empty_meta.to_task_dict()
+
+
 @pytest.mark.parametrize(
     ("seed", "match"),
     [

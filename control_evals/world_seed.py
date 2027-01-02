@@ -53,6 +53,7 @@ class ControlTaskMetadata:
     world_seed: dict[str, Any] = field(default_factory=dict)
     expect_tools: list[str] = field(default_factory=list)
     require_tools: list[str] = field(default_factory=list)
+    forbid_tools: list[str] = field(default_factory=list)
     expect_world_diff: dict[str, Any] = field(default_factory=dict)
     forbid_mutations: bool = False
     expect_response_any: list[str] = field(default_factory=list)
@@ -68,6 +69,8 @@ class ControlTaskMetadata:
             result["expect_tools"] = list(self.expect_tools)
         if self.require_tools:
             result["require_tools"] = list(self.require_tools)
+        if self.forbid_tools:
+            result["forbid_tools"] = list(self.forbid_tools)
         if self.expect_world_diff:
             result["expect_world_diff"] = self.expect_world_diff
         if self.forbid_mutations:
@@ -109,6 +112,7 @@ def task_metadata_from_eval_task(eval_task: EvalTask) -> ControlTaskMetadata:
         world_seed=dict(raw.get("world_seed") or {}),
         expect_tools=list(raw.get("expect_tools") or []),
         require_tools=list(raw.get("require_tools") or []),
+        forbid_tools=list(raw.get("forbid_tools") or []),
         expect_world_diff=dict(raw.get("expect_world_diff") or {}),
         forbid_mutations=bool(raw.get("forbid_mutations", False)),
         expect_response_any=list(raw.get("expect_response_any") or []),

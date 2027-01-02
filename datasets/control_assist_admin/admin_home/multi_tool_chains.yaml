@@ -148,9 +148,10 @@ tests:
               title: Downstairs lights
             options:
               entities:
-                - light.living_room_lamp
-                - light.kitchen_ceiling_light
-                - light.office_desk_lamp
+                $set:
+                  - light.living_room_lamp
+                  - light.kitchen_ceiling_light
+                  - light.office_desk_lamp
               hide_members: false
               all: false
 

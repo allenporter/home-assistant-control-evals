@@ -20,7 +20,17 @@ __all__ = [
 ]
 
 _KNOWN_MATCHERS = frozenset(
-    {"$not_null", "$contains", "$contains_casefold", "$approx", "$tol", "$casefold"}
+    {
+        "$not_null",
+        "$contains",
+        "$contains_casefold",
+        "$approx",
+        "$tol",
+        "$casefold",
+        "$set",
+        "$any_of",
+        "$all_of",
+    }
 )
 
 
@@ -51,6 +61,56 @@ def _is_matcher_dict(value: Any) -> bool:
     )
 
 
+def _validate_matcher(expected: Any) -> None:
+    """Validate matcher operators and operand types recursively before short-circuiting."""
+    if isinstance(expected, dict):
+        if _is_matcher_dict(expected):
+            unknown = [k for k in expected if k not in _KNOWN_MATCHERS]
+            if unknown:
+                raise ValueError(f"Unknown matcher operator(s): {unknown}")
+            for op in ("$set", "$any_of", "$all_of"):
+                if op in expected and not isinstance(expected[op], list):
+                    raise ValueError(
+                        f"{op} matcher expects a list, got {type(expected[op]).__name__}"
+                    )
+        for val in expected.values():
+            _validate_matcher(val)
+    elif isinstance(expected, list):
+        for item in expected:
+            _validate_matcher(item)
+
+
+def _matches_set(actual: Any, expected_items: list[Any]) -> bool:
+    """Return True when `actual` matches `expected_items` 1-to-1 regardless of order."""
+    if not isinstance(actual, (list, tuple, set)):
+        return False
+    actual_items = list(actual)
+    if len(actual_items) != len(expected_items):
+        return False
+    if not expected_items:
+        return True
+    adj = [
+        [j for j, act in enumerate(actual_items) if _matches_value_unchecked(act, exp)]
+        for exp in expected_items
+    ]
+    if any(not neighbors for neighbors in adj):
+        return False
+
+    match_act: dict[int, int] = {}
+
+    def _augment(exp_idx: int, seen: set[int]) -> bool:
+        for act_idx in adj[exp_idx]:
+            if act_idx in seen:
+                continue
+            seen.add(act_idx)
+            if act_idx not in match_act or _augment(match_act[act_idx], seen):
+                match_act[act_idx] = exp_idx
+                return True
+        return False
+
+    return all(_augment(i, set()) for i in range(len(expected_items)))
+
+
 def _matches_value(actual: Any, expected: Any) -> bool:
     """Check whether `actual` satisfies a literal value, nested structure, or matcher spec.
 
@@ -60,10 +120,12 @@ def _matches_value(actual: Any, expected: Any) -> bool:
     never match `None` or `{"$not_null": False}`) and permits extra keys in
     nested dicts. Lists match element-wise with equal length.
     """
+    _validate_matcher(expected)
+    return _matches_value_unchecked(actual, expected)
+
+
+def _matches_value_unchecked(actual: Any, expected: Any) -> bool:
     if _is_matcher_dict(expected):
-        unknown = [k for k in expected if k not in _KNOWN_MATCHERS]
-        if unknown:
-            raise ValueError(f"Unknown matcher operator(s): {unknown}")
         for op, operand in expected.items():
             if op == "$tol":
                 continue
@@ -72,7 +134,9 @@ def _matches_value(actual: Any, expected: Any) -> bool:
                     return False
             elif op == "$contains":
                 if isinstance(actual, (list, tuple, set)):
-                    if not any(_matches_value(item, operand) for item in actual):
+                    if not any(
+                        _matches_value_unchecked(item, operand) for item in actual
+                    ):
                         return False
                 elif isinstance(actual, str):
                     if str(operand) not in actual:
@@ -102,9 +166,22 @@ def _matches_value(actual: Any, expected: Any) -> bool:
                         return False
                 except (TypeError, ValueError):
                     return False
-            elif op == "$casefold" and (
-                not isinstance(actual, str)
-                or actual.casefold() != str(operand).casefold()
+            elif op == "$casefold":
+                if (
+                    not isinstance(actual, str)
+                    or actual.casefold() != str(operand).casefold()
+                ):
+                    return False
+            elif op == "$set":
+                if not _matches_set(actual, operand):
+                    return False
+            elif op == "$any_of":
+                if not any(
+                    _matches_value_unchecked(actual, candidate) for candidate in operand
+                ):
+                    return False
+            elif op == "$all_of" and not all(
+                _matches_value_unchecked(actual, candidate) for candidate in operand
             ):
                 return False
         return True
@@ -115,7 +192,7 @@ def _matches_value(actual: Any, expected: Any) -> bool:
         if not expected:
             return not actual
         return all(
-            key in actual and _matches_value(actual[key], exp_val)
+            key in actual and _matches_value_unchecked(actual[key], exp_val)
             for key, exp_val in expected.items()
         )
 
@@ -123,7 +200,7 @@ def _matches_value(actual: Any, expected: Any) -> bool:
         if not isinstance(actual, list) or len(actual) != len(expected):
             return False
         return all(
-            _matches_value(act_item, exp_item)
+            _matches_value_unchecked(act_item, exp_item)
             for act_item, exp_item in zip(actual, expected, strict=True)
         )
 
@@ -171,16 +248,26 @@ def _match_added_entry(
 ) -> tuple[bool, str | None]:
     """Find an unclaimed added entry matching `spec` (optionally capturing its ID)."""
     capture_as = spec.get("$capture_id")
+    matcher_specs = {
+        k: v for k, v in spec.items() if k.startswith("$") and k != "$capture_id"
+    }
     field_specs = {k: v for k, v in spec.items() if not k.startswith("$")}
+    # Validate eagerly so malformed specs raise even when `entries` is empty.
+    _validate_matcher(matcher_specs)
+    _validate_matcher(field_specs)
     for entry_id, entry_data in entries.items():
         if entry_id in consumed:
             continue
-        if all(
-            _matches_value(
+        fields_ok = all(
+            _matches_value_unchecked(
                 entry_data.get(field_name), _resolve_refs(expected_val, captured_ids)
             )
             for field_name, expected_val in field_specs.items()
-        ):
+        )
+        matchers_ok = not matcher_specs or _matches_value_unchecked(
+            entry_data, _resolve_refs(matcher_specs, captured_ids)
+        )
+        if fields_ok and matchers_ok:
             consumed.add(entry_id)
             if isinstance(capture_as, str):
                 captured_ids[capture_as] = entry_id
@@ -440,6 +527,17 @@ def grade_model_output(model_output: ModelOutput) -> GradeResult:
         if missing_tools:
             failures.append(
                 f"Missing required tool call(s): {missing_tools}; called={tools_called}"
+            )
+
+    forbid_tools: list[str] = list(task.get("forbid_tools") or [])
+    if forbid_tools:
+        called_set = set(tools_called)
+        forbidden_called = [
+            tool for tool in dict.fromkeys(forbid_tools) if tool in called_set
+        ]
+        if forbidden_called:
+            failures.append(
+                f"Called forbidden tool(s): {forbidden_called}; called={tools_called}"
             )
 
     if unexpected_states:
