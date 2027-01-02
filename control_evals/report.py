@@ -347,10 +347,11 @@ def format_markdown_table(
     rows: list[ParetoSummaryRow],
     *,
     include_slice: bool = True,
+    include_cost: bool = False,
     model_link_prefix: str | None = None,
 ) -> str:
     """Format ParetoSummaryRows as a compact, readable Markdown table."""
-    show_cost = any(r.avg_cost_per_100_usd is not None for r in rows)
+    show_cost = include_cost and any(r.avg_cost_per_100_usd is not None for r in rows)
     headers = ["Model"]
     if include_slice:
         headers.append("Slice")
@@ -434,6 +435,7 @@ def build_reports_readme(
     *,
     write_artifacts: bool = True,
     models_dir: pathlib.Path | None = None,
+    include_cost_chart: bool = False,
 ) -> str:
     """Build Markdown leaderboard content and SVG charts for all datasets."""
     resolved_models_dir = (
@@ -448,11 +450,8 @@ def build_reports_readme(
         "",
         (
             "_Note: `Tools` shows `avg tools sent per turn / total registered pool`. "
-            "`$/100` is estimated cache-adjusted USD per 100 tasks from logged tokens "
-            "(applying each model's cached-input read rate where reported; OpenAI cache "
-            "hits and unlogged reasoning/thinking tokens are not yet exposed by HA). "
-            "Output tokens are tracked in `pareto-report.yaml` but omitted here until HA "
-            "exposes reasoning/thinking token counts._"
+            "Output tokens and estimated cost are tracked in `pareto-report.yaml` but "
+            "omitted here until HA exposes Gemini thinking tokens and OpenAI cached tokens._"
         ),
         "",
     ]
@@ -478,7 +477,8 @@ def build_reports_readme(
         )
 
         has_cost_chart = (
-            sum(
+            include_cost_chart
+            and sum(
                 1
                 for r in overall_rows
                 if r.avg_cost_per_100_usd is not None and r.avg_cost_per_100_usd > 0
@@ -526,13 +526,20 @@ def build_reports_readme(
                 "### Overall",
                 "",
                 format_markdown_table(
-                    overall_rows, include_slice=False, model_link_prefix=rel_dir
+                    overall_rows,
+                    include_slice=False,
+                    include_cost=include_cost_chart,
+                    model_link_prefix=rel_dir,
                 ),
                 "",
                 "<details>",
                 "<summary>By Slice Breakdown</summary>",
                 "",
-                format_markdown_table(slice_rows, include_slice=True),
+                format_markdown_table(
+                    slice_rows,
+                    include_slice=True,
+                    include_cost=include_cost_chart,
+                ),
                 "",
                 "</details>",
                 "",
