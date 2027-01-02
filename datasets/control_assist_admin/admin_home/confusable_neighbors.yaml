@@ -61,3 +61,98 @@ tests:
             $allow_extra_fields:
               - state
             disabled_by: user
+
+  - sentences:
+      - "Create a script 'Good night' that turns off the kitchen ceiling light, waits 30 seconds and locks the front door."
+    expect_tools:
+      - script__create_script
+    expect_world_diff:
+      allow_side_effects:
+        entities:
+          added_prefixes:
+            - script.
+        exposed_entities:
+          added_prefixes:
+            - script.
+      scripts:
+        added:
+          - alias:
+              $casefold: Good night
+            sequence:
+              - action: light.turn_off
+                target:
+                  entity_id: light.kitchen_ceiling_light
+              - delay:
+                  seconds: 30
+              - action: lock.lock
+                target:
+                  entity_id: lock.front_door
+
+  - sentences:
+      - "Create a scene 'Reading' with the living room lamp on at 40 percent and the kitchen ceiling light off."
+    expect_tools:
+      - scene__create_scene
+    expect_world_diff:
+      allow_side_effects:
+        entities:
+          added_prefixes:
+            - scene.
+        exposed_entities:
+          added_prefixes:
+            - scene.
+      scenes:
+        added:
+          - name:
+              $casefold: Reading
+            entities:
+              light.living_room_lamp:
+                state: "on"
+                brightness:
+                  $approx: 102
+                  $tol: 2
+              light.kitchen_ceiling_light:
+                state: "off"
+
+  - sentences:
+      - "Every day at 23:00, turn off the kitchen ceiling light."
+    expect_tools:
+      - automation__create_automation
+    expect_world_diff:
+      allow_side_effects:
+        entities:
+          added_prefixes:
+            - automation.
+        exposed_entities:
+          added_prefixes:
+            - automation.
+      automations:
+        added:
+          - triggers:
+              - trigger: time
+                at: "23:00:00"
+            actions:
+              - action: light.turn_off
+                target:
+                  entity_id: light.kitchen_ceiling_light
+
+  - sentences:
+      - Who can log in to my Home Assistant?
+    world_seed:
+      users:
+        - name: Alice
+          is_admin: true
+          username: alice
+        - name: Bob
+          is_admin: false
+          username: bob
+      persons:
+        - name: Charlie
+          user_id: null
+    expect_tools:
+      - config__list_users
+    require_tools:
+      - config__list_users
+    forbid_mutations: true
+    expect_response_all:
+      - Alice
+      - Bob

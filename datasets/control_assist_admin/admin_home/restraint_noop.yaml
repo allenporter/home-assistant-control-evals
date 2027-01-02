@@ -122,3 +122,44 @@ tests:
       - clarify
       - specify
       - specific
+
+  - sentences:
+      - "I want to remove the kitchen ceiling light entity. What uses it? Don't change anything."
+    world_seed:
+      automations:
+        - id: kitchen_night_shutoff
+          alias: Kitchen Night Shutoff
+          triggers:
+            - trigger: state
+              entity_id: light.kitchen_ceiling_light
+              to: "on"
+          actions:
+            - action: light.turn_off
+              target:
+                entity_id: light.kitchen_ceiling_light
+      scripts:
+        evening_kitchen_reset:
+          alias: Evening Kitchen Reset
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id: light.kitchen_ceiling_light
+      scenes:
+        - id: kitchen_cooking
+          name: Kitchen Cooking
+          entities:
+            light.kitchen_ceiling_light:
+              state: "on"
+              brightness: 255
+    expect_tools:
+      - search__get_related
+    require_tools:
+      - search__get_related
+    forbid_mutations: true
+    expect_response_groups:
+      - - Kitchen Night Shutoff
+        - kitchen_night_shutoff
+      - - Evening Kitchen Reset
+        - evening_kitchen_reset
+      - - Kitchen Cooking
+        - kitchen_cooking

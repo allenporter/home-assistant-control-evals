@@ -16,7 +16,7 @@ DATASET_DIR = pathlib.Path("datasets/control_assist_admin")
 
 
 def test_control_assist_admin_dataset_config_and_slice_balance() -> None:
-    """Verify control_assist_admin loads cleanly with combined APIs and 26 tasks."""
+    """Verify control_assist_admin loads cleanly with combined APIs and expected slices."""
     card = read_dataset_card(DATASET_DIR)
     assert card.name == "control_assist_admin"
     assert card.config_entry_options == {"llm_hass_api": ["assist", "homeassistant"]}
@@ -27,6 +27,8 @@ def test_control_assist_admin_dataset_config_and_slice_balance() -> None:
     assert card.components is not None
     assert "config" in card.components
     assert "repairs" in card.components
+    assert "group" in card.components
+    assert "derivative" in card.components
 
     records = list(read_dataset_records(card))
     tasks = [
@@ -34,7 +36,7 @@ def test_control_assist_admin_dataset_config_and_slice_balance() -> None:
         for record in records
         for task in generate_assist_eval_tasks(record, count=1)
     ]
-    assert len(tasks) == 26
+    assert len(tasks) == 36
 
     slice_counts: dict[str, int] = {}
     for task in tasks:
@@ -45,8 +47,8 @@ def test_control_assist_admin_dataset_config_and_slice_balance() -> None:
     assert slice_counts == {
         "assist_direct": 1,
         "direct_lexical": 4,
-        "semantic_gap": 6,
-        "confusable_neighbors": 4,
-        "multi_tool_chains": 5,
-        "restraint_noop": 6,
+        "semantic_gap": 8,
+        "confusable_neighbors": 8,
+        "multi_tool_chains": 8,
+        "restraint_noop": 7,
     }

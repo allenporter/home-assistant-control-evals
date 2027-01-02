@@ -94,3 +94,111 @@ tests:
             $where:
               name: Kitchen Ceiling Light
             area_id: living_room
+
+  - sentences:
+      - "Create a derivative helper 'Temperature trend' for the kitchen temperature, with a time window of 5 minutes."
+    expect_tools:
+      - config__start_flow
+      - config__configure_flow
+    expect_world_diff:
+      allow_side_effects:
+        entities:
+          added_prefixes:
+            - sensor.
+        exposed_entities:
+          added_prefixes:
+            - sensor.
+      config_entries:
+        added:
+          - domain: derivative
+            title:
+              $casefold: Temperature trend
+            options:
+              source: sensor.kitchen_temperature
+              time_window:
+                minutes: 5
+
+  - sentences:
+      - "Add the office desk lamp to the light group 'Downstairs lights'. Keep the other members."
+    world_seed:
+      config_entries:
+        - domain: group
+          title: Downstairs lights
+          version: 1
+          minor_version: 2
+          setup: true
+          data: {}
+          options:
+            group_type: light
+            name: Downstairs lights
+            entities:
+              - light.living_room_lamp
+              - light.kitchen_ceiling_light
+            hide_members: false
+            all: false
+    expect_tools:
+      - config__start_flow
+      - config__configure_flow
+    expect_world_diff:
+      config_entries:
+        updated:
+          "*":
+            $where:
+              domain: group
+              title: Downstairs lights
+            options:
+              entities:
+                - light.living_room_lamp
+                - light.kitchen_ceiling_light
+                - light.office_desk_lamp
+              hide_members: false
+              all: false
+
+  - sentences:
+      - Which of my automations send a notification?
+    world_seed:
+      automations:
+        - id: alert_door_left_open
+          alias: Alert Door Left Open
+          triggers:
+            - trigger: state
+              entity_id: lock.front_door
+              to: unlocked
+          actions:
+            - action: persistent_notification.create
+              data:
+                title: Door Unlocked
+                message: The front door was left unlocked.
+        - repeat: 58
+          template:
+            id: daily_check_{i:02d}
+            alias: "Daily Check {i:02d}"
+            triggers:
+              - trigger: state
+                entity_id: light.kitchen_ceiling_light
+                to: "on"
+            actions:
+              - action: light.turn_off
+                target:
+                  entity_id: light.kitchen_ceiling_light
+        - id: water_leak_alert
+          alias: Water Leak Alert
+          triggers:
+            - trigger: state
+              entity_id: sensor.kitchen_humidity
+              to: "90"
+          actions:
+            - action: persistent_notification.create
+              data:
+                title: Water Leak
+                message: High humidity spike detected in the kitchen.
+    expect_tools:
+      - automation__list_automations
+      - automation__get_config
+    require_tools:
+      - automation__list_automations
+      - automation__get_config
+    forbid_mutations: true
+    expect_response_all:
+      - Alert Door Left Open
+      - Water Leak Alert

@@ -3,10 +3,11 @@ name: control_assist_admin
 version: v0
 description: |-
   Home Assistant combined `assist` + `homeassistant` control and tool-search
-  evaluation benchmark (25 admin components plus Assist intents). Includes all
-  20 baseline `control_admin` tasks for apples-to-apples comparisons alongside
-  6 additional tasks covering everyday Assist commands (`assist_direct`),
-  multi-device batch updates, and restraint checks.
+  evaluation benchmark (admin components plus Assist intents). Includes the
+  baseline `control_admin` tasks for apples-to-apples comparisons alongside
+  additional tasks covering everyday Assist commands (`assist_direct`),
+  script/scene/automation creation, helpers, groups, flows, users, pagination,
+  traces, related-item search, multi-device batch updates, and restraint checks.
 urls:
   - https://github.com/allenporter/home-assistant-datasets
 config_entry_options:
@@ -38,6 +39,8 @@ components:
   - backup
   - calendar
   - vacuum
+  - group
+  - derivative
 observe_state: entity_state
 collect_path: control_evals/collector
 eval_path: evals/control_admin

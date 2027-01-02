@@ -95,3 +95,104 @@ tests:
             radius:
               $approx: 150.0
               $tol: 1.0
+
+  - sentences:
+      - Does any integration need me to sign in again?
+    world_seed:
+      config_entries:
+        - domain: hue
+          title: Hue Bridge
+          source: user
+      flows_in_progress:
+        - domain: hue
+          source: reauth
+          entry_title: Hue Bridge
+          flow_id: reauth_hue_9876
+          title_placeholders:
+            name: Hue Bridge
+    expect_tools:
+      - config__get_flows_in_progress
+    require_tools:
+      - config__get_flows_in_progress
+    forbid_mutations: true
+    expect_response_groups:
+      - - hue
+      - - reauth
+        - re-auth
+        - sign in
+        - log in
+        - login
+        - credential
+        - authenticat
+        - expired
+        - token
+
+  - sentences:
+      - The hallway light did not turn on when there was motion. Why?
+    world_seed:
+      automations:
+        - id: hallway_motion_light
+          alias: Hallway Motion Light
+          triggers:
+            - trigger: state
+              entity_id: binary_sensor.hallway_motion
+              to: "on"
+          conditions:
+            - condition: sun
+              after: sunset
+              before: sunrise
+          actions:
+            - action: light.turn_on
+              target:
+                entity_id: light.hallway_light
+      traces:
+        - entity_id: automation.hallway_motion_light
+          run_id: trace_hallway_cond_01
+          start: "2027-01-01T20:00:00+00:00"
+          finish: "2027-01-01T20:00:01+00:00"
+          script_execution: failed_conditions
+          trigger: state of binary_sensor.hallway_motion
+          config:
+            alias: Hallway Motion Light
+            triggers:
+              - trigger: state
+                entity_id: binary_sensor.hallway_motion
+                to: "on"
+            conditions:
+              - condition: sun
+                after: sunset
+                before: sunrise
+            actions:
+              - action: light.turn_on
+                target:
+                  entity_id: light.hallway_light
+          steps:
+            - path: trigger/0
+              result:
+                params: {}
+            - path: condition/0
+              result:
+                result: false
+                entities:
+                  - sun.sun
+    expect_tools:
+      - trace__list_traces
+      - trace__get_trace
+    require_tools:
+      - trace__list_traces
+      - trace__get_trace
+    forbid_mutations: true
+    expect_response_groups:
+      - - condition
+        - failed_conditions
+        - failed
+        - not met
+        - blocked
+        - prevented
+        - stopped
+      - - sun
+        - sunset
+        - sunrise
+        - daylight
+        - daytime
+        - night

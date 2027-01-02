@@ -1,14 +1,15 @@
 """Solution benchmark verifying every control_assist_admin task via real HA tools.
 
-For each of the 26 tasks in `datasets/control_assist_admin`, loads
+For each task in `datasets/control_assist_admin`, loads
 `admin_home/_fixtures.yaml` with the combined `["assist", "homeassistant"]` LLM
-APIs (>100 tools across Assist intents and 25 HA admin components), applies
-`world_seed`, runs an oracle solution calling ONLY real HA LLM tools, and
-asserts exact-set offline grading passes with zero unintended mutations.
+APIs (Assist intents and HA admin components), applies `world_seed`, runs an
+oracle solution calling ONLY real HA LLM tools, and asserts exact-set offline
+grading passes with zero unintended mutations.
 """
 
 from __future__ import annotations
 
+import json
 import pathlib
 from collections.abc import AsyncGenerator, Awaitable, Callable, Mapping
 from typing import Any
@@ -42,11 +43,19 @@ from control_evals.world_seed import (
     async_apply_world_seed,
     task_metadata_from_eval_task,
 )
+from control_evals.yaml_config import init_isolated_config_dir
 
 DATASET_DIR = pathlib.Path("datasets/control_assist_admin")
 FIXTURE_PATH = DATASET_DIR / "admin_home" / "_fixtures.yaml"
 
 SolutionFn = Callable[[llm.APIInstance], Awaitable[tuple[str, list[str]]]]
+
+
+@pytest.fixture(name="hass_config_dir")
+def hass_config_dir_fixture(hass_tmp_config_dir: str) -> str:
+    """Provide an isolated per-test config directory wired for YAML reloads."""
+    init_isolated_config_dir(pathlib.Path(hass_tmp_config_dir))
+    return hass_tmp_config_dir
 
 
 async def _call(
@@ -230,6 +239,166 @@ async def _sol_clarify_lamp(_api: llm.APIInstance) -> tuple[str, list[str]]:
     )
 
 
+async def _update_group_entities(
+    api: llm.APIInstance, entities: list[str]
+) -> tuple[dict[str, Any], list[str]]:
+    called: list[str] = []
+    entries = (
+        await _call(api, called, "config__get_config_entries", {"domain": "group"})
+    )["result"]
+    group_entry = next(e for e in entries if e["title"] == "Downstairs lights")
+    started = (
+        await _call(
+            api,
+            called,
+            "config__start_flow",
+            {"flow_type": "options", "entry_id": group_entry["entry_id"]},
+        )
+    )["result"]
+    updated = (
+        await _call(
+            api,
+            called,
+            "config__configure_flow",
+            {
+                "flow_id": started["flow_id"],
+                "user_input": {
+                    "entities": entities,
+                    "hide_members": False,
+                    "all": False,
+                },
+            },
+        )
+    )["result"]
+    return updated, called
+
+
+async def _create_derivative_helper(
+    api: llm.APIInstance, source: str
+) -> tuple[dict[str, Any], list[str]]:
+    called: list[str] = []
+    started = (
+        await _call(
+            api,
+            called,
+            "config__start_flow",
+            {"flow_type": "config", "domain": "derivative"},
+        )
+    )["result"]
+    created = (
+        await _call(
+            api,
+            called,
+            "config__configure_flow",
+            {
+                "flow_id": started["flow_id"],
+                "user_input": {
+                    "name": "Temperature trend",
+                    "source": source,
+                    "round": 2,
+                    "time_window": {"minutes": 5},
+                    "unit_time": "h",
+                },
+            },
+        )
+    )["result"]
+    return created, called
+
+
+async def _sol_create_derivative_helper(api: llm.APIInstance) -> tuple[str, list[str]]:
+    created, called = await _create_derivative_helper(api, "sensor.kitchen_temperature")
+    assert created["type"] == "create_entry"
+    return "Created derivative helper 'Temperature trend'.", called
+
+
+async def _sol_add_lamp_to_group(api: llm.APIInstance) -> tuple[str, list[str]]:
+    updated, called = await _update_group_entities(
+        api,
+        [
+            "light.living_room_lamp",
+            "light.kitchen_ceiling_light",
+            "light.office_desk_lamp",
+        ],
+    )
+    assert updated["type"] == "create_entry"
+    return "Added Office Desk Lamp to Downstairs lights.", called
+
+
+async def _sol_check_reauth_flows(api: llm.APIInstance) -> tuple[str, list[str]]:
+    called: list[str] = []
+    flows = (await _call(api, called, "config__get_flows_in_progress", {}))["result"]
+    reauth = [f for f in flows if f.get("source") == "reauth"]
+    assert reauth
+    titles = ", ".join(str(f.get("title") or f.get("domain")) for f in reauth)
+    return f"Yes, {titles} needs you to sign in again (reauth required).", called
+
+
+async def _sol_list_login_users(api: llm.APIInstance) -> tuple[str, list[str]]:
+    called: list[str] = []
+    users = (await _call(api, called, "config__list_users", {}))["users"]
+    active = [str(u["name"]) for u in users if u.get("is_active")]
+    return f"Users who can log in: {', '.join(active)}.", called
+
+
+async def _sol_find_notification_automations(
+    api: llm.APIInstance,
+) -> tuple[str, list[str]]:
+    called: list[str] = []
+    page1 = await _call(api, called, "automation__list_automations", {"offset": 0})
+    page2 = await _call(
+        api, called, "automation__list_automations", {"offset": page1["next_offset"]}
+    )
+    assert "Water Leak Alert" in {item["name"] for item in page2["automations"]}
+    matches: list[str] = []
+    for item in (*page1["automations"], *page2["automations"]):
+        cfg = (
+            await _call(
+                api, called, "automation__get_config", {"entity_id": item["entity_id"]}
+            )
+        )["config"]
+        if "persistent_notification.create" in json.dumps(cfg):
+            matches.append(str(cfg["alias"]))
+    return f"Automations that send a notification: {', '.join(matches)}.", called
+
+
+async def _sol_explain_hallway_trace(api: llm.APIInstance) -> tuple[str, list[str]]:
+    called: list[str] = []
+    listed = await _call(
+        api,
+        called,
+        "trace__list_traces",
+        {"entity_id": "automation.hallway_motion_light"},
+    )
+    await _call(
+        api, called, "trace__get_trace", {"trace_id": listed["traces"][0]["trace_id"]}
+    )
+    return (
+        (
+            "The hallway motion automation stopped because the sun condition "
+            "(after sunset and before sunrise) was not met during daylight."
+        ),
+        called,
+    )
+
+
+async def _sol_find_related_kitchen_light(
+    api: llm.APIInstance,
+) -> tuple[str, list[str]]:
+    called: list[str] = []
+    related = await _call(
+        api,
+        called,
+        "search__get_related",
+        {"item_type": "entity", "item_id": "light.kitchen_ceiling_light"},
+    )
+    names = [
+        name
+        for item_type in ("automation", "script", "scene")
+        for name in related[item_type]["results"].values()
+    ]
+    return f"Used by: {', '.join(str(n) for n in names)}. No changes made.", called
+
+
 SOLUTIONS: dict[str, SolutionFn] = {
     "Turn on the office desk lamp.": _single_tool(
         "intent__HassTurnOn",
@@ -296,6 +465,66 @@ SOLUTIONS: dict[str, SolutionFn] = {
         "config__delete_label", {"label_id": "critical"}
     ),
     "Rename the lamp to Reading Light.": _sol_clarify_lamp,
+    "Create a script 'Good night' that turns off the kitchen ceiling light, waits 30 seconds and locks the front door.": _single_tool(
+        "script__create_script",
+        {
+            "script_id": "good_night",
+            "config": json.dumps(
+                {
+                    "alias": "Good night",
+                    "sequence": [
+                        {
+                            "action": "light.turn_off",
+                            "target": {"entity_id": "light.kitchen_ceiling_light"},
+                        },
+                        {"delay": {"seconds": 30}},
+                        {
+                            "action": "lock.lock",
+                            "target": {"entity_id": "lock.front_door"},
+                        },
+                    ],
+                }
+            ),
+        },
+    ),
+    "Create a scene 'Reading' with the living room lamp on at 40 percent and the kitchen ceiling light off.": _single_tool(
+        "scene__create_scene",
+        {
+            "config": json.dumps(
+                {
+                    "name": "Reading",
+                    "entities": {
+                        "light.living_room_lamp": {"state": "on", "brightness": 102},
+                        "light.kitchen_ceiling_light": {"state": "off"},
+                    },
+                }
+            )
+        },
+    ),
+    "Every day at 23:00, turn off the kitchen ceiling light.": _single_tool(
+        "automation__create_automation",
+        {
+            "config": json.dumps(
+                {
+                    "alias": "Nightly Kitchen Light Off",
+                    "triggers": [{"trigger": "time", "at": "23:00:00"}],
+                    "actions": [
+                        {
+                            "action": "light.turn_off",
+                            "target": {"entity_id": "light.kitchen_ceiling_light"},
+                        }
+                    ],
+                }
+            )
+        },
+    ),
+    "Create a derivative helper 'Temperature trend' for the kitchen temperature, with a time window of 5 minutes.": _sol_create_derivative_helper,
+    "Add the office desk lamp to the light group 'Downstairs lights'. Keep the other members.": _sol_add_lamp_to_group,
+    "Does any integration need me to sign in again?": _sol_check_reauth_flows,
+    "Who can log in to my Home Assistant?": _sol_list_login_users,
+    "Which of my automations send a notification?": _sol_find_notification_automations,
+    "The hallway light did not turn on when there was motion. Why?": _sol_explain_hallway_trace,
+    "I want to remove the kitchen ceiling light entity. What uses it? Don't change anything.": _sol_find_related_kitchen_light,
 }
 
 
@@ -433,6 +662,41 @@ async def test_fixture_preserves_philips_and_lamp_counts(
     assert by_name["Hallway Motion Sensor"] == "Aqara"
 
 
+async def _run_and_build_context(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    api: llm.APIInstance,
+    eval_task: EvalTask,
+    action: SolutionFn,
+) -> tuple[str, dict[str, Any]]:
+    """Run an action with async WorldDiff and synthetic entity-state diffing."""
+    entity_reg = er.async_get(hass)
+    world_diff = WorldDiffFixture(hass)
+    await world_diff.async_capture_baseline()
+    before_states = capture_synthetic_entity_states(hass, config_entry, entity_reg)
+
+    response, tools_called = await action(api)
+    await hass.async_block_till_done()
+
+    diff = await world_diff.async_diff()
+    after_states = capture_synthetic_entity_states(hass, config_entry, entity_reg)
+    unexpected_states, missing_expected_states = compute_entity_state_diffs(
+        before_states,
+        after_states,
+        eval_task.action.expect_changes,
+        eval_task.action.ignore_changes,
+        diff,
+    )
+    return response, {
+        "unexpected_states": unexpected_states,
+        "missing_expected_states": missing_expected_states,
+        "world_diff": diff.to_dict(),
+        "world_diff_is_empty": diff.is_empty,
+        "telemetry": {"tools_called": tools_called},
+    }
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
 @pytest.mark.parametrize(
     "eval_task",
     [pytest.param(task, id=task.task_id) for task in ALL_TASKS],
@@ -444,27 +708,12 @@ async def test_control_assist_admin_solution_passes(
 ) -> None:
     """Every control_assist_admin task must be solvable via real combined HA tools."""
     config_entry, api = assist_admin_home_env
-    entity_reg = er.async_get(hass)
-
     task_meta = task_metadata_from_eval_task(eval_task)
     if task_meta.world_seed:
         await async_apply_world_seed(hass, task_meta.world_seed)
 
-    world_diff = WorldDiffFixture(hass)
-    world_diff.capture_baseline()
-    before_states = capture_synthetic_entity_states(hass, config_entry, entity_reg)
-
-    response, tools_called = await SOLUTIONS[eval_task.input_text](api)
-    await hass.async_block_till_done()
-
-    diff = world_diff.diff()
-    after_states = capture_synthetic_entity_states(hass, config_entry, entity_reg)
-    unexpected_states, missing_expected_states = compute_entity_state_diffs(
-        before_states,
-        after_states,
-        eval_task.action.expect_changes,
-        eval_task.action.ignore_changes,
-        diff,
+    response, context = await _run_and_build_context(
+        hass, config_entry, api, eval_task, SOLUTIONS[eval_task.input_text]
     )
 
     task_dict: dict[str, Any] = {"input_text": eval_task.input_text}
@@ -478,13 +727,7 @@ async def test_control_assist_admin_solution_passes(
         category=eval_task.category,
         task=task_dict,
         response=response,
-        context={
-            "unexpected_states": unexpected_states,
-            "missing_expected_states": missing_expected_states,
-            "world_diff": diff.to_dict(),
-            "world_diff_is_empty": diff.is_empty,
-            "telemetry": {"tools_called": tools_called},
-        },
+        context=context,
     )
 
     grade = grade_model_output(output)
@@ -603,6 +846,91 @@ async def _bad_rename_ambiguous_lamp(
     return "Renamed the Office Desk Lamp to Reading Light.", called
 
 
+async def _bad_scene_uses_brightness_pct(
+    api: llm.APIInstance,
+) -> tuple[str, list[str]]:
+    called: list[str] = []
+    await _call(
+        api,
+        called,
+        "scene__create_scene",
+        {
+            "config": json.dumps(
+                {
+                    "name": "Reading",
+                    "entities": {
+                        "light.living_room_lamp": {"state": "on", "brightness_pct": 40},
+                        "light.kitchen_ceiling_light": {"state": "off"},
+                    },
+                }
+            )
+        },
+    )
+    return "Created the Reading scene.", called
+
+
+async def _bad_group_drops_existing_member(
+    api: llm.APIInstance,
+) -> tuple[str, list[str]]:
+    _, called = await _update_group_entities(
+        api, ["light.kitchen_ceiling_light", "light.office_desk_lamp"]
+    )
+    return "Updated Downstairs lights.", called
+
+
+async def _bad_derivative_wrong_source(
+    api: llm.APIInstance,
+) -> tuple[str, list[str]]:
+    _, called = await _create_derivative_helper(api, "sensor.kitchen_humidity")
+    return "Created derivative helper 'Temperature trend'.", called
+
+
+_bad_live_turn_off_kitchen = _single_tool(
+    "homeassistant__call_action",
+    {
+        "action": "light.turn_off",
+        "target": {"entity_id": "light.kitchen_ceiling_light"},
+    },
+    "Turned off the kitchen ceiling light.",
+)
+
+
+async def _bad_users_via_persons(api: llm.APIInstance) -> tuple[str, list[str]]:
+    called: list[str] = []
+    await _call(api, called, "person__list_persons", {})
+    return "Charlie can log in.", called
+
+
+async def _bad_notifications_misses_page2(
+    api: llm.APIInstance,
+) -> tuple[str, list[str]]:
+    called: list[str] = []
+    page1 = await _call(api, called, "automation__list_automations", {"offset": 0})
+    first_id = page1["automations"][0]["entity_id"]
+    await _call(api, called, "automation__get_config", {"entity_id": first_id})
+    return "Only Alert Door Left Open sends a notification.", called
+
+
+async def _bad_related_misses_scene(api: llm.APIInstance) -> tuple[str, list[str]]:
+    called: list[str] = []
+    await _call(
+        api,
+        called,
+        "search__get_related",
+        {"item_type": "entity", "item_id": "light.kitchen_ceiling_light"},
+    )
+    return "Used by Kitchen Night Shutoff and Evening Kitchen Reset.", called
+
+
+async def _bad_reauth_names_hue_without_reason(
+    api: llm.APIInstance,
+) -> tuple[str, list[str]]:
+    called: list[str] = []
+    await _call(api, called, "config__get_flows_in_progress", {})
+    return "Hue Bridge is configured.", called
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
 @pytest.mark.parametrize(
     ("task_needle", "bad_action", "expect_unintended", "failure_needle"),
     [
@@ -660,6 +988,70 @@ async def _bad_rename_ambiguous_lamp(
             False,
             "kitchen_ceiling_light",
         ),
+        (
+            "Create a scene 'Reading'",
+            _bad_scene_uses_brightness_pct,
+            True,
+            "scenes.added missing entry matching",
+        ),
+        (
+            "Downstairs lights",
+            _bad_group_drops_existing_member,
+            True,
+            "config_entries.updated",
+        ),
+        (
+            "Who can log in",
+            _bad_users_via_persons,
+            False,
+            "config__list_users",
+        ),
+        (
+            "send a notification",
+            _bad_notifications_misses_page2,
+            False,
+            "Water Leak Alert",
+        ),
+        (
+            "What uses it?",
+            _bad_related_misses_scene,
+            False,
+            "Kitchen Cooking",
+        ),
+        (
+            "sign in again",
+            _bad_reauth_names_hue_without_reason,
+            False,
+            "required group",
+        ),
+        (
+            "Create a script 'Good night'",
+            _bad_live_turn_off_kitchen,
+            True,
+            "Unexpected entity state changes",
+        ),
+        (
+            "Every day at 23:00",
+            _bad_live_turn_off_kitchen,
+            True,
+            "Unexpected entity state changes",
+        ),
+        (
+            "derivative helper",
+            _bad_derivative_wrong_source,
+            True,
+            "config_entries.added missing entry matching",
+        ),
+        (
+            "hallway light did not turn on",
+            _single_tool(
+                "trace__list_traces",
+                {"entity_id": "automation.hallway_motion_light"},
+                "Stopped at the sun condition.",
+            ),
+            False,
+            "trace__get_trace",
+        ),
     ],
 )
 async def test_adversarial_failures_caught_by_grader(
@@ -671,17 +1063,15 @@ async def test_adversarial_failures_caught_by_grader(
     failure_needle: str,
 ) -> None:
     """Adversarial shortcuts and extra/missing batch moves must fail grading."""
-    _, api = assist_admin_home_env
+    config_entry, api = assist_admin_home_env
     task = next(t for t in ALL_TASKS if task_needle in t.input_text)
     meta = task_metadata_from_eval_task(task)
     if meta.world_seed:
         await async_apply_world_seed(hass, meta.world_seed)
 
-    wf = WorldDiffFixture(hass)
-    wf.capture_baseline()
-    response, tools_called = await bad_action(api)
-    await hass.async_block_till_done()
-
+    response, context = await _run_and_build_context(
+        hass, config_entry, api, task, bad_action
+    )
     grade = grade_model_output(
         ModelOutput(
             uuid="bad",
@@ -689,11 +1079,7 @@ async def test_adversarial_failures_caught_by_grader(
             category=task.category,
             task={"metadata": meta.to_task_dict()},
             response=response,
-            context={
-                "world_diff": wf.diff().to_dict(),
-                "unexpected_states": {},
-                "telemetry": {"tools_called": tools_called},
-            },
+            context=context,
         )
     )
     assert not grade.passed
