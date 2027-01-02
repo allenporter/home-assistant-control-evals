@@ -39,4 +39,7 @@ def test_all_model_cards_load_cleanly() -> None:
         "gpt-6-luna-none",
         "gpt-5.4-mini",
         "gpt-6.1-terra",
+        "claude-haiku-5-5",
+        "claude-sonnet-5-6",
+        "claude-sonnet-5-6-tool-search",
     }.issubset(set(ids))

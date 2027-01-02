@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
 import enum
 import pathlib
@@ -114,6 +115,21 @@ def test_sanitize_yaml_value_converts_pydantic_models() -> None:
     assert sanitized == {
         "native": {"id": "rs_123", "type": "reasoning", "summary": [], "status": "red"}
     }
+    assert yaml.safe_load(yaml_dump(sanitized)) == sanitized
+
+
+def test_sanitize_yaml_value_converts_dataclasses() -> None:
+    """Dataclass SDK/integration payloads (e.g. Anthropic ContentDetails) dump cleanly."""
+
+    @dataclasses.dataclass
+    class _FakeContentDetails:
+        message_id: str
+        color: _Color
+
+    sanitized = sanitize_yaml_value(
+        {"native": _FakeContentDetails(message_id="msg_1", color=_Color.RED)}
+    )
+    assert sanitized == {"native": {"message_id": "msg_1", "color": "red"}}
     assert yaml.safe_load(yaml_dump(sanitized)) == sanitized
 
 

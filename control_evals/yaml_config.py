@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import pathlib
 import re
 from collections.abc import Mapping
@@ -159,4 +160,9 @@ def sanitize_yaml_value(value: Any) -> Any:
     model_dump = getattr(value, "model_dump", None)
     if callable(model_dump):
         return sanitize_yaml_value(model_dump())
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return {
+            field.name: sanitize_yaml_value(getattr(value, field.name))
+            for field in dataclasses.fields(value)
+        }
     return value
