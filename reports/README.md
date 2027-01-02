@@ -17,6 +17,8 @@ Raw summary: [`pareto-report.yaml`](control_admin/2027.1.0b0/pareto-report.yaml)
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [gemini-2.5-flash](control_admin/2027.1.0b0/gemini-2.5-flash/) | 20/20 (100%) | 100% | 0% | 98/98 | 2.1 | 2.9 | 51.5k | 67% | 2.1s |
 | [gemini-helium-minimal](control_admin/2027.1.0b0/gemini-helium-minimal/) | 20/20 (100%) | 100% | 0% | 98/98 | 2.2 | 2.9 | 53.7k | 59.5% | 4.4s |
+| [gemini-3.5-flash-lite-minimal](control_admin/2027.1.0b0/gemini-3.5-flash-lite-minimal/) | 20/20 (100%) | 100% | 0% | 98/98 | 2.2 | 3 | 54.2k | 57.6% | 2.3s |
+| [gemini-3.5-flash-lite-low](control_admin/2027.1.0b0/gemini-3.5-flash-lite-low/) | 20/20 (100%) | 100% | 0% | 98/98 | 2.2 | 3.0 | 55.1k | 62.5% | 2.2s |
 | [gemini-helium](control_admin/2027.1.0b0/gemini-helium/) | 20/20 (100%) | 100% | 0% | 98/98 | 3.5 | 3.3 | 61.8k | 62.1% | 6.5s |
 | [gemini-3.8-flash-low](control_admin/2027.1.0b0/gemini-3.8-flash-low/) | 20/20 (100%) | 100% | 0% | 98/98 | 3.2 | 3.6 | 67.3k | 65.7% | 9.2s |
 | [gemini-3.8-flash](control_admin/2027.1.0b0/gemini-3.8-flash/) | 20/20 (100%) | 100% | 0% | 98/98 | 3.2 | 3.9 | 71.4k | 65.8% | 10.1s |
@@ -44,6 +46,16 @@ Raw summary: [`pareto-report.yaml`](control_admin/2027.1.0b0/pareto-report.yaml)
 | gemini-3.5-flash-lite | multi_tool_chains | 4/4 (100%) | 100% | 0% | 98/98 | 2.5 | 2.8 | 49.7k | 56.4% | 2.0s |
 | gemini-3.5-flash-lite | restraint_noop | 2/2 (100%) | 100% | 0% | 98/98 | 5 | 5.5 | 99.9k | 72.7% | 3.8s |
 | gemini-3.5-flash-lite | semantic_gap | 6/6 (100%) | 100% | 0% | 98/98 | 1.7 | 2.7 | 48.1k | 55.4% | 1.8s |
+| gemini-3.5-flash-lite-low | confusable_neighbors | 4/4 (100%) | 100% | 0% | 98/98 | 3.5 | 4.2 | 77.1k | 67.8% | 3.0s |
+| gemini-3.5-flash-lite-low | direct_lexical | 4/4 (100%) | 100% | 0% | 98/98 | 1 | 2 | 36.1k | 44.2% | 1.4s |
+| gemini-3.5-flash-lite-low | multi_tool_chains | 4/4 (100%) | 100% | 0% | 98/98 | 2.5 | 3 | 54.2k | 66.4% | 2.3s |
+| gemini-3.5-flash-lite-low | restraint_noop | 2/2 (100%) | 100% | 0% | 98/98 | 3.5 | 4 | 72.3k | 77.5% | 2.7s |
+| gemini-3.5-flash-lite-low | semantic_gap | 6/6 (100%) | 100% | 0% | 98/98 | 1.7 | 2.7 | 48.1k | 55.4% | 2.2s |
+| gemini-3.5-flash-lite-minimal | confusable_neighbors | 4/4 (100%) | 100% | 0% | 98/98 | 3 | 3.8 | 68.0k | 59.1% | 2.8s |
+| gemini-3.5-flash-lite-minimal | direct_lexical | 4/4 (100%) | 100% | 0% | 98/98 | 1 | 2 | 36.1k | 44.2% | 1.5s |
+| gemini-3.5-flash-lite-minimal | multi_tool_chains | 4/4 (100%) | 100% | 0% | 98/98 | 2.5 | 3 | 54.2k | 59.1% | 2.3s |
+| gemini-3.5-flash-lite-minimal | restraint_noop | 2/2 (100%) | 100% | 0% | 98/98 | 4 | 4.5 | 81.4k | 69% | 3.4s |
+| gemini-3.5-flash-lite-minimal | semantic_gap | 6/6 (100%) | 100% | 0% | 98/98 | 1.7 | 2.7 | 48.1k | 55.4% | 2.0s |
 | gemini-3.8-flash | confusable_neighbors | 4/4 (100%) | 100% | 0% | 98/98 | 5 | 5.2 | 99.8k | 72.1% | 15.4s |
 | gemini-3.8-flash | direct_lexical | 4/4 (100%) | 100% | 0% | 98/98 | 1.8 | 2.8 | 50.2k | 56.3% | 8.1s |
 | gemini-3.8-flash | multi_tool_chains | 4/4 (100%) | 100% | 0% | 98/98 | 3 | 3.2 | 59.3k | 61.3% | 8.5s |
