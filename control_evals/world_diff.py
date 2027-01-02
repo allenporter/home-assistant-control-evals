@@ -3,17 +3,24 @@
 Captures mutations across Home Assistant's core registries (areas, floors,
 labels, entities, devices) as well as admin control surfaces (config entries,
 repair issues, voice-assistant entity exposure, core config, logger levels,
-persons, zones, and persistent notifications) so evaluations can assert both
-expected mutations and zero unintended side effects.
+persons, zones, persistent notifications) and YAML-backed automations, scripts,
+and scenes so evaluations can assert both expected mutations and zero unintended
+side effects.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import Any
 
+from homeassistant.config import (
+    AUTOMATION_CONFIG_PATH,
+    SCENE_CONFIG_PATH,
+    SCRIPT_CONFIG_PATH,
+)
+from homeassistant.const import CONF_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -22,12 +29,15 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
 
+from control_evals.yaml_config import load_yaml_dict, load_yaml_list
+
 __all__ = [
     "BUCKET_IDENTITY_FIELDS",
     "RegistryDiff",
     "WorldDiff",
     "WorldDiffFixture",
     "WorldSnapshot",
+    "async_snapshot_world",
     "snapshot_world",
 ]
 
@@ -46,6 +56,9 @@ BUCKET_IDENTITY_FIELDS: dict[str, tuple[str, ...]] = {
     "persons": ("name",),
     "zones": ("name",),
     "notifications": ("title",),
+    "automations": ("alias",),
+    "scripts": ("alias",),
+    "scenes": ("name",),
 }
 
 
@@ -94,6 +107,9 @@ class WorldSnapshot:
     persons: dict[str, dict[str, Any]] = field(default_factory=dict)
     zones: dict[str, dict[str, Any]] = field(default_factory=dict)
     notifications: dict[str, dict[str, Any]] = field(default_factory=dict)
+    automations: dict[str, dict[str, Any]] = field(default_factory=dict)
+    scripts: dict[str, dict[str, Any]] = field(default_factory=dict)
+    scenes: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -113,6 +129,9 @@ class WorldDiff:
     persons: RegistryDiff = field(default_factory=RegistryDiff)
     zones: RegistryDiff = field(default_factory=RegistryDiff)
     notifications: RegistryDiff = field(default_factory=RegistryDiff)
+    automations: RegistryDiff = field(default_factory=RegistryDiff)
+    scripts: RegistryDiff = field(default_factory=RegistryDiff)
+    scenes: RegistryDiff = field(default_factory=RegistryDiff)
 
     def _buckets(self) -> tuple[tuple[str, RegistryDiff], ...]:
         return tuple((name, getattr(self, name)) for name in BUCKET_IDENTITY_FIELDS)
@@ -127,6 +146,21 @@ class WorldDiff:
         return {
             name: diff.to_dict() for name, diff in self._buckets() if not diff.is_empty
         }
+
+
+def _values_equal(left: Any, right: Any) -> bool:
+    """Compare normalized values without conflating bool and int (e.g. True vs 1)."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return type(left) is type(right) and left == right
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(
+            _values_equal(left[k], right[k]) for k in left
+        )
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(
+            _values_equal(a, b) for a, b in zip(left, right, strict=True)
+        )
+    return bool(left == right)
 
 
 def _diff_registry(
@@ -148,7 +182,9 @@ def _diff_registry(
                 "after": after_entry.get(field_name),
             }
             for field_name in sorted(before_entry.keys() | after_entry.keys())
-            if before_entry.get(field_name) != after_entry.get(field_name)
+            if not _values_equal(
+                before_entry.get(field_name), after_entry.get(field_name)
+            )
         }
         if field_diffs:
             updated[key] = field_diffs
@@ -290,11 +326,13 @@ def _snapshot_notifications(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
 
 
 def _normalize_yaml_value(value: Any) -> Any:
-    """Recursively normalize MappingProxyType, Enum, set, and tuple values for YAML."""
+    """Recursively normalize values to plain YAML-serializable Python types."""
     if isinstance(value, Enum):
         return _normalize_yaml_value(value.value)
     if isinstance(value, Mapping):
-        return {k: _normalize_yaml_value(v) for k, v in value.items()}
+        return {
+            _normalize_yaml_value(k): _normalize_yaml_value(v) for k, v in value.items()
+        }
     if isinstance(value, (set, frozenset)):
         normalized = [_normalize_yaml_value(v) for v in value]
         try:
@@ -303,11 +341,67 @@ def _normalize_yaml_value(value: Any) -> Any:
             return sorted(normalized, key=lambda v: (type(v).__name__, repr(v)))
     if isinstance(value, (list, tuple)):
         return [_normalize_yaml_value(v) for v in value]
+    # HA's load_yaml returns annotatedyaml subclasses (e.g. NodeStrClass) rejected by safe_dump.
+    if isinstance(value, str) and type(value) is not str:
+        return str(value)
     return value
 
 
+async def _snapshot_id_based_yaml(
+    hass: HomeAssistant, domain: str, config_path: str
+) -> dict[str, dict[str, Any]]:
+    """Snapshot an ID-based YAML config file (automations/scenes) via executor."""
+    if domain not in hass.config.components:
+        return {}
+    items = await hass.async_add_executor_job(
+        load_yaml_list, hass.config.path(config_path)
+    )
+    snapshot: dict[str, dict[str, Any]] = {}
+    for idx, item in enumerate(items):
+        raw_id = item.get(CONF_ID)
+        if raw_id is None or not str(raw_id):
+            raise ValueError(
+                f"{config_path}[{idx}] is missing an 'id' field required for stable WorldDiff"
+            )
+        item_id = str(raw_id)
+        if item_id in snapshot:
+            raise ValueError(f"{config_path} contains duplicate id {item_id!r}")
+        snapshot[item_id] = _normalize_yaml_value(item)
+    return snapshot
+
+
+async def _snapshot_scripts_yaml(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
+    """Snapshot `scripts.yaml` keyed by script_id via executor."""
+    if "script" not in hass.config.components:
+        return {}
+    scripts = await hass.async_add_executor_job(
+        load_yaml_dict, hass.config.path(SCRIPT_CONFIG_PATH)
+    )
+    return {
+        str(script_id): _normalize_yaml_value(cfg) for script_id, cfg in scripts.items()
+    }
+
+
+def _compute_world_diff(before: WorldSnapshot, after: WorldSnapshot) -> WorldDiff:
+    """Compute a WorldDiff across every registered bucket."""
+    return WorldDiff(
+        **{
+            name: _diff_registry(
+                getattr(before, name),
+                getattr(after, name),
+                identity_fields=id_fields,
+            )
+            for name, id_fields in BUCKET_IDENTITY_FIELDS.items()
+        }
+    )
+
+
 def snapshot_world(hass: HomeAssistant) -> WorldSnapshot:
-    """Capture normalized snapshots of Home Assistant registries and admin state."""
+    """Capture in-memory Home Assistant registries and admin state.
+
+    Omits YAML-backed `automations`, `scripts`, and `scenes` to avoid blocking
+    the event loop; use `async_snapshot_world(hass)` to include them.
+    """
     area_reg = ar.async_get(hass)
     floor_reg = fr.async_get(hass)
     label_reg = lr.async_get(hass)
@@ -413,6 +507,17 @@ def snapshot_world(hass: HomeAssistant) -> WorldSnapshot:
     )
 
 
+async def async_snapshot_world(hass: HomeAssistant) -> WorldSnapshot:
+    """Capture registries, admin state, and YAML-backed automations, scripts, and scenes."""
+    base = snapshot_world(hass)
+    automations = await _snapshot_id_based_yaml(
+        hass, "automation", AUTOMATION_CONFIG_PATH
+    )
+    scripts = await _snapshot_scripts_yaml(hass)
+    scenes = await _snapshot_id_based_yaml(hass, "scene", SCENE_CONFIG_PATH)
+    return replace(base, automations=automations, scripts=scripts, scenes=scenes)
+
+
 class WorldDiffFixture:
     """Fixture helper that records a baseline world snapshot and computes diffs."""
 
@@ -420,24 +525,38 @@ class WorldDiffFixture:
         """Initialize the fixture bound to a Home Assistant instance."""
         self._hass = hass
         self._before: WorldSnapshot | None = None
+        self._before_includes_yaml: bool | None = None
 
     def capture_baseline(self) -> WorldSnapshot:
-        """Record the pre-action world snapshot."""
+        """Record the pre-action in-memory snapshot (excludes YAML-backed buckets)."""
         self._before = snapshot_world(self._hass)
+        self._before_includes_yaml = False
+        return self._before
+
+    async def async_capture_baseline(self) -> WorldSnapshot:
+        """Record the pre-action snapshot including YAML-backed automations/scripts/scenes."""
+        self._before = await async_snapshot_world(self._hass)
+        self._before_includes_yaml = True
         return self._before
 
     def diff(self) -> WorldDiff:
-        """Compute registry and admin-state mutations since capture_baseline()."""
+        """Compute mutations since capture_baseline() (excludes YAML-backed buckets)."""
         if self._before is None:
             raise ValueError("capture_baseline() must be called before diff()")
-        after = snapshot_world(self._hass)
-        return WorldDiff(
-            **{
-                name: _diff_registry(
-                    getattr(self._before, name),
-                    getattr(after, name),
-                    identity_fields=id_fields,
-                )
-                for name, id_fields in BUCKET_IDENTITY_FIELDS.items()
-            }
-        )
+        if self._before_includes_yaml:
+            raise ValueError(
+                "diff() cannot follow async_capture_baseline(); call async_diff()"
+            )
+        return _compute_world_diff(self._before, snapshot_world(self._hass))
+
+    async def async_diff(self) -> WorldDiff:
+        """Compute mutations since async_capture_baseline(), including YAML buckets."""
+        if self._before is None:
+            raise ValueError(
+                "async_capture_baseline() must be called before async_diff()"
+            )
+        if not self._before_includes_yaml:
+            raise ValueError(
+                "async_diff() cannot follow capture_baseline(); call async_capture_baseline()"
+            )
+        return _compute_world_diff(self._before, await async_snapshot_world(self._hass))

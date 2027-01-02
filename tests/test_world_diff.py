@@ -1,15 +1,21 @@
 """Unit tests for WorldDiffFixture against real Home Assistant registries."""
 
+import pathlib
+
 import pytest
+import yaml
+from home_assistant_datasets.yaml_loaders import yaml_dump
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
+from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry
 
-from control_evals.world_diff import WorldDiffFixture
+from control_evals.world_diff import WorldDiffFixture, _diff_registry
+from control_evals.yaml_config import init_isolated_config_dir
 
 
 def test_diff_requires_baseline(hass: HomeAssistant) -> None:
@@ -279,3 +285,155 @@ def test_config_entry_options_diff_and_yaml_normalization(hass: HomeAssistant) -
     }
     serialized = diff.to_dict()
     assert yaml.safe_load(yaml.safe_dump(serialized)) == serialized
+
+
+def test_bool_vs_int_update_is_not_dropped() -> None:
+    """_diff_registry treats bool and int as distinct values (True != 1)."""
+    diff = _diff_registry({"k": {"val": 1}}, {"k": {"val": True}})
+    assert diff.updated["k"]["val"] == {"before": 1, "after": True}
+
+    nested_diff = _diff_registry(
+        {"k": {"nested": [0]}},
+        {"k": {"nested": [False]}},
+    )
+    assert nested_diff.updated["k"]["nested"] == {
+        "before": [0],
+        "after": [False],
+    }
+
+
+async def test_async_diff_requires_matching_baseline_mode(hass: HomeAssistant) -> None:
+    """Mixing sync and async baseline/diff calls fails fast with ValueError."""
+    fixture = WorldDiffFixture(hass)
+    with pytest.raises(ValueError, match="async_capture_baseline"):
+        await fixture.async_diff()
+
+    fixture.capture_baseline()
+    with pytest.raises(ValueError, match="async_capture_baseline"):
+        await fixture.async_diff()
+
+    await fixture.async_capture_baseline()
+    with pytest.raises(ValueError, match="async_diff"):
+        fixture.diff()
+
+
+async def test_async_snapshot_yaml_buckets_and_safe_dump(
+    hass: HomeAssistant,
+    tmp_path: pathlib.Path,
+) -> None:
+    """Async diffs capture automations/scripts/scenes and normalize annotatedyaml."""
+    init_isolated_config_dir(tmp_path)
+    hass.config.config_dir = str(tmp_path)
+    for comp in ("automation", "script", "scene"):
+        assert await async_setup_component(hass, comp, {})
+    await hass.async_block_till_done()
+
+    (tmp_path / "automations.yaml").write_text(
+        "- id: old_auto\n"
+        "  alias: Old Auto\n"
+        "  triggers:\n"
+        "    - trigger: time\n"
+        "      at: '23:00:00'\n"
+        "  actions: []\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "scripts.yaml").write_text(
+        "old_script:\n  alias: Old Script\n  sequence: []\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "scenes.yaml").write_text(
+        "- id: reading\n"
+        "  name: Reading\n"
+        "  entities:\n"
+        "    light.lamp:\n"
+        "      state: 'on'\n"
+        "      brightness: 102\n",
+        encoding="utf-8",
+    )
+
+    fixture = WorldDiffFixture(hass)
+    await fixture.async_capture_baseline()
+
+    (tmp_path / "automations.yaml").write_text(
+        "- id: new_auto\n"
+        "  alias: New Auto\n"
+        "  triggers:\n"
+        "    - trigger: time\n"
+        "      at: '23:00:00'\n"
+        "  actions: []\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "scripts.yaml").write_text(
+        "old_script:\n  alias: Updated Script\n  sequence: []\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "scenes.yaml").write_text(
+        "- id: reading\n"
+        "  name: Reading\n"
+        "  entities:\n"
+        "    light.lamp:\n"
+        "      state: 'on'\n"
+        "      brightness_pct: 40\n",
+        encoding="utf-8",
+    )
+
+    diff = await fixture.async_diff()
+    assert list(diff.automations.added) == ["new_auto"]
+    assert list(diff.automations.removed) == ["old_auto"]
+    assert diff.scripts.updated["old_script"]["alias"] == {
+        "before": "Old Script",
+        "after": "Updated Script",
+    }
+    assert diff.scripts.identities["old_script"] == {"alias": "Updated Script"}
+    assert diff.scenes.updated["reading"]["entities"] == {
+        "before": {"light.lamp": {"state": "on", "brightness": 102}},
+        "after": {"light.lamp": {"state": "on", "brightness_pct": 40}},
+    }
+    assert diff.scenes.identities["reading"] == {"name": "Reading"}
+
+    serialized = diff.to_dict()
+    dumped = yaml_dump(serialized)
+    assert yaml.safe_load(dumped) == serialized
+
+
+async def test_async_snapshot_rejects_missing_and_duplicate_yaml_ids(
+    hass: HomeAssistant,
+    tmp_path: pathlib.Path,
+) -> None:
+    """Missing or duplicate IDs in automations.yaml raise ValueError."""
+    init_isolated_config_dir(tmp_path)
+    hass.config.config_dir = str(tmp_path)
+    assert await async_setup_component(hass, "automation", {})
+
+    fixture = WorldDiffFixture(hass)
+    await fixture.async_capture_baseline()
+
+    (tmp_path / "automations.yaml").write_text(
+        "- alias: No ID\n  triggers: []\n  actions: []\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="missing an 'id'"):
+        await fixture.async_diff()
+
+    (tmp_path / "automations.yaml").write_text(
+        "- id: dup\n  alias: First\n- id: dup\n  alias: Second\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="duplicate id"):
+        await fixture.async_diff()
+
+
+async def test_async_snapshot_ignores_unloaded_yaml_components(
+    hass: HomeAssistant,
+    tmp_path: pathlib.Path,
+) -> None:
+    """Unloaded automation/script/scene components yield empty buckets."""
+    init_isolated_config_dir(tmp_path)
+    hass.config.config_dir = str(tmp_path)
+    (tmp_path / "automations.yaml").write_text("not a list\n", encoding="utf-8")
+
+    fixture = WorldDiffFixture(hass)
+    snap = await fixture.async_capture_baseline()
+    assert snap.automations == {}
+    assert snap.scripts == {}
+    assert snap.scenes == {}

@@ -47,7 +47,7 @@ async def test_collect_control(
     if task_meta.world_seed:
         await async_apply_world_seed(hass, task_meta.world_seed)
 
-    world_diff.capture_baseline()
+    await world_diff.async_capture_baseline()
     before_states = capture_synthetic_entity_states(
         hass, synthetic_home_config_entry, entity_registry
     )
@@ -67,7 +67,7 @@ async def test_collect_control(
     response = await agent.async_process(hass, eval_task.input_text)
     await hass.async_block_till_done()
 
-    diff = world_diff.diff()
+    diff = await world_diff.async_diff()
     after_states = capture_synthetic_entity_states(
         hass, synthetic_home_config_entry, entity_registry
     )
