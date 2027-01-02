@@ -23,7 +23,10 @@ from control_evals.tool_pool import ToolPoolSnapshot, async_snapshot_tool_pool
 from control_evals.world_diff import WorldDiffFixture
 from control_evals.yaml_config import init_isolated_config_dir
 
+# Load pytest_synthetic_home first so that the synthetic_home_yaml fixture of
+# pytest_scrape overrides its default.
 pytest_plugins = [
+    "home_assistant_datasets.plugins.pytest_synthetic_home",
     "home_assistant_datasets.plugins.pytest_scrape",
 ]
 
