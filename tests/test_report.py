@@ -198,28 +198,157 @@ def test_build_reports_readme(tmp_path: pathlib.Path) -> None:
     assert (tmp_path / "README.md").exists()
 
 
-def test_chart_label_placement_avoids_overlaps() -> None:
-    """Clustered points near 100% pass rate should never produce overlapping label boxes."""
-    from control_evals.chart import _boxes_overlap, _place_labels
+def test_build_reports_readme_orders_assist_admin_first(
+    tmp_path: pathlib.Path,
+) -> None:
+    """build_reports_readme orders control_assist_admin ahead of control_admin."""
+    for dataset in ("control_admin", "control_assist_admin"):
+        run_dir = tmp_path / dataset / "2027.1.0b0"
+        for output in _sample_outputs():
+            model_dir = run_dir / (output.model_id or "unknown")
+            model_dir.mkdir(parents=True, exist_ok=True)
+            ModelOutputWriter(model_dir / f"{output.task_id}.yaml").write(output)
 
-    ox, oy, pw, ph = 540.0, 100.0, 370.0, 210.0
-    # Mirrors our real latency panel where 2.5-flash and 3.5-flash-lite are ~1.5px apart in X
+    readme = build_reports_readme(tmp_path, write_artifacts=False)
+    assert readme.index("## `control_assist_admin`") < readme.index(
+        "## `control_admin`"
+    )
+
+
+def test_chart_label_placement_avoids_overlaps_and_crossings() -> None:
+    """Clustered and 100%-tied points stay inside bounds with no overlaps or crossings."""
+    from control_evals.chart import (
+        _boxes_overlap,
+        _place_labels,
+        _ScreenPoint,
+        _segments_intersect,
+        _untrimmed_leader_segments,
+    )
+
+    ox, oy, pw, ph = 70.0, 82.0, 696.0, 326.0
+    # Mirrors control_admin where three models sit within ~115ms at 100% pass rate
     screen_points = [
-        ("gemini-2.5-flash", 2146.0, 100.0, ox + 99.2, oy, "#2563eb"),
-        ("gemini-helium", 6500.0, 100.0, ox + 300.6, oy, "#ea580c"),
-        ("gemini-3.5-flash-lite", 2177.0, 95.0, ox + 100.7, oy + 10.5, "#059669"),
-        ("gemini-2.5-flash-lite", 1244.0, 60.0, ox + 57.5, oy + 84.0, "#9333ea"),
+        _ScreenPoint(
+            "gemini-2.5-flash", 2146.0, 100.0, ox + 213.9, oy + 16.0, "#2563eb", True
+        ),
+        _ScreenPoint(
+            "gemini-3.5-flash-lite-low",
+            2240.0,
+            100.0,
+            ox + 225.7,
+            oy + 16.0,
+            "#2563eb",
+            False,
+        ),
+        _ScreenPoint(
+            "gemini-3.5-flash-lite-minimal",
+            2261.0,
+            100.0,
+            ox + 228.3,
+            oy + 16.0,
+            "#2563eb",
+            False,
+        ),
+        _ScreenPoint(
+            "gemini-3.5-flash-lite",
+            2177.0,
+            95.0,
+            ox + 217.8,
+            oy + 140.0,
+            "#2563eb",
+            False,
+        ),
+        _ScreenPoint(
+            "gemini-helium-minimal",
+            4414.0,
+            100.0,
+            ox + 416.0,
+            oy + 16.0,
+            "#2563eb",
+            False,
+        ),
+        _ScreenPoint(
+            "gemini-2.5-flash-lite",
+            1244.0,
+            60.0,
+            ox + 60.1,
+            oy + 287.0,
+            "#2563eb",
+            True,
+        ),
     ]
     placements = _place_labels(screen_points, ox=ox, oy=oy, pw=pw, ph=ph)
-    boxes = [p[7] for p in placements]
-    for i in range(len(boxes)):
-        for j in range(i + 1, len(boxes)):
-            assert not _boxes_overlap(boxes[i], boxes[j]), (
-                f"Labels {placements[i][0]} and {placements[j][0]} overlapped: "
-                f"{boxes[i]} vs {boxes[j]}"
+
+    for i, pl_i in enumerate(placements):
+        assert pl_i.box[0] >= ox + 4.0, f"{pl_i.label} crossed left axis: {pl_i.box}"
+        assert pl_i.box[2] <= ox + pw - 4.0, (
+            f"{pl_i.label} crossed right edge: {pl_i.box}"
+        )
+        for j in range(i + 1, len(placements)):
+            pl_j = placements[j]
+            assert not _boxes_overlap(pl_i.box, pl_j.box), (
+                f"Labels {pl_i.label} and {pl_j.label} overlapped: {pl_i.box} vs {pl_j.box}"
             )
-        for _, _, _, px, py, _ in screen_points:
-            dot_box = (px - 5.0, py - 5.0, px + 5.0, py + 5.0)
-            assert not _boxes_overlap(boxes[i], dot_box), (
-                f"Label {placements[i][0]} overlapped dot at ({px}, {py})"
+            segs_i = _untrimmed_leader_segments(pl_i.px, pl_i.py, pl_i.leader)
+            segs_j = _untrimmed_leader_segments(pl_j.px, pl_j.py, pl_j.leader)
+            assert not any(
+                _segments_intersect(a0, a1, b0, b1)
+                for a0, a1 in segs_i
+                for b0, b1 in segs_j
+            ), f"Leaders for {pl_i.label} and {pl_j.label} crossed"
+        for pt in screen_points:
+            dot_box = (pt.px - 5.0, pt.py - 5.0, pt.px + 5.0, pt.py + 5.0)
+            assert not _boxes_overlap(pl_i.box, dot_box), (
+                f"Label {pl_i.label} overlapped dot {pt.label}"
             )
+
+
+def test_render_pareto_svg_broken_y_and_family_legend() -> None:
+    """Broken Y-axis activates for low outliers and renders provider family legends."""
+    import xml.etree.ElementTree as ET
+
+    from control_evals.chart import render_pareto_svg
+    from control_evals.report import ParetoSummaryRow
+
+    def _row(model_id: str, pass_rate: float, duration_ms: float) -> ParetoSummaryRow:
+        return ParetoSummaryRow(
+            model_id=model_id,
+            slice="all",
+            passed=round(pass_rate * 100),
+            total=100,
+            pass_rate=pass_rate,
+            tool_recall=1.0,
+            unintended_mutations=0,
+            unintended_mutation_rate=0.0,
+            total_tools_registered=106,
+            avg_tools_sent=106.0,
+            avg_round_trips=3.0,
+            avg_tool_calls=2.5,
+            avg_input_tokens=50_000.0,
+            cache_ratio=0.5,
+            avg_output_tokens=100.0,
+            avg_duration_ms=duration_ms,
+        )
+
+    rows = [
+        _row("gemini-3.5-flash-lite-low", 0.98, 2500.0),
+        _row("claude-sonnet-4-6", 0.96, 4200.0),
+        _row("gpt-6.1-terra", 0.95, 3700.0),
+        _row("gpt-5.4-mini", 0.90, 2450.0),
+        _row("gemini-2.5-flash-lite", 0.38, 1400.0),
+    ]
+    svg_broken = render_pareto_svg(rows, title="Multi-Provider Test")
+    assert ET.fromstring(svg_broken).tag.endswith("svg")
+    assert "axis break (low outliers below)" in svg_broken
+    assert "Gemini" in svg_broken
+    assert "OpenAI" in svg_broken
+    assert "Anthropic" in svg_broken
+
+    # Without a large outlier gap, no axis break should be rendered
+    svg_linear = render_pareto_svg(rows[:-1], title="No Outlier Test")
+    assert ET.fromstring(svg_linear).tag.endswith("svg")
+    assert "axis break" not in svg_linear
+
+    # Empty / zero-duration rows should still render valid SVG
+    svg_empty = render_pareto_svg([], title="Empty Test")
+    assert ET.fromstring(svg_empty).tag.endswith("svg")

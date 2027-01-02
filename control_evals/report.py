@@ -308,15 +308,27 @@ def format_markdown_table(
     return "\n".join(lines)
 
 
+_DATASET_PRIORITY: dict[str, int] = {
+    "control_assist_admin": 0,
+    "control_admin": 1,
+}
+
+
 def _discover_report_dirs(reports_root: pathlib.Path) -> list[pathlib.Path]:
     """Find `<dataset>/<version>` report directories containing model outputs."""
     if not reports_root.is_dir():
         return []
     found: list[pathlib.Path] = []
-    for dataset_dir in sorted(reports_root.iterdir()):
-        if not dataset_dir.is_dir() or dataset_dir.name.startswith("."):
-            continue
-        for version_dir in sorted(dataset_dir.iterdir()):
+    dataset_dirs = sorted(
+        (
+            d
+            for d in reports_root.iterdir()
+            if d.is_dir() and not d.name.startswith(".")
+        ),
+        key=lambda d: (_DATASET_PRIORITY.get(d.name, 99), d.name),
+    )
+    for dataset_dir in dataset_dirs:
+        for version_dir in sorted(dataset_dir.iterdir(), reverse=True):
             if not version_dir.is_dir() or version_dir.name.startswith("."):
                 continue
             if model_output_files(version_dir):
